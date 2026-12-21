@@ -1,0 +1,78 @@
+"""Tek komutla: tüm üretilen belgeleri yeniden üretir ve tüm denetimleri çalıştırır.
+
+    python araclar/hepsini_uret.py            # belgeler + denetimler + test paketi
+    python araclar/hepsini_uret.py --hizli    # test paketi ve PDF hariç
+
+Sıra: belirsizlik/KK belgeleri (+izlenebilirlik, Gherkin denetimi) → arayüz sözleşmesi (+uygulama ile
+iki yönlü denetim) → diyagramlar → test paketi → rapor → sunum → PDF (Word/PowerPoint varsa).
+Bir adım başarısız olursa durur ve sıfırdan farklı çıkış kodu döner.
+"""
+import os
+import subprocess
+import sys
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HIZLI = "--hizli" in sys.argv
+ORTAM = dict(os.environ, PYTHONIOENCODING="utf-8")
+
+ADIMLAR = [
+    ("Belirsizlik, kabul kriteri ve izlenebilirlik belgeleri", [sys.executable, "araclar/belge_uret.py"], KOK),
+    ("Arayüz sözleşmesi (OpenAPI)", [sys.executable, "araclar/openapi_uret.py"], KOK),
+    ("Diyagramlar", [sys.executable, "araclar/diyagram_ciz.py"], KOK),
+]
+if not HIZLI:
+    ADIMLAR.append(("Kara kutu doğrulama paketi", [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+                    os.path.join(KOK, "04_Dogrulama_Paketi")))
+ADIMLAR += [
+    ("Ara teslim raporu (docx)", [sys.executable, "araclar/rapor_uret.py"], KOK),
+    ("Sunum (pptx)", [sys.executable, "araclar/sunum_uret.py"], KOK),
+]
+if not HIZLI and os.name == "nt":
+    ADIMLAR.append(("PDF dönüşümü", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "araclar/pdf_yap.ps1"], KOK))
+
+
+def sayilari_esitle():
+    """Elle yazılmış belgelerdeki sayıları (test, KK, ADR…) gerçek değerlerle eşitler; eskimiş sayı kalmaz."""
+    import re
+    sys.path.insert(0, os.path.join(KOK, "araclar"))
+    from belirsizlik_verisi import B
+    from kabul_kriteri_verisi import KK
+    from rapor_uret import adrler, kurallar, test_sayisi
+    n_test, n_fonk = test_sayisi()
+    n_kk, n_adr, n_kur, n_b = len(KK), len(adrler()), len(kurallar()), len(B)
+    kurallar_ = [(r"\b\d+ test fonksiyonu", f"{n_fonk} test fonksiyonu"),
+                 (r"\b\d+ test durumu", f"{n_test} test durumu"),
+                 (r"\b\d+ kabul kriteri", f"{n_kk} kabul kriteri"),
+                 (r"\b\d+ Gherkin senaryosu", f"{n_kk} Gherkin senaryosu"),
+                 (r"\(\d+ senaryo, resmî", f"({n_kk} senaryo, resmî"),
+                 (r"\*\*kabul kriterleri\*\* \(\d+, Gherkin\)", f"**kabul kriterleri** ({n_kk}, Gherkin)"),
+                 (r"\*\*\d+ ADR\*\*", f"**{n_adr} ADR**"),
+                 (r"\b\d+ kuralın hepsi", f"{n_kur} kuralın hepsi"),
+                 (r"\b\d+ kural, \d+ KK", f"{n_kur} kural, {n_kk} KK"),
+                 (r"\b\d+ belirsizliğin hepsi", f"{n_b} belirsizliğin hepsi")]
+    dosyalar = ["00_OKU_BENI.md", "00_Hoca_Gereksinim_Kontrol_Listesi.md", "01_Analiz/01_Problem_Anlayisi.md",
+                "03_Karar_Kayitlari/ADR-012.md"]
+    for d in dosyalar:
+        yol = os.path.join(KOK, d)
+        eski = open(yol, encoding="utf-8").read()
+        yeni = eski
+        for desen, deger in kurallar_:
+            yeni = re.sub(desen, deger, yeni)
+        if yeni != eski:
+            open(yol, "w", encoding="utf-8").write(yeni)
+            print("sayılar güncellendi:", d)
+    print(f"Sayılar: {n_b} belirsizlik, {n_kur} kural, {n_kk} KK, {n_fonk} test fonksiyonu, {n_test} test durumu, {n_adr} ADR")
+
+
+ADIMLAR.insert(3, ("Belgelerdeki sayıların eşitlenmesi", [sys.executable, "araclar/hepsini_uret.py", "--sayi"], KOK))
+if "--sayi" in sys.argv:
+    sayilari_esitle()
+    sys.exit(0)
+
+for ad, komut, yer in ADIMLAR:
+    print(f"\n=== {ad} ===", flush=True)
+    r = subprocess.run(komut, cwd=yer, env=ORTAM)
+    if r.returncode != 0:
+        print(f"\n!!! BAŞARISIZ: {ad} (çıkış kodu {r.returncode})")
+        sys.exit(r.returncode)
+print("\nTümü tamam.")

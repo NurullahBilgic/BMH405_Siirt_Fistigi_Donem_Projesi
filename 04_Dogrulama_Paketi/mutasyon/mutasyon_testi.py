@@ -1,0 +1,147 @@
+"""Mutasyon testi (Hafta 11): doğrulama paketinin "hatalı sürümleri yakalama" gücünü ölçer.
+
+Notlandırmanın %20'si hocanın hazırladığı hatalı sürümleri yakalamaya dayanır. Bu betik aynı
+şeyi kendi kendimize yapar: referans uygulamanın kopyasına bilinçli tek bir hata (mutant)
+ekler, kara kutu paketini o kopyaya karşı çalıştırır ve paketin hatayı yakalayıp
+yakalamadığını (öldürülen / hayatta kalan) raporlar.
+
+Kullanım (04_Dogrulama_Paketi klasöründen):
+    python mutasyon/mutasyon_testi.py            # tüm mutantlar, 4 paralel iş
+    python mutasyon/mutasyon_testi.py M03 M10    # yalnızca seçilenler
+Çıktı: mutasyon/MUTASYON_RAPORU.md
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+BURASI = os.path.dirname(os.path.abspath(__file__))
+PAKET = os.path.dirname(BURASI)
+UYGULAMA = os.path.join(PAKET, "..", "05_Uygulama")
+
+# (kimlik, açıklama, ilgili kural, dosya, eski metin, yeni metin)
+MUTANTLAR = [
+    ("M01", "Nem red eşiğinde > yerine >= (sınır değer hatası)", "KURAL-Q2 / B-10", "alan.py",
+     'if nem > p["NEM_RED_ESIGI"]:', 'if nem >= p["NEM_RED_ESIGI"]:'),
+    ("M02", "Sınıf 1 üst sınırında <= yerine <", "KURAL-Q3 / B-11", "alan.py",
+     'if kapali <= p["SINIF1_KAPALI_UST"]:', 'if kapali < p["SINIF1_KAPALI_UST"]:'),
+    ("M03", "Nem toleransı hiç uygulanmıyor", "KURAL-Q4 / B-09", "alan.py",
+     'max(Decimal(0), nem - p["NEM_TOLERANS"])', 'max(Decimal(0), nem)'),
+    ("M04", "Para yuvarlama yarım-yukarı yerine aşağı", "KURAL-G2 / B-16", "alan.py",
+     'return x.quantize(KURUS, rounding=ROUND_HALF_UP)', 'return x.quantize(KURUS, rounding="ROUND_DOWN")'),
+    ("M05", "Tartım anındaki değil günün en son fiyatı uygulanıyor", "KURAL-F2 / B-04", "alan.py",
+     'return oncekiler[-1] if oncekiler else adaylar[0]', 'return adaylar[-1]'),
+    ("M06", "Çuval darası düşülmüyor", "KURAL-K3 / B-07", "alan.py",
+     ' - Decimal(cuval_adedi) * p["CUVAL_DARA_KG"]', ''),
+    ("M07", "Kantar azami kapasitesinde <= yerine <", "KURAL-K2 / B-06", "alan.py",
+     'dara < brut <= p["KANTAR_AZAMI_KG"]', 'dara < brut < p["KANTAR_AZAMI_KG"]'),
+    ("M08", "Avans mahsubu FIFO yerine LIFO", "KURAL-A2 / B-21", "servis.py",
+     'key=lambda a: (a["zaman"], a["id"]))', 'key=lambda a: (a["zaman"], a["id"]), reverse=True)'),
+    ("M09", "Stopaj yerine borsa oranı kullanılıyor", "KURAL-D1 / B-17", "alan.py",
+     'brut * p["STOPAJ_ORANI"] / YUZ', 'brut * p["BORSA_TESCIL_ORANI"] / YUZ'),
+    ("M10", "Teslimat onayında dört göz kontrolü yok", "KURAL-O1 / B-24", "servis.py",
+     'if t["kalite_giren"] == kul:', 'if False:'),
+    ("M11", "Depo kapasitesi kontrolü yok", "KURAL-S2 / B-27", "servis.py",
+     'if toplam > self.p["DEPO_KAPASITE_KG"]:', 'if False:'),
+    ("M12", "Stok negatife düşebiliyor", "KURAL-S3 / B-28", "servis.py",
+     'if yeni < 0:', 'if False:'),
+    ("M13", "Nakit üst sınırında > yerine >=", "KURAL-P2 / B-22", "servis.py",
+     'h["odenecek_tutar"] > self.p["NAKIT_ODEME_UST_LIMIT"]', 'h["odenecek_tutar"] >= self.p["NAKIT_ODEME_UST_LIMIT"]'),
+    ("M14", "Mükerrer üretici kontrolü yok", "KURAL-U3 / B-01", "servis.py",
+     'if any(u["tckn"] == tckn for u in self.ureticiler.values()):', 'if False:'),
+    ("M15", "TCKN 11. hane kontrolü yok", "KURAL-U2", "dogrulama.py",
+     'return sum(d[:10]) % 10 == d[10]', 'return True'),
+    ("M16", "Ödeme onayında dört göz kontrolü yok", "KURAL-P3 / B-24", "servis.py",
+     'if olay == "onay" and o["hazirlayan"] == kul:', 'if False:'),
+    ("M17", "Aflatoksin şüphesi reddettirmiyor", "KURAL-Q2", "alan.py",
+     'if aflatoksin:', 'if False:'),
+    ("M18", "Yabancı madde red eşiğinde > yerine >=", "KURAL-Q2 / B-10", "alan.py",
+     'if yabanci > p["YABANCI_MADDE_RED_ESIGI"]:', 'if yabanci >= p["YABANCI_MADDE_RED_ESIGI"]:'),
+    ("M19", "Fire binde olarak hesaplanıyor", "KURAL-Q4", "alan.py",
+     'fire = kg_yuvarla(net * oran / YUZ)', 'fire = kg_yuvarla(net * oran / 1000)'),
+    ("M20", "Ödenecek 0 iken yöntem MAHSUP olmuyor", "KURAL-P2 / B-21", "servis.py",
+     'if h["odenecek_tutar"] == 0:', 'if False:'),
+    ("M21", "IBAN sağlama (mod-97) kontrolü yok", "KURAL-U4", "dogrulama.py",
+     'return int(sayisal) % 97 == 1', 'return True'),
+    ("M22", "Kantar görevlisi teslimat onaylayabiliyor (yetki)", "KURAL-G5 / §10 / B-24", "servis.py",
+     '_yetki(rol, {"YONETICI"})\n        with self._kilit:\n            t = self._bul(self.teslimatlar, tid, "Teslimat")\n            teslimat_gecis_kontrol("onay"',
+     '_yetki(rol, {"YONETICI", "KANTAR"})\n        with self._kilit:\n            t = self._bul(self.teslimatlar, tid, "Teslimat")\n            teslimat_gecis_kontrol("onay"'),
+    ("M23", "Sınıf 2 üst sınırında <= yerine <", "KURAL-Q3 / B-11", "alan.py",
+     'elif kapali <= p["SINIF2_KAPALI_UST"]:', 'elif kapali < p["SINIF2_KAPALI_UST"]:'),
+    ("M24", "Asgari net ağırlık kontrolü yok", "KURAL-K3 / B-06", "alan.py",
+     'if net < p["ASGARI_NET_KG"]:', 'if False:'),
+]
+
+
+def mutant_calistir(m):
+    kimlik, aciklama, kural, dosya, eski, yeni = m
+    gecici = tempfile.mkdtemp(prefix=f"fistik_{kimlik}_")
+    hedef = os.path.join(gecici, "uygulama")
+    shutil.copytree(UYGULAMA, hedef, ignore=shutil.ignore_patterns("__pycache__", "veri*.json"))
+    yol = os.path.join(hedef, "fistik", dosya)
+    with open(yol, encoding="utf-8") as f:
+        kaynak = f.read()
+    if kaynak.count(eski) != 1:
+        shutil.rmtree(gecici, ignore_errors=True)
+        return kimlik, aciklama, kural, "UYGULANAMADI", f"eski metin {kaynak.count(eski)} kez bulundu", 0.0
+    with open(yol, "w", encoding="utf-8") as f:
+        f.write(kaynak.replace(eski, yeni))
+    ortam = dict(os.environ, FISTIK_UYGULAMA=hedef, PYTHONDONTWRITEBYTECODE="1")
+    bas = time.time()
+    r = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-m", "not performans", "-p", "no:cacheprovider",
+                        "--tb=line"], cwd=PAKET, env=ortam, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    sure = time.time() - bas
+    shutil.rmtree(gecici, ignore_errors=True)
+    if r.returncode == 0:
+        return kimlik, aciklama, kural, "HAYATTA KALDI", "", sure
+    yakalayan = ""
+    for satir in r.stdout.splitlines():
+        if satir.startswith("FAILED") or satir.startswith("ERROR"):
+            yakalayan = satir.split(" - ")[0].replace("FAILED ", "").replace("ERROR ", "")
+            break
+    return kimlik, aciklama, kural, "ÖLDÜRÜLDÜ", yakalayan, sure
+
+
+def main():
+    secilen = set(sys.argv[1:])
+    liste = [m for m in MUTANTLAR if not secilen or m[0] in secilen]
+    with ThreadPoolExecutor(max_workers=4) as hav:
+        sonuclar = list(hav.map(mutant_calistir, liste))
+    olu = sum(1 for s in sonuclar if s[3] == "ÖLDÜRÜLDÜ")
+    gecerli = sum(1 for s in sonuclar if s[3] != "UYGULANAMADI")
+    skor = 100 * olu / gecerli if gecerli else 0
+    satirlar = ["# Mutasyon Testi Raporu", "",
+                f"Tarih: {time.strftime('%Y-%m-%d %H:%M')}  ",
+                f"Mutant sayısı: {gecerli} · Öldürülen: {olu} · **Mutasyon skoru: %{skor:.1f}**", "",
+                "Her mutant referans uygulamada tek bir bilinçli hatadır (hocanın 'hatalı sürümleri' gibi). "
+                "Kara kutu paketi hatayı en az bir testin başarısız olmasıyla yakalarsa mutant 'öldürülmüş' sayılır.",
+                "", "| No | Bilinçli hata | Kural / belirsizlik | Sonuç | Yakalayan ilk test | Süre (sn) |",
+                "|---|---|---|---|---|---|"]
+    for k, a, ku, s, y, sure in sonuclar:
+        satirlar.append(f"| {k} | {a} | {ku} | {s} | `{y}` | {sure:.0f} |" if y else
+                        f"| {k} | {a} | {ku} | {s} | — | {sure:.0f} |")
+    satirlar += ["", "## Geçmiş: paket nasıl güçlendi?", "",
+                 "| Ölçüm | Skor | Hayatta kalan | Yapılan |", "|---|---|---|---|",
+                 "| 1 | 22/24 (%91,7) | M07 kantar azamisi sınırı, M22 kantar görevlisinin onay yetkisi | "
+                 "Azami brütün kendisi (60 000 kg) yalnızca reddedilmeme açısından sınanıyordu, net hesabı "
+                 "doğrulanmıyordu → **KK-08b**; yetki testi 8 işlemden yalnızca bazılarını deniyordu → "
+                 "**KK-42b** (8 işlem × 5 rol tam matris) |",
+                 "| 2 | 24/24 (%100) | — | — |", "",
+                 "Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez (Hafta 11). "
+                 "Hocanın gizli testlerinin 1/3'ü Hafta 13'te açılınca, onların yakaladığı hata türleri yeni mutant "
+                 "olarak buraya eklenecek."]
+    satirlar += ["", "Yeniden üretmek için: `python mutasyon/mutasyon_testi.py` (04_Dogrulama_Paketi klasöründen)."]
+    with open(os.path.join(BURASI, "MUTASYON_RAPORU.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(satirlar) + "\n")
+    print("\n".join(satirlar))
+    return 0 if olu == gecerli else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

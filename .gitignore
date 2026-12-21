@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.hypothesis/
+05_Uygulama/veri.json
+05_Uygulama/veri.json.tmp
+~$*

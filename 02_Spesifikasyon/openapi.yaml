@@ -1,0 +1,1172 @@
+openapi: 3.0.3
+info:
+  title: Siirt Fıstığı Alım ve Üretici Ödeme Sistemi — Arayüz Sözleşmesi (grup önerisi)
+  version: 1.0.0
+  description: 'BMH-405 dönem projesi. Hocanın sabit arayüz sözleşmesi gelince yalnızca adaptör katmanı (api.py) uyarlanır.
+    Ayrıntı: 11_Arayuz_Sozlesmesi.md. Bu dosya araclar/openapi_uret.py ile üretilir; elle düzenlemeyin.'
+servers:
+- url: http://127.0.0.1:5000
+security:
+- kullanici: []
+  rol: []
+paths:
+  /saglik:
+    get:
+      summary: Sağlık denetimi
+      description: ''
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+      security: []
+  /parametreler:
+    get:
+      summary: Parametreleri oku
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+    put:
+      summary: Parametreleri güncelle
+      description: 'Yetkili roller: YONETICI. İş kuralı: ADR-004, KK-47.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Serbest'
+  /ureticiler:
+    post:
+      summary: Üretici kaydet
+      description: 'Yetkili roller: KANTAR, YONETICI, MUHASEBE. İş kuralı: U1–U4.'
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Uretici'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UreticiGirdi'
+    get:
+      summary: Üreticileri listele
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+  /ureticiler/{uid}:
+    get:
+      summary: Üretici getir
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Uretici'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      summary: Üretici güncelle / pasife al
+      description: 'Yetkili roller: KANTAR, YONETICI, MUHASEBE. İş kuralı: U4, U5.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Uretici'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UreticiGuncelle'
+      parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /ureticiler/{uid}/ekstre:
+    get:
+      summary: Üretici ekstresi
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: R2.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      parameters:
+      - name: uid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /fiyatlar:
+    post:
+      summary: Günlük fiyat gir (yeni sürüm)
+      description: 'Yetkili roller: YONETICI. İş kuralı: F1–F3.'
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fiyat'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Fiyat'
+    get:
+      summary: Fiyatları listele
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+      parameters:
+      - name: tarih
+        in: query
+        required: false
+        schema:
+          type: string
+  /teslimatlar:
+    post:
+      summary: Teslimat aç
+      description: 'Yetkili roller: KANTAR. İş kuralı: K1, U5.'
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uretici_id:
+                  type: integer
+                plaka:
+                  type: string
+                zaman: &id001
+                  $ref: '#/components/schemas/Zaman'
+              required:
+              - uretici_id
+    get:
+      summary: Teslimatları listele
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+      parameters:
+      - name: uretici_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: durum
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tarih
+        in: query
+        required: false
+        schema:
+          type: string
+  /teslimatlar/{tid}:
+    get:
+      summary: Teslimat getir
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /teslimatlar/{tid}/gecmis:
+    get:
+      summary: Teslimatın denetim izi
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: G4.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /teslimatlar/{tid}/brut-tartim:
+    post:
+      summary: Brüt tartım
+      description: 'Yetkili roller: KANTAR. İş kuralı: K2, K4.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kg: &id002
+                  $ref: '#/components/schemas/Ondalik'
+                zaman: *id001
+              required:
+              - kg
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /teslimatlar/{tid}/dara-tartim:
+    post:
+      summary: Dara tartımı
+      description: 'Yetkili roller: KANTAR. İş kuralı: K2–K4.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kg: *id002
+                cuval_adedi:
+                  type: integer
+                zaman: *id001
+              required:
+              - kg
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /teslimatlar/{tid}/kalite:
+    post:
+      summary: Kalite sonucu
+      description: 'Yetkili roller: KALITE. İş kuralı: Q1–Q5, F2.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nem: *id002
+                yabanci_madde: *id002
+                kapali_oran: *id002
+                aflatoksin_supheli:
+                  type: boolean
+                zaman: *id001
+              required:
+              - nem
+              - yabanci_madde
+              - kapali_oran
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /teslimatlar/{tid}/onay:
+    post:
+      summary: Teslimatı onayla
+      description: 'Yetkili roller: YONETICI. İş kuralı: O1, S1, S2.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /teslimatlar/{tid}/iptal:
+    post:
+      summary: Teslimatı iptal et
+      description: 'Yetkili roller: KANTAR, YONETICI. İş kuralı: I1, I2.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Teslimat'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                gerekce:
+                  type: string
+              required:
+              - gerekce
+      parameters:
+      - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /avanslar:
+    post:
+      summary: Avans ver
+      description: 'Yetkili roller: MUHASEBE. İş kuralı: A1.'
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uretici_id:
+                  type: integer
+                tutar: *id002
+                aciklama:
+                  type: string
+                zaman: *id001
+              required:
+              - uretici_id
+              - tutar
+  /odemeler:
+    post:
+      summary: Ödeme hazırla
+      description: 'Yetkili roller: MUHASEBE. İş kuralı: P1, P2, A2, D1.'
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odeme'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                uretici_id:
+                  type: integer
+                yontem:
+                  type: string
+                  enum:
+                  - HAVALE
+                  - NAKIT
+                teslimat_idler:
+                  type: array
+                  items:
+                    type: integer
+              required:
+              - uretici_id
+              - yontem
+  /odemeler/{oid}:
+    get:
+      summary: Ödeme getir
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odeme'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      parameters:
+      - name: oid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /odemeler/{oid}/onay:
+    post:
+      summary: Ödemeyi onayla
+      description: 'Yetkili roller: YONETICI. İş kuralı: P3.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odeme'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      parameters:
+      - name: oid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /odemeler/{oid}/gonder:
+    post:
+      summary: Bankaya gönderildi
+      description: 'Yetkili roller: MUHASEBE. İş kuralı: P3.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odeme'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      parameters:
+      - name: oid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /odemeler/{oid}/sonuc:
+    post:
+      summary: Banka sonucu
+      description: 'Yetkili roller: MUHASEBE. İş kuralı: P3, P4.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odeme'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                basarili:
+                  type: boolean
+                aciklama:
+                  type: string
+              required:
+              - basarili
+      parameters:
+      - name: oid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /odemeler/{oid}/iptal:
+    post:
+      summary: Ödemeyi iptal et
+      description: 'Yetkili roller: YONETICI, MUHASEBE. İş kuralı: P4.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Odeme'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      parameters:
+      - name: oid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /odemeler/{oid}/makbuz:
+    get:
+      summary: Müstahsil makbuzu dökümü
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: P6.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+        '409':
+          $ref: '#/components/responses/H409'
+      parameters:
+      - name: oid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /stok:
+    get:
+      summary: Stok durumu
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: R3.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stok'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+  /stok/cikis:
+    post:
+      summary: Stok çıkışı
+      description: 'Yetkili roller: DEPO. İş kuralı: S3.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stok'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '409':
+          $ref: '#/components/responses/H409'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sinif:
+                  type: string
+                  enum:
+                  - '1'
+                  - '2'
+                  - '3'
+                kg: *id002
+                gerekce:
+                  type: string
+                  enum:
+                  - SATIS
+                  - SEVK
+                  - FIRE
+                aciklama:
+                  type: string
+              required:
+              - sinif
+              - kg
+              - gerekce
+  /raporlar/gunluk:
+    get:
+      summary: Günlük rapor
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: R1.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+      parameters:
+      - name: tarih
+        in: query
+        required: false
+        schema:
+          type: string
+  /_test/sifirla:
+    post:
+      summary: Veriyi sıfırla (YALNIZCA --test modunda vardır)
+      description: ''
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+components:
+  schemas:
+    Ondalik:
+      description: Ondalık sayı. Yanıtta her zaman metin ('436500.00'); istekte sayı ya da metin.
+      oneOf:
+      - type: string
+        pattern: ^-?\d+([.,]\d+)?$
+      - type: number
+    Zaman:
+      type: string
+      format: date-time
+      description: ISO-8601; saat dilimi yoksa +03:00 (Europe/Istanbul) kabul edilir
+    Hata:
+      type: object
+      properties:
+        hata_kodu:
+          type: string
+          enum:
+          - GECERSIZ_ISTEK
+          - GECERSIZ_TCKN
+          - GECERSIZ_IBAN
+          - GECERSIZ_TARTIM
+          - GECERSIZ_KALITE
+          - GECERSIZ_FIYAT
+          - GECERSIZ_TUTAR
+          - GEREKCE_ZORUNLU
+          - GECERSIZ_PARAMETRE
+          - KIMLIK_YOK
+          - YETKISIZ
+          - DORT_GOZ_IHLALI
+          - BULUNAMADI
+          - MUKERRER_URETICI
+          - URETICI_PASIF
+          - DURUM_GECERSIZ
+          - FIYAT_SIRASI_GECERSIZ
+          - DEPO_KAPASITESI_ASILDI
+          - YETERSIZ_STOK
+          - IBAN_YOK
+          - NAKIT_LIMIT_ASILDI
+          - ODENECEK_TESLIMAT_YOK
+          - TESLIMAT_BASKA_URETICININ
+        mesaj:
+          type: string
+      required:
+      - hata_kodu
+      - mesaj
+    Uretici:
+      type: object
+      properties:
+        id:
+          type: integer
+        tckn:
+          type: string
+          pattern: ^[1-9]\d{10}$
+        ad:
+          type: string
+        soyad:
+          type: string
+        telefon:
+          type: string
+          nullable: true
+        koy_ilce:
+          type: string
+          nullable: true
+        iban:
+          type: string
+          nullable: true
+          pattern: ^TR\d{24}$
+        cks_no:
+          type: string
+          nullable: true
+        kooperatif_ortagi:
+          type: boolean
+        durum:
+          type: string
+          enum:
+          - AKTIF
+          - PASIF
+        kayit_zamani: *id001
+      required:
+      - id
+      - tckn
+      - ad
+      - soyad
+      - durum
+    UreticiGirdi:
+      type: object
+      properties:
+        tckn:
+          type: string
+        ad:
+          type: string
+        soyad:
+          type: string
+        telefon:
+          type: string
+        koy_ilce:
+          type: string
+        iban:
+          type: string
+        cks_no:
+          type: string
+        kooperatif_ortagi:
+          type: boolean
+        zaman: *id001
+      required:
+      - tckn
+      - ad
+      - soyad
+    UreticiGuncelle:
+      type: object
+      properties:
+        durum:
+          type: string
+          enum:
+          - AKTIF
+          - PASIF
+        iban:
+          type: string
+          nullable: true
+        telefon:
+          type: string
+        koy_ilce:
+          type: string
+        cks_no:
+          type: string
+        kooperatif_ortagi:
+          type: boolean
+    Teslimat:
+      type: object
+      properties:
+        id:
+          type: integer
+        fis_no:
+          type: string
+          pattern: ^T-\d{4}-\d{6}$
+        uretici_id:
+          type: integer
+        plaka:
+          type: string
+          nullable: true
+        durum:
+          type: string
+          enum:
+          - ACIK
+          - BRUT_TARTILDI
+          - TARTILDI
+          - FIYAT_BEKLIYOR
+          - FIYATLANDI
+          - ONAYLANDI
+          - ODEMEDE
+          - ODENDI
+          - REDDEDILDI
+          - IPTAL
+        acilis_zamani: *id001
+        brut_kg: *id002
+        brut_zamani: *id001
+        dara_kg: *id002
+        dara_zamani: *id001
+        cuval_adedi:
+          type: integer
+        net_kg: *id002
+        kalite:
+          type: object
+          nullable: true
+        kalite_giren:
+          type: string
+          nullable: true
+        sinif:
+          type: string
+          enum:
+          - '1'
+          - '2'
+          - '3'
+          - RED
+          nullable: true
+        red_nedenleri:
+          type: array
+          items:
+            type: string
+        kesinti_orani: *id002
+        fire_kg: *id002
+        odemeye_esas_kg: *id002
+        fiyat_id:
+          nullable: true
+        birim_fiyat: *id002
+        tutar: *id002
+        onaylayan:
+          type: string
+          nullable: true
+        onay_zamani: *id001
+        odeme_id:
+          type: integer
+          nullable: true
+        iptal_gerekcesi:
+          type: string
+          nullable: true
+      required:
+      - id
+      - fis_no
+      - uretici_id
+      - durum
+    Fiyat:
+      type: object
+      properties:
+        tarih:
+          type: string
+          format: date
+        sinif:
+          type: string
+          enum:
+          - '1'
+          - '2'
+          - '3'
+        fiyat: *id002
+        gecerlilik_baslangic: *id001
+      required:
+      - tarih
+      - sinif
+      - fiyat
+    Odeme:
+      type: object
+      properties:
+        id:
+          type: integer
+        uretici_id:
+          type: integer
+        durum:
+          type: string
+          enum:
+          - HAZIRLANDI
+          - ONAYLANDI
+          - GONDERILDI
+          - BASARISIZ
+          - TAMAMLANDI
+          - IPTAL
+        yontem:
+          type: string
+          enum:
+          - HAVALE
+          - NAKIT
+          - MAHSUP
+        teslimat_idler:
+          type: array
+          items:
+            type: integer
+        brut_tutar: *id002
+        stopaj: *id002
+        borsa_tescil: *id002
+        sgk_kesinti: *id002
+        avans_mahsup_toplam: *id002
+        odenecek_tutar: *id002
+        hazirlayan:
+          type: string
+        onaylayan:
+          type: string
+          nullable: true
+      required:
+      - id
+      - uretici_id
+      - durum
+    Stok:
+      type: object
+      properties:
+        siniflar:
+          type: object
+          additionalProperties: *id002
+        toplam_kg: *id002
+        kapasite_kg: *id002
+        doluluk_yuzde: *id002
+      required:
+      - siniflar
+      - toplam_kg
+      - kapasite_kg
+      - doluluk_yuzde
+    Serbest:
+      type: object
+      additionalProperties: true
+  responses:
+    H400:
+      description: Geçersiz istek / iş kuralı ihlali (girdi)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    H401:
+      description: KIMLIK_YOK
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    H403:
+      description: YETKISIZ ya da DORT_GOZ_IHLALI
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    H404:
+      description: BULUNAMADI
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    H409:
+      description: Durum/çakışma (DURUM_GECERSIZ, YETERSIZ_STOK, ...)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+  securitySchemes:
+    kullanici:
+      type: apiKey
+      in: header
+      name: X-Kullanici
+    rol:
+      type: apiKey
+      in: header
+      name: X-Rol
+      description: 'Rollerden biri: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO'
