@@ -12,7 +12,8 @@
 | Muhasebe (MUHASEBE) | Birincil | Avans, ödeme hazırlama/gönderme/sonuç, üretici kaydı |
 | Depo sorumlusu (DEPO) | Birincil | Stok çıkışı, stok izleme |
 | Üretici | Dolaylı (sahne dışı) | Adil ödeme; sistemi doğrudan kullanmaz |
-| Banka, GİB, Borsa | Destekleyici dış sistem | Sınırın dışında (bkz. kapsam diyagramı) |
+| Banka, GİB e-Müstahsil, Ticaret borsası | Destekleyici dış sistem | Sistem yalnızca döküm üretir; banka sonucu muhasebe aracılığıyla girer (bkz. kapsam diyagramı) |
+| Kantar cihazı, SMS servisi | Gelecek sürümdeki dış sistem | Bu sürümde bağlantı yok: ağırlık elle girilir, bildirim gönderilmez (Could) |
 
 ## 2. Kullanım senaryoları listesi
 

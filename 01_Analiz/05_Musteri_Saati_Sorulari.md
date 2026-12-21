@@ -20,14 +20,14 @@
 - *Cevap gelmezse önerimiz:* Brüt tartım anında yürürlükte olan fiyat uygulanır (geçerlilik başlangıcı ≤ tartım anı olan en son fiyat). Sonraki değişiklik etkilemez.
 - *Cevabın değiştireceği yerler:* KURAL-F1, KURAL-F2 · KK-18, KK-19
 
-**3. (B-09, öncelik 1)** %8,5 nemli ve %1,5 yabancı maddeli 1.000 kg fıstık için kaç kg'a ödeme yapılmalı? Nem toleransı kaç, tolerans sınırındaki %7,0 kesintiye girer mi?
+**3. (B-09, öncelik 1)** %8,5 nemli ve %1,5 yabancı maddeli 1.000 kg fıstık için kaç kg'a ödeme yapılmalı? Nemin hangi düzeyine kadar kesinti yapılmaz? Tam o düzeyde ölçülen ürün kesintiye girer mi?
 
 - *Neden soruyoruz:* yanlış varsayım → Nem oranının tamamını keser (ör. %8,5 nem → %8,5 kesinti) ya da hiç kesmez.
 - *Açtığımız seçenekler:* Belirli bir tolerans (ör. %7) üstündeki her nem puanı kadar ağırlık kesilir / Nem oranının tamamı kadar ağırlık kesilir / Nem kesintisi yapılmaz, yalnızca sınıf düşer
 - *Cevap gelmezse önerimiz:* kesinti = yabancı madde + max(0, nem − %7,0); örnekte %3 → 970 kg. Tam %7,0 kesinti doğurmaz.
 - *Cevabın değiştireceği yerler:* KURAL-Q4 · KK-14, KK-15
 
-**4. (B-10, öncelik 1)** Nem tam %12,0 çıkarsa ürün alınır mı? Yabancı madde %10,1 ise? Aflatoksin şüphesi olan ürünle ne yapılır?
+**4. (B-10, öncelik 1)** Hangi ölçüm sonuçlarında ürün hiç alınmaz (nem, yabancı madde, kapalı tane, küf/aflatoksin)? Ölçüm tam sınır değerinde çıkarsa ürün alınır mı? Aflatoksin şüphesi olan ürünle ne yapılır?
 
 - *Neden soruyoruz:* yanlış varsayım → Eşikleri kendisi seçer ve “≥” ile karşılaştırır; sınırdaki ürünü reddeder.
 - *Açtığımız seçenekler:* Nem/yabancı madde eşiğinin üstü ve aflatoksin şüphesi reddedilir / Red yoktur; fiyat düşürülür / Eşik değerin kendisi reddedilir (≥) / Eşik değerin kendisi kabul edilir (>)
@@ -215,7 +215,7 @@ Hafta 4 ödevi: *"İkinci müşteri saati için üç yeni soru hazırlayın."* �
 - *Cevap gelmezse önerimiz:* Değişmez denetim izi; silme yok, iptal/ters kayıt var. Saklama süresi AÇIK.
 - *Cevabın değiştireceği yerler:* KURAL-G4 · KK-46
 
-**4. (B-06, öncelik 3)** Kantarınız azami kaç kg ölçüyor? 300 gramlık bir teslimat ya da dara > brüt çıkan bir tartım geldiğinde ne olmalı?
+**4. (B-06, öncelik 3)** Bir teslimatın kabul edilmesi için alt ve üst ağırlık sınırı var mı, varsa nedir (kantarınızın ölçebildiği en büyük ağırlık dahil)? 300 gramlık bir teslimat ya da dara brütten büyük çıkan bir tartım geldiğinde kantar görevlisi ne yapmalı?
 
 - *Neden soruyoruz:* yanlış varsayım → Pozitif her sayıyı kabul eder; 0 ya da negatif net, kantar kapasitesinin üstü kontrol edilmez.
 - *Açtığımız seçenekler:* Kantarın azami ve asgari ölçüm sınırı vardır; dışındaki değer reddedilir / Her pozitif değer kabul edilir

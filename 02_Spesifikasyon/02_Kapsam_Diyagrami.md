@@ -8,15 +8,17 @@
 
 ## Bilgi akışları
 
+> Hafta 5: sistemin çevresindeki **her** kutu sınırın dışındadır; insanlar da dahil. Aşağıdaki "Sınır kararı" sütunu, bir varlığın sistemi doğrudan mı kullandığını, yalnızca döküm mü aldığını yoksa gelecek sürüme mi bırakıldığını söyler.
+
 | Dış varlık | Tür | Sisteme giren | Sistemden çıkan | Sınır kararı |
 |---|---|---|---|---|
-| Üretici | İnsan (dolaylı) | TCKN, ad-soyad, IBAN | fiş, kalite sonucu, makbuz, ekstre | İlk sürümde sistemi kendisi kullanmaz; bilgileri görevliler girer |
-| Kantar görevlisi | İnsan (aktör) | plaka, brüt/dara, çuval, iptal gerekçesi | fiş no, net kg | İçeride |
-| Kalite uzmanı | İnsan (aktör) | nem, yabancı madde, kapalı oran, aflatoksin | sınıf, fire, ödemeye esas kg | İçeride |
-| Yönetici | İnsan (aktör) | fiyatlar, onaylar, parametreler | günlük rapor | İçeride |
-| Muhasebe | İnsan (aktör) | avans, ödeme talimatı, banka sonucu | ödeme/kesinti dökümü, ekstre | İçeride |
-| Depo sorumlusu | İnsan (aktör) | stok çıkışı | stok durumu | İçeride |
-| Banka | Dış sistem | ödeme sonucu | havale talimatı | **Dışarıda**: sonucu muhasebe girer; banka API'si Could |
+| Üretici | İnsan (dolaylı) | TCKN, ad-soyad, IBAN — kantar görevlisi aracılığıyla (kesikli ok) | basılı fiş, kalite sonucu, makbuz, ekstre | **Dışarıda**; ilk sürümde sistemi kendisi kullanmaz |
+| Kantar görevlisi | İnsan (aktör) | plaka, brüt/dara, çuval, iptal gerekçesi | fiş no, net kg | **Dışarıda** (aktör: sistemi doğrudan kullanır) |
+| Kalite uzmanı | İnsan (aktör) | nem, yabancı madde, kapalı oran, aflatoksin | sınıf, fire, ödemeye esas kg | **Dışarıda** (aktör: sistemi doğrudan kullanır) |
+| Yönetici | İnsan (aktör) | fiyatlar, onaylar, parametreler | günlük rapor | **Dışarıda** (aktör: sistemi doğrudan kullanır) |
+| Muhasebe | İnsan (aktör) | avans, ödeme talimatı, banka sonucu | ödeme/kesinti dökümü, ekstre | **Dışarıda** (aktör: sistemi doğrudan kullanır) |
+| Depo sorumlusu | İnsan (aktör) | stok çıkışı | stok durumu | **Dışarıda** (aktör: sistemi doğrudan kullanır) |
+| Banka | Dış sistem | — (sonucu muhasebe girer: "banka sonucu" akışı) | havale talimatı dökümü | **Dışarıda**; banka API'si Could |
 | GİB e-Müstahsil | Dış sistem | — | makbuz verisi (döküm) | **Dışarıda** (Won't) |
 | Ticaret borsası | Dış sistem | referans fiyat (bilgi) | tescil dökümü | **Dışarıda** |
 | Kantar cihazı | Dış donanım | ağırlık okuması | — | **Dışarıda**; elle giriş, otomatik okuma Could |
@@ -30,7 +32,7 @@ Taslağı çizebilir; ama **hangi dış sistemlerin gerçekten var olduğunu ve 
 
 ```mermaid
 flowchart LR
-  U[Üretici] -- TCKN, IBAN --> S((Siirt Fıstığı Alım ve Ödeme Sistemi))
+  U[Üretici] -. TCKN, IBAN (kantar görevlisi aracılığıyla) .-> S((Siirt Fıstığı Alım ve Ödeme Sistemi))
   S -- fiş, makbuz, ekstre --> U
   KG[Kantar görevlisi] -- brüt/dara, çuval --> S
   S -- fiş no, net --> KG
@@ -42,8 +44,7 @@ flowchart LR
   S -- ödeme dökümü --> M
   D[Depo sorumlusu] -- stok çıkışı --> S
   S -- stok durumu --> D
-  S -. havale talimatı .-> B[Banka]
-  B -. ödeme sonucu .-> S
+  S -. havale talimatı dökümü .-> B[Banka]
   S -. makbuz verisi .-> G[GİB e-Müstahsil]
   S -. tescil dökümü .-> TB[Ticaret borsası]
   KC[Kantar cihazı] -. ağırlık .-> S

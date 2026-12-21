@@ -35,7 +35,7 @@ Aşağıda en riskli **15** belirsizlik verilmiştir (Hafta 3 kapanış slaytı 
 
 **Bir LLM'in sessizce yapacağı varsayım:** Nem oranının tamamını keser (ör. %8,5 nem → %8,5 kesinti) ya da hiç kesmez.
 
-**Müşteriye soracağımız soru:** %8,5 nemli ve %1,5 yabancı maddeli 1.000 kg fıstık için kaç kg'a ödeme yapılmalı? Nem toleransı kaç, tolerans sınırındaki %7,0 kesintiye girer mi?
+**Müşteriye soracağımız soru:** %8,5 nemli ve %1,5 yabancı maddeli 1.000 kg fıstık için kaç kg'a ödeme yapılmalı? Nemin hangi düzeyine kadar kesinti yapılmaz? Tam o düzeyde ölçülen ürün kesintiye girer mi?
 
 ## 4. B-10 · Kalite sınıflandırması · *Muğlaklık*
 
@@ -45,7 +45,7 @@ Aşağıda en riskli **15** belirsizlik verilmiştir (Hafta 3 kapanış slaytı 
 
 **Bir LLM'in sessizce yapacağı varsayım:** Eşikleri kendisi seçer ve “≥” ile karşılaştırır; sınırdaki ürünü reddeder.
 
-**Müşteriye soracağımız soru:** Nem tam %12,0 çıkarsa ürün alınır mı? Yabancı madde %10,1 ise? Aflatoksin şüphesi olan ürünle ne yapılır?
+**Müşteriye soracağımız soru:** Hangi ölçüm sonuçlarında ürün hiç alınmaz (nem, yabancı madde, kapalı tane, küf/aflatoksin)? Ölçüm tam sınır değerinde çıkarsa ürün alınır mı? Aflatoksin şüphesi olan ürünle ne yapılır?
 
 ## 5. B-11 · Kalite sınıflandırması · *Sözcüksel*
 

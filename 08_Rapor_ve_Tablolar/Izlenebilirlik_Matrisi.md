@@ -72,7 +72,7 @@
 | B-11 | Sözcüksel | ÖNERİ | KURAL-Q3 | KK-12 |
 | B-12 | Kapsam | ÖNERİ | KURAL-Q1 | KK-12, KK-16, KK-59 |
 | B-13 | Eksiklik | AÇIK | KURAL-Q5 | KK-49 |
-| B-14 | Gönderim | ÖNERİ | KURAL-Q2 | KK-17, KK-43 |
+| B-14 | Sözcüksel | ÖNERİ | KURAL-Q2 | KK-17, KK-43 |
 | B-15 | Kapsam | ÖNERİ | KURAL-F1 | KK-22, KK-22b, KK-22c |
 | B-16 | Eksiklik | ÖNERİ | KURAL-G2, KURAL-G3 | KK-28b, KK-51 |
 | B-17 | Muğlaklık | AÇIK | KURAL-D1 | KK-28, KK-45, KK-47 |

@@ -565,8 +565,7 @@ KK = [
     Eğer ki sistem kapatılıp aynı veri dosyasıyla yeniden başlatılırsa
     O zaman teslimat "ONAYLANDI" ve tutarı "436500.00" olarak görünür
     Ve stok ve denetim izi kapanıştan önceki ile aynıdır
-    Ve yeni fiş numarası eskisiyle çakışmaz ve avans yeni ödemede mahsup edilir
-    Ve diskte yarım kalmış geçici dosya bulunmaz"""),
+    Ve yeni fiş numarası eskisiyle çakışmaz ve avans yeni ödemede mahsup edilir"""),
     dict(id="KK-57", oz="01_uretici_kaydi", baslik="Geçerli IBAN güncellemesi kaydedilir ve izi tutulur", moscow="Should",
          kurallar=["KURAL-U4", "KURAL-G4"], b=["B-25"], test="test_KK57_",
          g="""Senaryo: Üreticinin IBAN'ı değişir

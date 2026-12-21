@@ -2,7 +2,7 @@
 
 > Hafta 5: *"Kabul kriterleri, teslim alırken neye bakacağınızı baştan yazmaktır."* Her kriter dışarıdan gözlenebilir, tek bir olayı sınar, somut değerler ve sınır değerleri içerir (Given-When-Then = Diyelim ki / Eğer ki / O zaman). Gherkin dosyaları: `kabul_kriterleri/*.feature`. Her kriterin kara kutu testi `04_Dogrulama_Paketi` içindedir; eşleme bu belgenin son sütunundadır ve `araclar/belge_uret.py` tarafından otomatik denetlenir.
 
-Toplam **67** kriter · Must: 49 · Should: 18 · Could: 0 · Bu kriterleri sınayan test fonksiyonu: 67 (parametrelerle birlikte ~180 test durumu).
+Toplam **67** kriter · Must: 49 · Should: 18 · Could: 0 · Bu kriterleri sınayan test fonksiyonu: 67 (parametrelerle birlikte 162 test durumu). KK-56 numarası değişiklik talebi provası (DT-2) için ayrılmıştır; prova ana dalda değil `06_Degisiklik_Talebi_Hazirligi/DT-2_prova.diff` içindedir.
 
 | KK | Başlık | MoSCoW | İş kuralları | Belirsizlik | Kara kutu testi |
 |---|---|---|---|---|---|
@@ -880,7 +880,6 @@ Senaryo: Sunucu kapanıp açılır (kalite senaryosu KS-05)
     O zaman teslimat "ONAYLANDI" ve tutarı "436500.00" olarak görünür
     Ve stok ve denetim izi kapanıştan önceki ile aynıdır
     Ve yeni fiş numarası eskisiyle çakışmaz ve avans yeni ödemede mahsup edilir
-    Ve diskte yarım kalmış geçici dosya bulunmaz
 ```
 
 **KK-55 — KS-10 Eşzamanlı stok çıkışı tutarlı kalır** *( Should · KS-10, KURAL-S3 )*

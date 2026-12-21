@@ -80,7 +80,7 @@ def kapsam():
            ("Muhasebe", -3.9, "avans, ödeme talimatı,\nbanka sonucu", "ödeme dökümü, kesintiler, ekstre", False)]
     sag = [("Kantar cihazı", 4.2, "ağırlık okuması (gelecek sürüm)", None, True),
            ("SMS servisi", 2.1, None, "teslimat / ödeme bildirimi (Could)", True),
-           ("Banka", 0.0, "ödeme sonucu (başarılı / başarısız)", "havale talimatı (IBAN, tutar)", True),
+           ("Banka", 0.0, None, "havale talimatı dökümü (IBAN, tutar);\nsonucu muhasebe girer", True),
            ("GİB e-Müstahsil", -2.1, None, "müstahsil makbuzu verisi (döküm)", True),
            ("Ticaret borsası", -4.2, "referans fiyat (bilgi)", "tescil dökümü (kg, tutar)", True)]
     for taraf, liste, ex in (("sol", sol, -9.6), ("sag", sag, 9.6)):
@@ -99,7 +99,7 @@ def kapsam():
                 okla((ic, yy), (dis, yy), RENK_C, kesik)
                 yazi(orta, yy - 0.12, cikan, RENK_C, kesik, va="top")
     # üst ve alt
-    for ad, ey, giren, cikan in (("Üretici", 7.4, "TCKN, ad-soyad, IBAN\n(kayıt bilgileri)",
+    for ad, ey, giren, cikan in (("Üretici", 7.4, "TCKN, ad-soyad, IBAN\n(kantar görevlisi aracılığıyla)",
                                   "tartım fişi, kalite sonucu,\nmüstahsil makbuzu, ekstre"),
                                  ("Depo sorumlusu", -7.4, "stok çıkışı\n(satış / sevk / fire)",
                                   "sınıf bazında stok,\ndoluluk oranı")):
@@ -107,15 +107,17 @@ def kapsam():
         isaret = 1 if ey > 0 else -1
         dis = ey - isaret * (EH + 0.08)
         ic = isaret * (SY + 0.08)
-        okla((-0.35, dis), (-0.35, ic), RENK_G, False)
-        yazi(-0.55, (dis + ic) / 2, giren, RENK_G, False, ha="right")
+        dolayli = ad == "Üretici"     # üreticinin bilgisi kantar görevlisi aracılığıyla girer
+        okla((-0.35, dis), (-0.35, ic), RENK_G, dolayli)
+        yazi(-0.55, (dis + ic) / 2, giren, RENK_G, dolayli, ha="right")
         okla((0.35, ic), (0.35, dis), RENK_C, False)
         yazi(0.55, (dis + ic) / 2, cikan, RENK_C, False, ha="left")
     ax.text(-12.4, -9.2,
-            "Okuma: yeşil ok = sisteme giren bilgi · mavi ok = sistemden çıkan bilgi · kesikli kutu / ok = sınırın dışında "
-            "(sistem yalnızca döküm üretir ya da gelecek sürümde konuşacak).\n"
+            "Okuma: ortadaki kutu sistemdir; çevresindeki TÜM kutular sınırın dışındaki dış varlıklardır. Yeşil ok = sisteme giren, "
+            "mavi ok = sistemden çıkan bilgi. Düz ok = bu sürümde doğrudan akış; kesikli ok = dolaylı (başka bir aktör aracılığıyla),\n"
+            "yalnızca döküm ya da gelecek sürüm. Kesikli kutu = bu sürümde sistemin bağlantı kurmadığı dış sistem. "
             "Kantar cihazı yazılımı, banka API'si, GİB e-Müstahsil ve borsa sistemleri İNŞA EDİLMEZ; sistem onlarla yalnızca konuşur "
-            "(Hafta 5, slayt 7). Üretici sisteme doğrudan girmez: bilgisi kantar görevlisi aracılığıyla girilir (ilk sürüm).",
+            "(Hafta 5, slayt 7). Banka sonucu, muhasebenin girdiği \"banka sonucu\" akışıdır.",
             fontsize=10, va="bottom", color="#333")
     ax.set_title("Kapsam Diyagramı (Context Diagram) — Siirt Fıstığı Alım ve Üretici Ödeme Sistemi", fontsize=17,
                  weight="bold", pad=10)

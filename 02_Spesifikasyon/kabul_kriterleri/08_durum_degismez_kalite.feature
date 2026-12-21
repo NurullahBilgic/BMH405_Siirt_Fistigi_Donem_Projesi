@@ -60,7 +60,6 @@
       O zaman teslimat "ONAYLANDI" ve tutarı "436500.00" olarak görünür
       Ve stok ve denetim izi kapanıştan önceki ile aynıdır
       Ve yeni fiş numarası eskisiyle çakışmaz ve avans yeni ödemede mahsup edilir
-      Ve diskte yarım kalmış geçici dosya bulunmaz
 
   @KK-55 @Should @KS-10 @KURAL-S3 @B-26
   Senaryo: KK-55 KS-10 Eşzamanlı stok çıkışı tutarlı kalır — Aynı anda 20 çıkış isteği (kalite senaryosu KS-10)

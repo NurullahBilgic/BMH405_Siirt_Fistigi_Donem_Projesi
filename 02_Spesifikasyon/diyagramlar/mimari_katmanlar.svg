@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T01:25:42.277232</dc:date>
+    <dc:date>2026-12-22T01:36:34.802625</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -32,32 +32,32 @@ z
    <g id="patch_2">
     <path d="M 369.9 130.847057 
 Q 369.9 140.727719 369.9 148.372313 
-" clip-path="url(#pee471b1331)" style="fill: none; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p3b60fa2004)" style="fill: none; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
     <path d="M 373.5 141.172313 
 L 369.9 148.372313 
 L 366.3 141.172313 
 z
-" clip-path="url(#pee471b1331)" style="fill: #4a6b2a; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #4a6b2a; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
    </g>
    <g id="patch_3">
     <path d="M 369.9 236.447057 
 Q 369.9 246.327719 369.9 253.972313 
-" clip-path="url(#pee471b1331)" style="fill: none; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p3b60fa2004)" style="fill: none; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
     <path d="M 373.5 246.772313 
 L 369.9 253.972313 
 L 366.3 246.772313 
 z
-" clip-path="url(#pee471b1331)" style="fill: #4a6b2a; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #4a6b2a; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
    </g>
    <g id="patch_4">
     <path d="M 369.9 342.047057 
 Q 369.9 351.927719 369.9 359.572313 
-" clip-path="url(#pee471b1331)" style="fill: none; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p3b60fa2004)" style="fill: none; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
     <path d="M 373.5 352.372313 
 L 369.9 359.572313 
 L 366.3 352.372313 
 z
-" clip-path="url(#pee471b1331)" style="fill: #4a6b2a; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #4a6b2a; stroke: #4a6b2a; stroke-width: 2; stroke-linecap: round"/>
    </g>
    <g id="patch_5">
     <path d="M 32.868 129.640687 
@@ -70,7 +70,7 @@ Q 28.404 45.688687 28.404 49.912687
 L 28.404 125.416687 
 Q 28.404 129.640687 32.868 129.640687 
 z
-" clip-path="url(#pee471b1331)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Sunum / Arayüz katmanı — api.py (Flask, HTTP/JSON) · web/index.html -->
@@ -1836,7 +1836,7 @@ Q 28.404 151.288687 28.404 155.512687
 L 28.404 231.016687 
 Q 28.404 235.240687 32.868 235.240687 
 z
-" clip-path="url(#pee471b1331)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="text_3">
     <!-- Uygulama servisi — servis.py (Sistem) -->
@@ -2091,7 +2091,7 @@ Q 28.404 256.888687 28.404 261.112687
 L 28.404 336.616687 
 Q 28.404 340.840687 32.868 340.840687 
 z
-" clip-path="url(#pee471b1331)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="text_5">
     <!-- Alan (domain) — alan.py · durumlar.py · dogrulama.py · parametreler.py -->
@@ -2465,7 +2465,7 @@ Q 28.404 362.488687 28.404 366.712687
 L 28.404 442.216687 
 Q 28.404 446.440687 32.868 446.440687 
 z
-" clip-path="url(#pee471b1331)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
+" clip-path="url(#p3b60fa2004)" style="fill: #f3f6ee; stroke: #2f3b22; stroke-width: 1.4; stroke-linejoin: miter"/>
    </g>
    <g id="text_7">
     <!-- Kalıcılık — JSON dosyası (atomik yazma) → ileride SQLite (ADR-005) -->
@@ -3019,7 +3019,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="pee471b1331">
+  <clipPath id="p3b60fa2004">
    <rect x="7.2" y="24.304687" width="725.4" height="443.52"/>
   </clipPath>
  </defs>

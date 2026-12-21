@@ -26,6 +26,16 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 YOL = lambda *p: os.path.join(KOK, *p)  # noqa: E731
 
 
+
+def test_durumu_sayisi():
+    """pytest --collect-only ile gerçek test durumu sayısı (parametreler dahil)."""
+    import subprocess
+    r = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"],
+                       cwd=os.path.join(KOK, "04_Dogrulama_Paketi"), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    m = re.search(r"(\d+) tests? collected", r.stdout)
+    return m.group(1) if m else "?"
+
 def yaz(yol, metin):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     with open(yol, "w", encoding="utf-8", newline="\n") as f:
@@ -255,7 +265,8 @@ def kabul_md():
          "otomatik denetlenir.", "",
          f"Toplam **{len(KK)}** kriter · Must: {say['Must']} · Should: {say['Should']} · Could: {say['Could']} · "
          f"Bu kriterleri sınayan test fonksiyonu: {len({t for v in kk_test.values() for _, t in v})} "
-         f"(parametrelerle birlikte ~180 test durumu).", "",
+         f"(parametrelerle birlikte {test_durumu_sayisi()} test durumu). KK-56 numarası değişiklik talebi provası "
+         "(DT-2) için ayrılmıştır; prova ana dalda değil `06_Degisiklik_Talebi_Hazirligi/DT-2_prova.diff` içindedir.", "",
          "| KK | Başlık | MoSCoW | İş kuralları | Belirsizlik | Kara kutu testi |", "|---|---|---|---|---|---|"]
     for k in KK:
         testler = "<br>".join(f"`{d}::{t}`" for d, t in kk_test[k["id"]])
@@ -354,6 +365,39 @@ def excel():
     wb.save(YOL("08_Rapor_ve_Tablolar", "Izlenebilirlik_Matrisi.xlsx"))
 
 
+def durum_tutarliligi():
+    """09_Durum_Makineleri.md'deki geçiş tabloları + Mermaid kaynakları ile durumlar.py'deki tablolar aynı
+    (kaynak → hedef) çiftlerini içermeli. Spesifikasyon önce yazıldı; bu denetim kodun ondan sapmadığını gösterir."""
+    sys.path.insert(0, YOL("05_Uygulama"))
+    from fistik import durumlar as d
+    md = open(YOL("02_Spesifikasyon", "09_Durum_Makineleri.md"), encoding="utf-8").read()
+    bolum = {"Teslimat": md.split("## 1. Teslimat")[1].split("## 2.")[0],
+             "Ödeme": md.split("## 2. Ödeme")[1].split("## 3.")[0]}
+    kod = {"Teslimat": {(k, h) for o, ks in d.TESLIMAT_GECISLERI.items() for k in ks for h in d.TESLIMAT_HEDEF[o]},
+           "Ödeme": {(k, h) for ks, h in d.ODEME_GECISLERI.values() for k in ks}}
+    # kalite olayının hedefleri kaynağa göre ayrışmaz (aynı kaynaktan üç hedef); kod kümesi bu açılımı içerir
+    mermaid = re.findall(r"```mermaid\n(.*?)```", md, re.S)
+    sorun = []
+    for i, (ad, metin) in enumerate(bolum.items()):
+        tablo, onceki = set(), None
+        for satir in metin.splitlines():
+            h = [x.strip() for x in satir.strip().strip("|").split("|")]
+            if len(h) < 4 or not re.fullmatch(r"[A-Z_ ,″]+", h[0] or "-") or h[0] == "(başlangıç)":
+                continue
+            kaynaklar = onceki if h[0] == "″" else [x.strip() for x in h[0].split(",")]
+            onceki = kaynaklar
+            tablo |= {(k, h[3]) for k in kaynaklar}
+        mer = {(a, b) for a, b in re.findall(r"^\s*(\w+) --> (\w+)", mermaid[i], re.M) if a != "[*]" and b != "[*]"}
+        for adi, kume in (("spesifikasyon tablosu", tablo), ("Mermaid kaynağı", mer)):
+            for f in sorted(kod[ad] - kume):
+                sorun.append(f"{ad}: koddaki geçiş {f[0]} → {f[1]} {adi}nda yok")
+            for f in sorted(kume - kod[ad]):
+                sorun.append(f"{ad}: {adi}ndaki geçiş {f[0]} → {f[1]} kodda yok")
+    print(f"Durum makineleri: {len(kod['Teslimat'])} teslimat + {len(kod['Ödeme'])} ödeme geçişi; "
+          f"spesifikasyon tablosu, Mermaid ve kod karşılaştırıldı")
+    return sorun
+
+
 def main():
     yaz(YOL("01_Analiz", "03_Belirsizlik_Kaydi.md"), belirsizlik_md())
     yaz(YOL("01_Analiz", "04_Hafta3_Odev_S4.md"), odev_s4_md())
@@ -378,6 +422,7 @@ def main():
         print(f"Gherkin: {senaryo} senaryo ayrıştırıldı")
     except ImportError:
         print("Uyarı: gherkin-official kurulu değil; Gherkin denetimi atlandı")
+    hatalar.extend(durum_tutarliligi())
     print(f"{len(B)} belirsizlik, {len(KK)} kabul kriteri, {len(TESTLER)} test fonksiyonu, {len(KURALLAR)} iş kuralı")
     if hatalar:
         print("DENETİM SORUNLARI:")

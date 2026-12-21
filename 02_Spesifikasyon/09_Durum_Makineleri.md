@@ -1,7 +1,8 @@
 # Durum Makineleri
 
 > Ara teslimin (Hafta 9) zorunlu parçası. Gösterim: `olay [koruma koşulu] / eylem`. **Tabloda olmayan her (durum, olay) çifti reddedilir: `409 DURUM_GECERSIZ`** — bu, kabul kriteri KK-49/KK-50 ile kara kutudan sınanır.
-> Diyagramlar `05_Uygulama/fistik/durumlar.py` içindeki geçiş tablolarından **otomatik çizilir** (`araclar/diyagram_ciz.py`): spesifikasyon ile kod birbirinden ayrışamaz.
+> **Kaynak bu belgedir:** tablolar ve Mermaid kaynakları spesifikasyon olarak önce yazıldı (Hafta 8); referans uygulamanın `durumlar.py` tabloları bunlardan uyarlandı. `araclar/belge_uret.py` her çalıştırmada üç yerdeki (kaynak → hedef) geçiş kümelerini — bu tablo, aşağıdaki Mermaid kaynağı ve kod — karşılaştırır; biri diğerinden saparsa denetim başarısız olur. PNG diyagramlar kodun tablolarından çizilir (`araclar/diyagram_ciz.py`), bu yüzden aynı denetimle korunur.
+> Ad çakışmasına dikkat: **Teslimat.ONAYLANDI** (yönetici kabul etti) ile **Ödeme.ONAYLANDI** (ödeme dört göz onayı aldı), **Teslimat.IPTAL** ile **Ödeme.IPTAL** farklı makinelerin durumlarıdır; avansın "AÇIK" durumu (§3) belirsizlik kaydındaki "AÇIK" etiketiyle ilgili değildir.
 
 ## 1. Teslimat
 
@@ -68,7 +69,12 @@ stateDiagram-v2
   TARTILDI --> REDDEDILDI: kalite [red]
   TARTILDI --> FIYAT_BEKLIYOR: kalite [fiyat yok]
   TARTILDI --> FIYATLANDI: kalite [fiyat var]
-  FIYAT_BEKLIYOR --> FIYATLANDI: fiyat girildi
+  FIYAT_BEKLIYOR --> FIYATLANDI: fiyat girildi / kalite yeniden [fiyat var]
+  FIYAT_BEKLIYOR --> FIYAT_BEKLIYOR: kalite yeniden [fiyat yok]
+  FIYAT_BEKLIYOR --> REDDEDILDI: kalite yeniden [red]
+  FIYATLANDI --> FIYATLANDI: kalite yeniden [fiyat var]
+  FIYATLANDI --> FIYAT_BEKLIYOR: kalite yeniden [yeni sınıfın fiyatı yok]
+  FIYATLANDI --> REDDEDILDI: kalite yeniden [red]
   FIYATLANDI --> ONAYLANDI: onay [dört göz, kapasite]
   ONAYLANDI --> ODEMEDE: ödeme hazırlandı
   ODEMEDE --> ONAYLANDI: ödeme iptal

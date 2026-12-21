@@ -9,7 +9,7 @@
 3. **Belirlenimci:** Her testten önce `/_test/sifirla` çağrılır; zamanlar istekte `zaman` alanıyla verilir (saat dilimi dahil).
 4. **Sınır değerler** (Hafta 10): eşiğin kendisi, hemen altı, hemen üstü — bkz. `02_Spesifikasyon/07_Sinirdaki_Ornekler.md`.
 5. **Özellik tabanlı testler** (Hafta 11, hypothesis): para korunumu, ağırlık korunumu, stok ≥ 0, kalite monotonluğu rastgele girdilerle (KK-51a–d).
-6. **Mutasyon testiyle ölçülmüş güç:** mutasyon testi 57/57 — 50 bilinçli hatanın hepsi yakalanıyor (`mutasyon/MUTASYON_RAPORU.md`).
+6. **Mutasyon testiyle ölçülmüş güç:** mutasyon testi 57/57 — bilinçli hataların hepsi yakalanıyor (`mutasyon/MUTASYON_RAPORU.md`).
 7. **Kod kapsamıyla bulunan boşluklar:** `araclar/kapsam_olc.py` paketi coverage altında çalışan sunucuya yöneltir ve hiç çalışmayan satırları listeler (`KAPSAM_RAPORU.md`). Bu ölçüm IBAN güncellemesi, sorgu süzgeçleri ve TCKN 10. hane sağlamasının hiç denenmediğini gösterdi → `test_08` yazıldı. Kapsam bir hedef değil, bir **el feneri**dir: yakalama gücünü mutasyon testi ölçer.
 8. **Sözleşme testi:** `araclar/openapi_uret.py` uçtan uca bir akışın her yanıtını `openapi.yaml`'daki *kesin* (fazla alana izin vermeyen) şemayla doğrular; kod ile sözleşme ayrışırsa üretim hattı durur.
 
