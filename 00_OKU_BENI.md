@@ -19,7 +19,7 @@
 | `01_Analiz/` | Problem anlayışı, paydaş analizi, **belirsizlik kaydı** (35), Hafta 3 ödevi S4, müşteri saati soruları, MoSCoW/Kano | Belirsizlik kaydı |
 | `02_Spesifikasyon/` | Sözlük, **kapsam diyagramı**, aktörler ve kullanım senaryoları, kullanıcı hikâyeleri, **iş kuralları** (tek doğruluk kaynağı), **kabul kriterleri** (61, Gherkin), sınırdaki örnekler, kalite senaryoları, **durum makineleri**, sözleşmeler, arayüz sözleşmesi + OpenAPI, diyagramlar | Kapsam, kabul kriterleri, durum makineleri |
 | `03_Karar_Kayitlari/` | **14 ADR**, reddedilen seçenekleriyle | Karar kayıtları |
-| `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (61 test fonksiyonu / 133 test durumu), mutasyon testi (24/24) | Doğrulama paketi |
+| `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (61 test fonksiyonu / 133 test durumu), mutasyon testi (50/50) | Doğrulama paketi |
 | `05_Uygulama/` | Çalışan referans uygulama (Python/Flask) ve web arayüzü | (istenmedi, eklendi) |
 | `06_Degisiklik_Talebi_Hazirligi/` | Hafta 11 için süreç, 12 olası talebin etki analizi, gerçek prova (DT-2) | Hafta 11 |
 | `07_Sozlu_Savunma/` | Naur'un üç yeteneğine göre savunma hazırlığı | Final |
@@ -73,4 +73,4 @@ python araclar\hepsini_uret.py
 - Belge üretimi: **Denetim: TEMİZ** — her KK'nın testi var, her test bir KK'ya bağlı, 43 kuralın hepsi en az bir KK ile kapsanıyor, 35 belirsizliğin hepsi bir kurala/KK'ya bağlı, 61 Gherkin senaryosu resmî ayrıştırıcıdan geçiyor.
 - Arayüz sözleşmesi: OpenAPI 3.0 şemasına uygun; 31 işlem uygulamadaki uç noktalarla birebir.
 - Doğrulama paketi: tüm testler geçiyor (performans testi dahil).
-- Mutasyon testi: 24/24 bilinçli hata yakalandı.
+- Mutasyon testi: 50/50 bilinçli hata yakalandı.

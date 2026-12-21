@@ -75,6 +75,65 @@ MUTANTLAR = [
      'elif kapali <= p["SINIF2_KAPALI_UST"]:', 'elif kapali < p["SINIF2_KAPALI_UST"]:'),
     ("M24", "Asgari net ağırlık kontrolü yok", "KURAL-K3 / B-06", "alan.py",
      'if net < p["ASGARI_NET_KG"]:', 'if False:'),
+    # ---- ikinci tur (iyileştirme turu): şimdiye kadar hedeflenmemiş kurallar
+    ("M25", "Fiyat girilince bekleyen teslimatlar fiyatlanmıyor", "KURAL-F3 / B-05", "servis.py",
+     'if t["durum"] == "FIYAT_BEKLIYOR" and t["sinif"] == sinif', 'if False and t["sinif"] == sinif'),
+    # Not: ilk denemedeki M26 ("bekleyen teslimatı gün filtresi olmadan fiyatla") EŞDEĞER mutant çıktı:
+    # alan.uygulanacak_fiyat günü zaten filtrelediği için davranış değişmiyordu. Yerine gerçek bir hata kondu.
+    ("M26", "Negatif çuval adedi kabul ediliyor (net şişer)", "KURAL-K3 / B-07", "alan.py",
+     'if cuval_adedi < 0:', 'if False:'),
+    ("M27", "Geriye dönük fiyat sürümü engellenmiyor", "KURAL-F1 / B-15", "servis.py",
+     'if ayni and gecerlilik < max(', 'if False and gecerlilik < max('),
+    ("M28", "Sıfır fiyat kabul ediliyor", "KURAL-F1", "servis.py",
+     'if fiyat <= 0:', 'if fiyat < 0:'),
+    ("M29", "Dara zamanı brüt zamanından önce olabiliyor", "KURAL-K4 / B-03", "servis.py",
+     'if z < t["brut_zamani"]:', 'if False:'),
+    ("M30", "PASİF üretici için teslimat açılabiliyor", "KURAL-U5", "servis.py",
+     'if u["durum"] != "AKTIF":', 'if False:'),
+    ("M31", "İptal gerekçesi zorunlu değil", "KURAL-I1 / B-32", "servis.py",
+     'if not gerekce:', 'if False:'),
+    ("M32", "Onaylı teslimat iptalinde stok ters kaydı yapılmıyor", "KURAL-I2 / B-32", "servis.py",
+     '-t["odemeye_esas_kg"], "IPTAL_TERS_KAYIT"', 'Decimal("0"), "IPTAL_TERS_KAYIT"'),
+    ("M33", "Kantar görevlisi onaylı teslimatı iptal edebiliyor", "KURAL-I2 / §10", "servis.py",
+     '_yetki(rol, {"YONETICI"})\n                if self.stok', '_yetki(rol, {"YONETICI", "KANTAR"})\n                if self.stok'),
+    ("M34", "Ödeme iptalinde ayrılan avans geri bırakılmıyor", "KURAL-P4 / B-21", "servis.py",
+     'self.avanslar[m["avans_id"]]["kalan"] += m["tutar"]', 'pass'),
+    ("M35", "Ödeme tamamlanınca teslimatlar ODENDI olmuyor", "KURAL-P4 / B-35", "servis.py",
+     't["durum"] = "ODENDI"', 'pass'),
+    ("M36", "Başka üreticinin teslimatı ödemeye alınabiliyor", "KURAL-P1 / B-23", "servis.py",
+     'if t["uretici_id"] != u["id"]:', 'if False:'),
+    ("M37", "IBAN'sız üreticiye havale hazırlanabiliyor", "KURAL-P2 / B-22", "servis.py",
+     'elif yontem == "HAVALE" and not u["iban"]:', 'elif False:'),
+    ("M38", "Tamamlanmamış ödeme için makbuz üretilebiliyor", "KURAL-P6", "servis.py",
+     'if o["durum"] != "TAMAMLANDI":', 'if False:'),
+    ("M39", "Günlük rapor ödenmiş teslimatları saymıyor", "KURAL-R1 / B-29", "servis.py",
+     'onayli = {"ONAYLANDI", "ODEMEDE", "ODENDI"}', 'onayli = {"ONAYLANDI", "ODEMEDE"}'),
+    ("M40", "Ekstrede kalan avans borcundan mahsup düşülmüyor", "KURAL-R2 / B-29", "servis.py",
+     '- mahsup_kesin,', ','),
+    ("M41", "Borsa tescil ücreti hesaplanmıyor", "KURAL-D1 / B-18", "alan.py",
+     'brut * p["BORSA_TESCIL_ORANI"] / YUZ', 'brut * 0 / YUZ'),
+    ("M42", "Geçerlilik anı = tartım anı iken eski fiyat uygulanıyor", "KURAL-F2 / B-04", "alan.py",
+     'if f["gecerlilik"] <= tartim_zamani]', 'if f["gecerlilik"] < tartim_zamani]'),
+    ("M43", "O gün fiyat yoksa önceki günün fiyatı kullanılıyor", "KURAL-F3 / B-05", "alan.py",
+     'f["tarih"] == gun and f["sinif"] == sinif', 'f["tarih"] <= gun and f["sinif"] == sinif'),
+    ("M44", "Muhasebe parametre değiştirebiliyor", "KURAL-G5 / §10", "servis.py",
+     '_yetki(rol, {"YONETICI"})\n        with self._kilit:\n            yeni = dict(self.p)',
+     '_yetki(rol, {"YONETICI", "MUHASEBE"})\n        with self._kilit:\n            yeni = dict(self.p)'),
+    ("M45", "Teslimat onayı denetim izine yazılmıyor", "KURAL-G4 / B-25", "servis.py",
+     'self._iz(kul, rol, "teslimat", t["id"], "onay", "FIYATLANDI", "ONAYLANDI", z)', 'pass'),
+    ("M46", "Kalite oranında 100 üstü kabul ediliyor", "KURAL-Q1 / B-12", "alan.py",
+     'if x < 0 or x > YUZ:', 'if x < 0:'),
+    ("M47", "Gönderilmiş ödeme iptal edilebiliyor", "KURAL-P3 / B-35", "durumlar.py",
+     '"iptal":   ({"HAZIRLANDI", "ONAYLANDI", "BASARISIZ"}, "IPTAL"),',
+     '"iptal":   ({"HAZIRLANDI", "ONAYLANDI", "BASARISIZ", "GONDERILDI"}, "IPTAL"),'),
+    ("M48", "Onaylanmış teslimatın kalitesi yeniden girilebiliyor", "KURAL-Q5 / B-33", "servis.py",
+     'if t["durum"] not in {"TARTILDI", "FIYAT_BEKLIYOR", "FIYATLANDI"}:',
+     'if t["durum"] not in {"TARTILDI", "FIYAT_BEKLIYOR", "FIYATLANDI", "ONAYLANDI"}:'),
+    ("M49", "Saat dilimi UTC alınıyor (gün sınırı kayar)", "KURAL-G1 / B-03", "alan.py",
+     'ISTANBUL = timezone(timedelta(hours=3), name="Europe/Istanbul")',
+     'ISTANBUL = timezone(timedelta(hours=0), name="Europe/Istanbul")'),
+    ("M50", "Avans mahsubu net hak ediş yerine brüt tutar üzerinden", "KURAL-A2 / B-21", "alan.py",
+     'mahsuplar = avans_mahsubu(net_hak, acik_avanslar)', 'mahsuplar = avans_mahsubu(brut, acik_avanslar)'),
 ]
 
 
@@ -132,7 +191,11 @@ def main():
                  "Azami brütün kendisi (60 000 kg) yalnızca reddedilmeme açısından sınanıyordu, net hesabı "
                  "doğrulanmıyordu → **KK-08b**; yetki testi 8 işlemden yalnızca bazılarını deniyordu → "
                  "**KK-42b** (8 işlem × 5 rol tam matris) |",
-                 "| 2 | 24/24 (%100) | — | — |", "",
+                 "| 2 | 24/24 (%100) | — | — |",
+                 "| 3 | 26 yeni mutant (M25–M50) eklendi: 25/26 | M26 (ilk hâli) | İnceleme: **eşdeğer mutant** — "
+                 "değişen satırın etkisi alan katmanındaki aynı filtreyle siliniyordu; hiçbir test yakalayamaz, "
+                 "çünkü davranış değişmemişti. Gerçek bir hatayla (negatif çuval adedi) değiştirildi |",
+                 "| 4 | 50/50 (%100) | — | — |", "",
                  "Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez (Hafta 11). "
                  "Hocanın gizli testlerinin 1/3'ü Hafta 13'te açılınca, onların yakaladığı hata türleri yeni mutant "
                  "olarak buraya eklenecek."]

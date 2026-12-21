@@ -40,6 +40,9 @@ def sayilari_esitle():
     from rapor_uret import adrler, kurallar, test_sayisi
     n_test, n_fonk = test_sayisi()
     n_kk, n_adr, n_kur, n_b = len(KK), len(adrler()), len(kurallar()), len(B)
+    rapor = open(os.path.join(KOK, "04_Dogrulama_Paketi", "mutasyon", "MUTASYON_RAPORU.md"), encoding="utf-8").read()
+    m = re.search(r"Mutant sayısı: (\d+) · Öldürülen: (\d+)", rapor)
+    m_top, m_ol = m.group(1), m.group(2)
     kurallar_ = [(r"\b\d+ test fonksiyonu", f"{n_fonk} test fonksiyonu"),
                  (r"\b\d+ test durumu", f"{n_test} test durumu"),
                  (r"\b\d+ kabul kriteri", f"{n_kk} kabul kriteri"),
@@ -49,9 +52,12 @@ def sayilari_esitle():
                  (r"\*\*\d+ ADR\*\*", f"**{n_adr} ADR**"),
                  (r"\b\d+ kuralın hepsi", f"{n_kur} kuralın hepsi"),
                  (r"\b\d+ kural, \d+ KK", f"{n_kur} kural, {n_kk} KK"),
-                 (r"\b\d+ belirsizliğin hepsi", f"{n_b} belirsizliğin hepsi")]
+                 (r"\b\d+ belirsizliğin hepsi", f"{n_b} belirsizliğin hepsi"),
+                 (r"mutasyon testi \(\d+/\d+\)", f"mutasyon testi ({m_ol}/{m_top})"),
+                 (r"Mutasyon testi: \d+/\d+ bilinçli", f"Mutasyon testi: {m_ol}/{m_top} bilinçli"),
+                 (r"mutasyon testi \d+/\d+", f"mutasyon testi {m_ol}/{m_top}")]
     dosyalar = ["00_OKU_BENI.md", "00_Hoca_Gereksinim_Kontrol_Listesi.md", "01_Analiz/01_Problem_Anlayisi.md",
-                "03_Karar_Kayitlari/ADR-012.md"]
+                "03_Karar_Kayitlari/ADR-012.md", "04_Dogrulama_Paketi/README.md"]
     for d in dosyalar:
         yol = os.path.join(KOK, d)
         eski = open(yol, encoding="utf-8").read()

@@ -231,7 +231,8 @@ def main():
     # 9 doğrulama
     s = slayt("Kara kutu doğrulama paketi ve mutasyon testi",
               "Paket yalnızca HTTP konuşur; FISTIK_URL ile hocanın hatalı sürümüne aynen yönelir. Mutasyon testi: "
-              "24 bilinçli hata, hepsi yakalanıyor. İlk ölçüm 22/24'tü — iki yeni test yazdık.")
+              f"{m_top} bilinçli hata, {m_ol}'i yakalanıyor. İlk ölçüm 22/24'tü — iki yeni test yazdık; ikinci turda bir "
+              "eşdeğer mutant ayıkladık.")
     maddeler(s, 1.2, 3.3, 15.5, 14, [
         (f"{n_fonk} test fonksiyonu, ", f"{n_test} test durumu"),
         ("Sınır değerleri ", "(eşiğin kendisi, altı, üstü)"),
@@ -242,7 +243,8 @@ def main():
     kutu(s, 17.5, 3.4, 15.3, 4.8, f"Mutasyon skoru\n{m_ol} / {m_top}", 34, RGBColor(0xFF, 0xFF, 0xFF), True,
          PP_ALIGN.CENTER, YESIL)
     kutu(s, 17.5, 8.8, 15.3, 8, "1. ölçüm: 22/24 (%91,7)\n  M07 kantar azami sınırı kaçtı → KK-08b\n"
-         "  M22 kantarcının onay yetkisi kaçtı → KK-42b\n2. ölçüm: 24/24 (%100)\n\n"
+         "  M22 kantarcının onay yetkisi kaçtı → KK-42b\n2. ölçüm: 24/24 (%100)\n"
+         f"3. tur: +26 mutant → {m_ol}/{m_top}\n  (1 eşdeğer mutant ayıklandı)\n\n"
          "Ders: testlerin geçmesi, hata yakaladıkları anlamına gelmez.", 14, GRI, dolgu=ACIK)
 
     # 10 izlenebilirlik + değişiklik

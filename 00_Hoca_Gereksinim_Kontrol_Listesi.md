@@ -47,7 +47,7 @@
 |---|---|---|
 | Gizli kabul testleri | %30 | Ayrıntılı kurallar + sınır örnekleri (`07_Sinirdaki_Ornekler.md`); referans uygulamada paket yeşil |
 | Değişiklik talebinin karşılanması | %15 | `06_Degisiklik_Talebi_Hazirligi/` |
-| Hatalı sürümleri yakalama | %20 | Kara kutu paket + mutasyon testi 24/24 (`mutasyon/MUTASYON_RAPORU.md`) |
+| Hatalı sürümleri yakalama | %20 | Kara kutu paket + mutasyon testi 50/50 (`mutasyon/MUTASYON_RAPORU.md`) |
 | Spesifikasyon ve karar kayıtları | %15 | `02_Spesifikasyon/`, `03_Karar_Kayitlari/`, otomatik izlenebilirlik (`Izlenebilirlik_Matrisi.xlsx`) |
 | Sözlü savunma | %20 | `07_Sozlu_Savunma/` |
 

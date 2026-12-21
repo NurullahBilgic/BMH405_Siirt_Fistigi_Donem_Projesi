@@ -9,7 +9,7 @@
 3. **Belirlenimci:** Her testten önce `/_test/sifirla` çağrılır; zamanlar istekte `zaman` alanıyla verilir (saat dilimi dahil).
 4. **Sınır değerler** (Hafta 10): eşiğin kendisi, hemen altı, hemen üstü — bkz. `02_Spesifikasyon/07_Sinirdaki_Ornekler.md`.
 5. **Özellik tabanlı testler** (Hafta 11, hypothesis): para korunumu, ağırlık korunumu, stok ≥ 0, kalite monotonluğu rastgele girdilerle (KK-51a–d).
-6. **Mutasyon testiyle ölçülmüş güç:** 24 bilinçli hatanın 24'ü yakalanıyor (`mutasyon/MUTASYON_RAPORU.md`).
+6. **Mutasyon testiyle ölçülmüş güç:** mutasyon testi 50/50 — 50 bilinçli hatanın hepsi yakalanıyor (`mutasyon/MUTASYON_RAPORU.md`).
 
 ## Dosyalar
 
@@ -49,7 +49,7 @@ Başarısız olan her test bir bulgudur: test adı hangi kabul kriterinin, KK de
 **Mutasyon testi:**
 
 ```powershell
-python mutasyon\mutasyon_testi.py        # ~2-3 dk, 4 paralel
+python mutasyon\mutasyon_testi.py        # ~5-6 dk, 4 paralel; tek mutant: python mutasyon\mutasyon_testi.py M26
 ```
 
 ## Hatalı sürüm bulgu raporu şablonu
