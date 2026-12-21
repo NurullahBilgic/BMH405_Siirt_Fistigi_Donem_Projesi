@@ -78,7 +78,7 @@ def test_KK51a_agirlik_ve_kalite_degismezleri(api, dara, net, cuval, nem, ym, ka
     brut = dara + net + cuval // 2 + 1
     if brut > 60000:
         return
-    api.istek("POST", "/_test/sifirla")
+    api.sifirla()
     u = api.uretici()
     for sinif in ("1", "2", "3"):
         api.fiyat(sinif=sinif, fiyat="451.37")
@@ -100,7 +100,7 @@ def test_KK51a_agirlik_ve_kalite_degismezleri(api, dara, net, cuval, nem, ym, ka
        avanslar=st.lists(st.integers(1, 3_000_000), max_size=3))
 def test_KK51b_para_korunumu_ve_avans(api, tutarlar, avanslar):
     """Değişmez (KURAL-D2): brüt = kesintiler + mahsup + ödenecek; ödenecek >= 0; mahsup <= toplam avans."""
-    api.istek("POST", "/_test/sifirla")
+    api.sifirla()
     u = api.uretici()
     for a in avanslar:
         assert api.post("/avanslar", {"uretici_id": u["id"], "tutar": str(a)}, rol="MUHASEBE").kod == 201
@@ -119,7 +119,7 @@ def test_KK51b_para_korunumu_ve_avans(api, tutarlar, avanslar):
 @given(giris=st.lists(st.integers(1, 5000), min_size=1, max_size=4),
        cikis=st.lists(st.integers(1, 8000), max_size=4))
 def test_KK51c_stok_asla_negatif_olmaz(api, giris, cikis):
-    api.istek("POST", "/_test/sifirla")
+    api.sifirla()
     u = api.uretici()
     api.fiyat()
     for kg in giris:
@@ -141,7 +141,7 @@ def test_KK51c_stok_asla_negatif_olmaz(api, giris, cikis):
        artis=st.decimals("0.1", "2", places=1))
 def test_KK51d_kalite_kotulesince_odeme_artmaz(api, nem, ym, artis):
     """Monotonluk: diğer her şey aynıyken yabancı madde artarsa ödemeye esas kg artmaz."""
-    api.istek("POST", "/_test/sifirla")
+    api.sifirla()
     u = api.uretici()
     api.fiyat()
     sonuc = []

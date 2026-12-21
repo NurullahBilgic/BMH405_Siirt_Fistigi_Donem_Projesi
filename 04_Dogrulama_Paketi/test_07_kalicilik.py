@@ -26,7 +26,8 @@ def _baslat(uyg, veri, port):
     pytest.fail("sunucu başlamadı")
 
 
-@pytest.mark.skipif(bool(os.environ.get("FISTIK_URL")), reason="dış sistem yeniden başlatılamaz")
+@pytest.mark.skipif(bool(os.environ.get("FISTIK_URL") or os.environ.get("FISTIK_KOMUT")),
+                    reason="dış sistemin veri dosyası ve yeniden başlatılması paketin denetiminde değil")
 def test_KK54_KS05_yeniden_baslatinca_veri_korunur(tmp_path):
     uyg = os.path.abspath(os.environ.get("FISTIK_UYGULAMA", VARSAYILAN_UYGULAMA))
     veri = str(tmp_path / "veri.json")

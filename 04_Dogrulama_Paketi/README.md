@@ -40,11 +40,24 @@ python -m pytest -m "not performans"   # performans testi hariç
 python -m pytest -k KK18               # tek kabul kriteri
 ```
 
-**Hocanın hatalı sürümüne karşı** (sürüm test modunda çalışıyor ve `/_test/sifirla` sunuyorsa):
+**Hocanın hatalı sürümüne karşı — bulgu raporu tek komutla** (proje kökünden):
+
+```powershell
+# sürüm zaten çalışıyor ve /_test/sifirla sunuyorsa:
+python araclar\hatali_surum_raporu.py --ad surum3 --url http://127.0.0.1:5050
+# sıfırlama uç noktası yoksa: paket sürümü kendisi başlatır ve her testten önce yeniden başlatır
+python araclar\hatali_surum_raporu.py --ad surum3 --komut "python C:\hoca\surum3\app.py --port {port}"
+```
+
+Çıktı `bulgular/<ad>.md`: her başarısız test → kabul kriteri → kural (durumuyla) → belirsizlik, beklenen Gherkin ve gözlenen çıktı. Kuralı yalnızca grubun ÖNERİ'si olan bulgular "hata ya da yorum farkı" diye işaretlenir; sürüm müşterinin farklı verdiği bir kararı uyguluyor olabilir. Örnek: [`bulgular/ornek_hatali_surum.md`](bulgular/ornek_hatali_surum.md) (3 bilinçli hatanın 3'ü yakalandı).
+
+Elle çalıştırmak için `FISTIK_URL` / `FISTIK_KOMUT` ortam değişkenleri (bkz. `conftest.py`):
 
 ```powershell
 $env:FISTIK_URL = "http://127.0.0.1:5050"; python -m pytest -m "not performans" -q
 ```
+
+> **Paketin bu sürümlerden beklediği iki şey:** (1) temiz başlangıç — `/_test/sifirla` ya da paketin sistemi yeniden başlatabilmesi (`FISTIK_KOMUT`, sıfırlamasız kip `calistir.py --bellek` ile denendi: 71/71); (2) belirlenimci zaman — isteklerdeki `zaman` alanı. Hocanın arayüz sözleşmesi zamanı başka yolla veriyorsa (ya da hiç vermiyorsa) yalnızca `yardimci.py` uyarlanır; zaman alanı yok sayılırsa fiyat/gün testleri yanlış alarm verir — bu bir **arayüz varsayımıdır**, bulgu sayılmadan önce kontrol edilmelidir.
 
 Başarısız olan her test bir bulgudur: test adı hangi kabul kriterinin, KK de hangi iş kuralının ve belirsizlik kaydının çiğnendiğini söyler (`08_Rapor_ve_Tablolar/Izlenebilirlik_Matrisi.xlsx`). Bulgu raporu için şablon aşağıdadır.
 

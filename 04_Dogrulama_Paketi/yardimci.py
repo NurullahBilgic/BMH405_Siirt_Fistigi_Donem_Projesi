@@ -81,6 +81,12 @@ class Istemci:
                            timeout=10)
         return Yanit(r)
 
+    def sifirla(self):
+        """Temiz başlangıç. conftest bunu sınanan sisteme göre (sıfırlama uç noktası ya da yeniden başlatma)
+        değiştirir; tek başına kullanıldığında /_test/sifirla çağırır."""
+        r = self.post("/_test/sifirla", basliksiz=True)
+        assert r.kod == 200, "Test modu (/_test/sifirla) açık olmalı"
+
     def get(self, yol, rol="YONETICI", **kw):
         return self.istek("GET", yol, rol, **kw)
 
