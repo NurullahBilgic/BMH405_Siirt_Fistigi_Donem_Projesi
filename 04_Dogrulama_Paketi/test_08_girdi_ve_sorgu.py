@@ -188,7 +188,7 @@ def test_KK60_arayuz_duzeyi_hatalar_json_doner(api):
     r = api.get("/raporlar/gunluk")
     assert r.kod == 400 and r.hata == "GECERSIZ_ISTEK"
     for y in (api.get("/boyle-bir-yol-yok"), api.istek("DELETE", "/teslimatlar", "YONETICI"),
-              api.get("/raporlar/gunluk")):
+              api.post("/ureticiler", [{"tckn": gecerli_tckn()}], rol="KANTAR"), api.get("/raporlar/gunluk")):
         assert set(y.json) >= {"hata_kodu", "mesaj"}
 
 

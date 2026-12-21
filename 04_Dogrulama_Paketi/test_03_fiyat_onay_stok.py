@@ -38,7 +38,8 @@ def test_KK20_KK24_fiyat_yoksa_bekler_gelince_fiyatlanir(api):
     assert D(api.get(f"/teslimatlar/{t['id']}").json["birim_fiyat"]) == D("440.00")
     # başka sınıfın fiyatı bekleyen teslimatı fiyatlamaz
     t2 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T07:30:00+03:00")
-    assert api.kalite(t2["id"], kapali="30").json["durum"] == "FIYAT_BEKLIYOR"
+    r2 = api.kalite(t2["id"], kapali="20").json                                  # %20 kapalı = sınıf 2
+    assert r2["sinif"] == "2" and r2["durum"] == "FIYAT_BEKLIYOR"
 
 
 def test_KK21_gece_yarisi_siniri(api):
@@ -51,7 +52,7 @@ def test_KK21_gece_yarisi_siniri(api):
     t2 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-16T00:00:00+03:00")
     assert D(api.kalite(t2["id"]).json["birim_fiyat"]) == D("500.00")
     # UTC verilen zaman İstanbul saatine çevrilir: 21:00Z = 00:00 (+03) ertesi gün
-    t3 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T21:00:00+00:00")
+    t3 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T21:00:00Z")
     assert D(api.kalite(t3["id"]).json["birim_fiyat"]) == D("500.00")
     # Saat dilimi verilmeyen zaman İstanbul saati kabul edilir (UTC sanılsaydı 02:30 / 16 Eylül olurdu)
     t4 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T23:30:00")
@@ -119,7 +120,8 @@ def test_KK25_dort_goz_kaliteyi_giren_onaylayamaz(api):
     api.kalite(t["id"], kullanici="hasan")
     r = api.post(f"/teslimatlar/{t['id']}/onay", rol="YONETICI", kullanici="hasan")
     assert r.kod == 403 and r.hata == "DORT_GOZ_IHLALI"
-    assert api.post(f"/teslimatlar/{t['id']}/onay", rol="YONETICI", kullanici="mudur").kod == 200
+    r = api.post(f"/teslimatlar/{t['id']}/onay", rol="YONETICI", kullanici="mudur")
+    assert r.kod == 200 and r.json["durum"] == "ONAYLANDI"
 
 
 def test_KK26_depo_kapasitesi_siniri(api):
@@ -148,10 +150,12 @@ def test_KK27_stok_cikisi_negatife_dusemez(api):
     assert r.kod == 409 and r.hata == "YETERSIZ_STOK"
     r = api.post("/stok/cikis", {"sinif": "2", "kg": "1", "gerekce": "SATIS"}, rol="DEPO")
     assert r.kod == 409
+    # geçersiz istekler (stok 1 000,0 kg iken): yetkisiz rol ve tanımsız gerekçe, stok değişmez
+    assert api.post("/stok/cikis", {"sinif": "1", "kg": "10", "gerekce": "SATIS"}, rol="MUHASEBE").kod == 403
+    assert api.post("/stok/cikis", {"sinif": "1", "kg": "10", "gerekce": "HEDIYE"}, rol="DEPO").kod == 400
+    assert D(api.get("/stok").json["siniflar"]["1"]) == D("1000.0")
     r = api.post("/stok/cikis", {"sinif": "1", "kg": "1000.0", "gerekce": "SEVK"}, rol="DEPO")
     assert r.kod == 200 and D(r.json["siniflar"]["1"]) == 0
-    assert api.post("/stok/cikis", {"sinif": "1", "kg": "1", "gerekce": "SATIS"}, rol="MUHASEBE").kod == 403
-    assert api.post("/stok/cikis", {"sinif": "1", "kg": "1", "gerekce": "HEDIYE"}, rol="DEPO").kod == 400
 
 
 def test_KK39_iptal_gerekcesi_zorunlu(api):
@@ -160,6 +164,7 @@ def test_KK39_iptal_gerekcesi_zorunlu(api):
     for g in [{}, {"gerekce": ""}, {"gerekce": "   "}]:
         r = api.post(f"/teslimatlar/{t['id']}/iptal", g, rol="KANTAR")
         assert r.kod == 400 and r.hata == "GEREKCE_ZORUNLU"
+        assert api.get(f"/teslimatlar/{t['id']}").json["durum"] == "TARTILDI"
     r = api.post(f"/teslimatlar/{t['id']}/iptal", {"gerekce": "Yanlış üretici seçildi"}, rol="KANTAR")
     assert r.kod == 200 and r.json["durum"] == "IPTAL"
     assert api.post(f"/teslimatlar/{t['id']}/iptal", {"gerekce": "tekrar"}, rol="KANTAR").kod == 409
@@ -171,6 +176,7 @@ def test_KK40_onayli_teslimat_iptali_stoktan_duser(api):
     t = api.onayli_teslimat(u["id"], "1500", "500")
     r = api.post(f"/teslimatlar/{t['id']}/iptal", {"gerekce": "Kantar arızası"}, rol="KANTAR")
     assert r.kod == 403
+    assert D(api.get("/stok").json["toplam_kg"]) == D("1000.0")
     r = api.post(f"/teslimatlar/{t['id']}/iptal", {"gerekce": "Kantar arızası"}, rol="YONETICI")
     assert r.kod == 200 and r.json["durum"] == "IPTAL"
     assert D(api.get("/stok").json["toplam_kg"]) == 0

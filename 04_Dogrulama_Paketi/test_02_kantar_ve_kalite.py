@@ -36,7 +36,7 @@ def test_KK07_tartim_sinirlari(api, brut, dara, cuval, kabul):
     r = api.post(f"/teslimatlar/{t['id']}/dara-tartim", {"kg": dara, "cuval_adedi": cuval, "zaman": Z},
                  rol="KANTAR")
     if kabul:
-        assert r.kod == 200, r
+        assert r.kod == 200 and r.json["durum"] == "TARTILDI", r
     else:
         assert r.kod == 400 and r.hata == "GECERSIZ_TARTIM", r
         assert api.get(f"/teslimatlar/{t['id']}").json["durum"] == "BRUT_TARTILDI"
@@ -60,6 +60,7 @@ def test_KK08b_azami_brut_ile_net_hesaplanir(api, brut, dara, kabul):
     r = api.post(f"/teslimatlar/{t['id']}/dara-tartim", {"kg": dara, "zaman": Z}, rol="KANTAR")
     assert (r.kod == 200) is kabul, r
     assert r.json["durum"] == "TARTILDI"
+    assert D(r.json["net_kg"]) == D(brut) - D(dara)
 
 
 def test_KK09_ayni_gun_iki_teslimat_ayri_fis_ayri_fiyat(api):
@@ -124,7 +125,8 @@ def test_KK14_fire_kesintisi(api):
     u = api.uretici()
     t = api.tartilmis_teslimat(u["id"], "1500", "500")        # net 1000,0
     r = api.kalite(t["id"], nem="8.5", ym="1.5", kapali="5")
-    assert D(r.json["fire_kg"]) == D("30.0")                    # %1,5 + (8,5 - 7,0) = %3
+    assert D(r.json["kesinti_orani"]) == D("3.0")               # %1,5 + (8,5 - 7,0) = %3
+    assert D(r.json["fire_kg"]) == D("30.0")
     assert D(r.json["odemeye_esas_kg"]) == D("970.0")
 
 

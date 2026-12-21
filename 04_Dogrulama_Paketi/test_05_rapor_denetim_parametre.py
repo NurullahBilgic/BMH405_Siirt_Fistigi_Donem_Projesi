@@ -55,10 +55,12 @@ def test_KK46_denetim_izi(api):
 
 
 def test_KK47_parametre_degisikligi_ve_yetkisi(api):
+    once = api.get("/parametreler").json
     r = api.istek("PUT", "/parametreler", "MUHASEBE", {"STOPAJ_ORANI": "4"})
     assert r.kod == 403
     assert api.istek("PUT", "/parametreler", "YONETICI", {"YOK_BOYLE": "1"}).kod == 400
-    assert api.istek("PUT", "/parametreler", "YONETICI", {"SINIF1_KAPALI_UST": "30"}).kod == 400  # sıra bozulur
+    assert api.istek("PUT", "/parametreler", "YONETICI", {"SINIF1_KAPALI_UST": "30"}).kod == 400  # sıra bozulu
+    assert api.get("/parametreler").json == once                       # reddedilen istekler hiçbir şeyi değiştirmezr
     assert api.istek("PUT", "/parametreler", "YONETICI", {"STOPAJ_ORANI": "4"}).kod == 200
     u = api.uretici()
     api.fiyat(fiyat="10.00")
@@ -83,6 +85,7 @@ def test_KK48_uctan_uca_hasat_gunu(api):
     o = api.post("/odemeler", {"uretici_id": u["id"], "yontem": "HAVALE"}, rol="MUHASEBE").json
     assert D(o["kesintiler"]["stopaj"]) == D("45349.20")
     assert D(o["kesintiler"]["borsa_tescil"]) == D("4534.92")
+    assert D(o["avans_mahsup_toplam"]) == D("50000.00")
     assert D(o["odenecek_tutar"]) == D("2167575.88")
     api.post(f"/odemeler/{o['id']}/onay")
     api.post(f"/odemeler/{o['id']}/gonder", rol="MUHASEBE")

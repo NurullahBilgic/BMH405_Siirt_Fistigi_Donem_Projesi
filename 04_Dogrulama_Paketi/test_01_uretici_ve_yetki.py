@@ -12,9 +12,11 @@ def test_KK01_gecerli_tckn_ile_kayit(api):
 
 
 def test_KK02_gecersiz_tckn_reddedilir(api):
-    for tckn in [gecersiz_tckn(), "01234567890", "1234567890", "1234567890a", ""]:
+    for tckn, hata in [(gecersiz_tckn(), "GECERSIZ_TCKN"), ("01234567890", "GECERSIZ_TCKN"),
+                       ("1234567890", "GECERSIZ_TCKN"), ("1234567890a", "GECERSIZ_TCKN"),
+                       ("", "GECERSIZ_ISTEK")]:                                  # boş = zorunlu alan eksik (KURAL-G6)
         r = api.post("/ureticiler", {"tckn": tckn, "ad": "A", "soyad": "B"}, rol="KANTAR")
-        assert r.kod == 400 and r.hata in ("GECERSIZ_TCKN", "GECERSIZ_ISTEK"), (tckn, r)
+        assert r.kod == 400 and r.hata == hata, (tckn, r)
     assert api.get("/ureticiler").json == []
 
 
@@ -55,7 +57,7 @@ def test_KK42_kimlik_ve_yetki(api):
     assert api.get("/fiyatlar").json == []
     # depo sorumlusu üretici kaydedemez
     r = api.post("/ureticiler", {"tckn": gecerli_tckn(), "ad": "A", "soyad": "B"}, rol="DEPO")
-    assert r.kod == 403
+    assert r.kod == 403 and r.hata == "YETKISIZ"
     assert api.get("/ureticiler").json == []
 
 

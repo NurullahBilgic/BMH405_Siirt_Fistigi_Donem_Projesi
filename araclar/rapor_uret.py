@@ -381,6 +381,11 @@ def main():
     not_kutusu(doc, "İlk ölçümde 22/24 (%91,7): kantar azami kapasitesindeki sınır hatası (M07) ve kantar "
                     "görevlisinin onay yetkisi (M22) yakalanamadı. KK-08b ve KK-42b (tam yetki matrisi) eklenince "
                     f"skor {m_ol}/{m_top} oldu. Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez.")
+    not_kutusu(doc, "Sınır (dürüstçe): referans uygulamayı, testleri ve mutantları aynı grup yazdı. Bu skor, kendi "
+                    "uygulamamızın bozulmuş hâllerini yakaladığımızı gösterir; hocanın hatalı sürümlerindeki farklı "
+                    "yorumlara karşı bağımsızlık kanıtı değildir (Hafta 3: aynı kaynak aynı varsayımla testleri de "
+                    "yazarsa testler varsayımı doğrular). Bu riske karşı: kurallar koddan önce yazıldı, dört bağımsız "
+                    "inceleme yapıldı ve ÖNERİ'ye dayanan bulgular hatalı sürüm raporunda ayrıca işaretlenir.")
 
     # ---- 11 izlenebilirlik + değişiklik
     doc.add_heading("11. İzlenebilirlik ve Değişiklik Talebi Hazırlığı", 1)

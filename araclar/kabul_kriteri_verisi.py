@@ -35,14 +35,16 @@ KK = [
          kurallar=["KURAL-U2"], b=["B-01"], test="test_KK02_",
          g="""Senaryo taslağı: Geçersiz TCKN
     Eğer ki kantar görevlisi TCKN "<tckn>" ile üretici kaydetmek isterse
-    O zaman yanıt kodu 400 ve hata kodu "GECERSIZ_TCKN" olur
+    O zaman yanıt kodu 400 ve hata kodu "<hata>" olur
     Ve üretici listesi boş kalır
+
     Örnekler:
-      | tckn        | neden                     |
-      | 10000000147 | 11. hane sağlaması bozuk  |
-      | 01234567890 | ilk hane 0                |
-      | 1234567890  | 10 hane                   |
-      | 1234567890a | rakam olmayan karakter    |"""),
+      | tckn        | hata           | neden                                  |
+      | 10000000147 | GECERSIZ_TCKN  | 11. hane sağlaması bozuk               |
+      | 01234567890 | GECERSIZ_TCKN  | ilk hane 0                             |
+      | 1234567890  | GECERSIZ_TCKN  | 10 hane                                |
+      | 1234567890a | GECERSIZ_TCKN  | rakam olmayan karakter                 |
+      |             | GECERSIZ_ISTEK | boş: zorunlu alan eksik (KURAL-G6)     |"""),
     dict(id="KK-03", oz="01_uretici_kaydi", baslik="Aynı TCKN ile ikinci kayıt yapılamaz", moscow="Must",
          kurallar=["KURAL-U3"], b=["B-01"], test="test_KK03_",
          g="""Senaryo: Mükerrer üretici
@@ -68,14 +70,22 @@ KK = [
     Eğer ki yönetici aynı istekte durumu "PASIF", IBAN'ı "TR00" yapmaya çalışırsa
     O zaman istek "GECERSIZ_IBAN" ile reddedilir
     Ve üretici hâlâ "AKTIF" ve IBAN'ı değişmemiştir
-    Ve üretici için yeni teslimat açılabilir"""),
+
+Senaryo: Reddedilen güncellemeden sonra teslimat
+    Diyelim ki üreticiyi "PASIF" yapmaya çalışan güncelleme "GECERSIZ_IBAN" ile reddedilmiş
+    Eğer ki kantar görevlisi bu üretici için teslimat açarsa
+    O zaman yanıt kodu 201 olur"""),
     dict(id="KK-05", oz="01_uretici_kaydi", baslik="PASİF üretici için teslimat açılamaz", moscow="Should",
          kurallar=["KURAL-U5"], b=["B-01"], test="test_KK05_",
          g="""Senaryo: Pasif üretici
     Diyelim ki üretici yönetici tarafından "PASIF" yapılmış
     Eğer ki kantar görevlisi bu üretici için teslimat açmak isterse
     O zaman yanıt kodu 409 ve hata kodu "URETICI_PASIF" olur
-    Ve üretici yeniden "AKTIF" yapılınca teslimat açılabilir"""),
+
+Senaryo: Yeniden aktif edilen üretici
+    Diyelim ki "PASIF" yapılmış üretici yeniden "AKTIF" yapılmış
+    Eğer ki kantar görevlisi bu üretici için teslimat açarsa
+    O zaman teslimat "ACIK" durumunda oluşur"""),
     # ------------------------------------------------------------------ kantar
     dict(id="KK-06", oz="02_kantar_tartimi", baslik="Net ağırlık çuval darası düşülerek hesaplanır", moscow="Must",
          kurallar=["KURAL-K3"], b=["B-07"], test="test_KK06_",
@@ -87,18 +97,20 @@ KK = [
     dict(id="KK-07", oz="02_kantar_tartimi", baslik="Tartım sınır değerleri", moscow="Must",
          kurallar=["KURAL-K2", "KURAL-K3"], b=["B-06"], test="test_KK07_",
          g="""Senaryo taslağı: Dara tartımı sınırları (brüt 10 000 kg)
+    Diyelim ki teslimatın brüt tartımı 10 000 kg
     Eğer ki dara <dara> kg ve çuval adedi <cuval> girilirse
-    O zaman sonuç <sonuc> olur
-    Ve reddedilirse hata kodu "GECERSIZ_TARTIM" olur ve teslimat "BRUT_TARTILDI" durumunda kalır
+    O zaman yanıt kodu <kod> olur ve teslimat <durum> durumunda olur
+
     Örnekler:
-      | dara   | cuval | sonuc  | açıklama                  |
-      | 9999   | 0     | kabul  | net 1,0 kg = asgari       |
-      | 9999.1 | 0     | red    | net 0,9 kg                |
-      | 10000  | 0     | red    | dara = brüt               |
-      | 10001  | 0     | red    | dara > brüt               |
-      | 0      | 0     | red    | dara 0                    |
-      | 9000   | 2000  | red    | çuval darası neti eksiltir|
-      | 9000   | -1    | red    | negatif çuval             |"""),
+      | dara   | cuval | kod | durum         | açıklama                  |
+      | 9999   | 0     | 200 | TARTILDI      | net 1,0 kg = asgari       |
+      | 9999.1 | 0     | 400 | BRUT_TARTILDI | net 0,9 kg                |
+      | 10000  | 0     | 400 | BRUT_TARTILDI | dara = brüt               |
+      | 10001  | 0     | 400 | BRUT_TARTILDI | dara > brüt               |
+      | 0      | 0     | 400 | BRUT_TARTILDI | dara 0                    |
+      | 9000   | 2000  | 400 | BRUT_TARTILDI | çuval darası neti eksiltir|
+      | 9000   | -1    | 400 | BRUT_TARTILDI | negatif çuval             |
+    # 400 satırlarında hata kodu: GECERSIZ_TARTIM"""),
     dict(id="KK-08", oz="02_kantar_tartimi", baslik="Kantar kapasitesi (brüt)", moscow="Must",
          kurallar=["KURAL-K2"], b=["B-06"], test="test_KK08_",
          g="""Senaryo taslağı: Brüt tartım sınırı
@@ -115,17 +127,24 @@ KK = [
          g="""Senaryo: Azami brütle dara tartımı
     Diyelim ki brüt tartım 60 000 kg
     Eğer ki dara 20 000 kg girilirse
-    O zaman teslimat "TARTILDI" olur ve net 40 000,0 kg hesaplanır
-    # Mutasyon testi (M07) bu kriterin eksikliğini ortaya çıkardı; sonradan eklendi."""),
+    O zaman teslimat "TARTILDI" olur ve net 40 000,0 kg olur"""),
     dict(id="KK-09", oz="02_kantar_tartimi", baslik="Aynı gün iki teslimat: ayrı fiş, ayrı fiyat", moscow="Must",
          kurallar=["KURAL-K1", "KURAL-F2"], b=["B-02", "B-04"], test="test_KK09_",
-         g="""Senaryo: Aynı üretici aynı gün iki kez gelir (slayt 24 örneği)
+         g="""Senaryo: Aynı gün ikinci teslimat ayrı fiş alır (slayt 24 örneği)
+    Diyelim ki üreticinin 15.09.2026 09:00'da tartılmış bir teslimatı var
+    Eğer ki aynı üretici 14:00'te ikinci teslimatı tartıya getirirse
+    O zaman ikinci teslimatın fiş numarası birincininkinden farklıdır
+
+Senaryo taslağı: Her teslimat kendi tartım anının fiyatını alır
     Diyelim ki 15.09.2026 için sınıf 1 fiyatı 08:00'den itibaren 450,00 TL, 13:00'ten itibaren 470,00 TL
     Ve üretici 09:00'da ve 14:00'te net 1 000,0 kg'lık iki teslimat yapmış
-    Eğer ki her iki teslimata da sınıf 1 kalite sonucu girilirse
-    O zaman iki teslimatın fiş numaraları farklıdır
-    Ve birinci teslimatın birim fiyatı 450,00 TL, tutarı 450 000,00 TL olur
-    Ve ikinci teslimatın birim fiyatı 470,00 TL, tutarı 470 000,00 TL olur"""),
+    Eğer ki <tartım> tartılan teslimata sınıf 1 kalite sonucu girilirse
+    O zaman birim fiyat <fiyat> TL, tutar <tutar> TL olur
+
+    Örnekler:
+      | tartım | fiyat  | tutar       |
+      | 09:00  | 450,00 | 450 000,00  |
+      | 14:00  | 470,00 | 470 000,00  |"""),
     dict(id="KK-10", oz="02_kantar_tartimi", baslik="Dara zamanı brüt zamanından önce olamaz", moscow="Should",
          kurallar=["KURAL-K4"], b=["B-03"], test="test_KK10_",
          g="""Senaryo: Saat geri gitmiş dara
@@ -134,12 +153,16 @@ KK = [
     O zaman yanıt kodu 400 ve hata kodu "GECERSIZ_TARTIM" olur"""),
     dict(id="KK-11", oz="02_kantar_tartimi", baslik="Tartım sırası ve tek seferlik brüt", moscow="Must",
          kurallar=["KURAL-K2", "KURAL-K5"], b=["B-08"], test="test_KK11_",
-         g="""Senaryo: Sırasız ve tekrar eden tartım
+         g="""Senaryo: Brütten önce dara
     Diyelim ki açık bir teslimat var
     Eğer ki brütten önce dara tartımı gönderilirse
     O zaman hata kodu "DURUM_GECERSIZ" (409) olur
-    Eğer ki brüt 5 000 kg girildikten sonra brüt 6 000 kg yeniden gönderilirse
-    O zaman hata kodu "DURUM_GECERSIZ" olur ve brüt 5 000 kg kalır"""),
+
+Senaryo: Brüt ikinci kez gönderilir
+    Diyelim ki teslimatın brüt tartımı 5 000 kg olarak girilmiş
+    Eğer ki brüt 6 000 kg olarak yeniden gönderilirse
+    O zaman hata kodu "DURUM_GECERSIZ" olur
+    Ve brüt 5 000 kg kalır"""),
     # ------------------------------------------------------------------ kalite
     dict(id="KK-12", oz="03_kalite_siniflandirmasi", baslik="Sınıf sınırları (kapalı tane oranı)", moscow="Must",
          kurallar=["KURAL-Q3", "KURAL-Q2"], b=["B-11", "B-12"], test="test_KK12_",
@@ -159,22 +182,25 @@ KK = [
     dict(id="KK-13", oz="03_kalite_siniflandirmasi", baslik="Red eşikleri (eşiğin kendisi kabul)", moscow="Must",
          kurallar=["KURAL-Q2"], b=["B-10"], test="test_KK13_",
          g="""Senaryo taslağı: Red eşikleri
+    Diyelim ki net 1 000,0 kg'lık tartılmış bir teslimat var
     Eğer ki nem %<nem>, yabancı madde %<ym>, aflatoksin şüphesi <afl> girilirse
-    O zaman teslimat <sonuc> olur
+    O zaman teslimatın sınıfı <sinif> olur
+
     Örnekler:
-      | nem  | ym   | afl   | sonuc       |
-      | 12.0 | 0    | hayır | kabul       |
-      | 12.1 | 0    | hayır | REDDEDILDI  |
-      | 6    | 10.0 | hayır | kabul       |
-      | 6    | 10.1 | hayır | REDDEDILDI  |
-      | 6    | 0    | evet  | REDDEDILDI  |"""),
+      | nem  | ym   | afl   | sinif           |
+      | 12.0 | 0    | hayır | RED değil       |
+      | 12.1 | 0    | hayır | RED (REDDEDILDI) |
+      | 6    | 10.0 | hayır | RED değil       |
+      | 6    | 10.1 | hayır | RED (REDDEDILDI) |
+      | 6    | 0    | evet  | RED (REDDEDILDI) |"""),
     dict(id="KK-14", oz="03_kalite_siniflandirmasi", baslik="Fire kesintisi hesabı", moscow="Must",
          kurallar=["KURAL-Q4"], b=["B-09"], test="test_KK14_",
          g="""Senaryo: Nem ve yabancı madde kesintisi
     Diyelim ki net 1 000,0 kg
     Eğer ki nem %8,5, yabancı madde %1,5, kapalı %5 girilirse
-    O zaman kesinti oranı %3,0 olur          # 1,5 + (8,5 − 7,0)
-    Ve fire 30,0 kg, ödemeye esas ağırlık 970,0 kg olur"""),
+    O zaman kesinti oranı %3,0 olur
+    Ve fire 30,0 kg, ödemeye esas ağırlık 970,0 kg olur
+    # kesinti oranı = yabancı madde 1,5 + (nem 8,5 − tolerans 7,0)"""),
     dict(id="KK-15", oz="03_kalite_siniflandirmasi", baslik="Nem toleransı sınırı", moscow="Must",
          kurallar=["KURAL-Q4"], b=["B-09"], test="test_KK15_",
          g="""Senaryo taslağı: Nem toleransı (%7,0)
@@ -199,13 +225,21 @@ KK = [
       | kapali_oran   | abc   |"""),
     dict(id="KK-17", oz="03_kalite_siniflandirmasi", baslik="Reddedilen teslimat onaylanamaz, stok/ödeme oluşmaz", moscow="Must",
          kurallar=["KURAL-Q2", "KURAL-O1"], b=["B-10", "B-14"], test="test_KK17_",
-         g="""Senaryo: Aflatoksin şüphesi
+         g="""Senaryo: Reddedilen teslimat onaylanamaz
     Diyelim ki teslimat aflatoksin şüphesiyle "REDDEDILDI" olmuş
     Eğer ki yönetici teslimatı onaylamak isterse
     O zaman hata kodu "DURUM_GECERSIZ" olur
     Ve depo stoku 0 kalır
-    Ve bu üretici için ödeme hazırlanmak istenirse hata kodu "ODENECEK_TESLIMAT_YOK" olur
-    Ve teslimata yeniden kalite girilemez"""),
+
+Senaryo: Reddedilen teslimat ödenmez
+    Diyelim ki üreticinin tek teslimatı "REDDEDILDI" olmuş
+    Eğer ki muhasebe bu üretici için ödeme hazırlamak isterse
+    O zaman hata kodu "ODENECEK_TESLIMAT_YOK" olur
+
+Senaryo: Reddedilen teslimat son durumdur
+    Diyelim ki teslimat "REDDEDILDI" olmuş
+    Eğer ki kalite uzmanı yeniden kalite girmek isterse
+    O zaman hata kodu "DURUM_GECERSIZ" olur"""),
     # ------------------------------------------------------------------ fiyat
     dict(id="KK-18", oz="04_gunluk_fiyat", baslik="Tartımdan sonraki fiyat değişikliği etkilemez", moscow="Must",
          kurallar=["KURAL-F2"], b=["B-04"], test="test_KK18_",
@@ -215,7 +249,12 @@ KK = [
     Ve 10:00'dan itibaren geçerli 500,00 TL'lik yeni fiyat girilmiş
     Eğer ki kalite sonucu 11:00'de sınıf 1 olarak girilirse
     O zaman teslimatın birim fiyatı 450,00 TL olur
-    Ve 10:30'da tartılan yeni teslimatın birim fiyatı 500,00 TL olur"""),
+
+Senaryo: Yeni fiyattan sonra tartılan teslimat
+    Diyelim ki sınıf 1 fiyatı 08:00'den 450,00 TL, 10:00'dan 500,00 TL
+    Ve teslimatın brüt tartımı 10:30'da yapılmış
+    Eğer ki kalite sonucu sınıf 1 olarak girilirse
+    O zaman teslimatın birim fiyatı 500,00 TL olur"""),
     dict(id="KK-19", oz="04_gunluk_fiyat", baslik="Geçerlilik anı tartım anına eşitse yeni fiyat", moscow="Must",
          kurallar=["KURAL-F2"], b=["B-04"], test="test_KK19_",
          g="""Senaryo: Sınırda fiyat
@@ -226,21 +265,49 @@ KK = [
          kurallar=["KURAL-F3"], b=["B-05"], test="test_KK20_",
          g="""Senaryo: Fiyat girilmeden yapılan tartım
     Diyelim ki 15.09.2026 için hiç fiyat yok
-    Ve teslimat 07:00'de tartılıp sınıf 1 olarak sınıflandırılmış
+    Ve teslimat 07:00'de tartılmış
+    Eğer ki kalite sonucu sınıf 1 olarak girilirse
     O zaman teslimat "FIYAT_BEKLIYOR" olur ve tutarı boştur
+
+Senaryo: Günün ilk fiyatı gelir
+    Diyelim ki 07:00'de tartılan sınıf 1 teslimat "FIYAT_BEKLIYOR"
     Eğer ki yönetici 08:00'den geçerli 440,00 TL fiyat girerse
     O zaman teslimat kendiliğinden "FIYATLANDI" olur ve birim fiyatı 440,00 TL olur
-    Ve 12:00'den geçerli 460,00 TL girilse de birim fiyat 440,00 TL kalır
-    Ve sınıf 2'ye ait bekleyen teslimat sınıf 1 fiyatıyla fiyatlanmaz"""),
+
+Senaryo: Sonraki fiyat sürümü fiyatlanmış teslimatı etkilemez
+    Diyelim ki teslimat günün ilk fiyatıyla 440,00 TL'den fiyatlanmış
+    Eğer ki yönetici 12:00'den geçerli 460,00 TL girerse
+    O zaman teslimatın birim fiyatı 440,00 TL kalır
+
+Senaryo: Başka sınıfın fiyatı bekleyeni fiyatlamaz
+    Diyelim ki 15.09 için yalnızca sınıf 1 fiyatları var
+    Ve bir teslimat 07:30'da tartılmış
+    Eğer ki kalitesi sınıf 2 olarak (kapalı %20) girilirse
+    O zaman teslimat "FIYAT_BEKLIYOR" kalır"""),
     dict(id="KK-21", oz="04_gunluk_fiyat", baslik="Gece yarısı ve saat dilimi sınırı", moscow="Must",
          kurallar=["KURAL-G1", "KURAL-F2"], b=["B-03"], test="test_KK21_",
-         g="""Senaryo: Gün sınırı
+         g="""Senaryo: Gece yarısından önceki tartım ertesi günün fiyatını almaz
     Diyelim ki yalnızca 16.09.2026 için 500,00 TL fiyat var
-    Eğer ki teslimat 15.09.2026 23:59:59'da tartılırsa
+    Ve teslimat 15.09.2026 23:59:59'da tartılmış
+    Eğer ki kalite sonucu sınıf 1 olarak girilirse
     O zaman teslimat "FIYAT_BEKLIYOR" olur (16'sının fiyatını almaz)
-    Ve 15.09 fiyatı 450,00 TL girilince 450,00 TL ile fiyatlanır
-    Ve 16.09.2026 00:00:00'da tartılan teslimat 500,00 TL alır
-    Ve "2026-09-15T21:00:00Z" (UTC) zamanında tartılan teslimat 16.09 sayılır ve 500,00 TL alır"""),
+
+Senaryo: Günün fiyatı sonradan gelir
+    Diyelim ki 15.09.2026 23:59:59'da tartılan teslimat "FIYAT_BEKLIYOR"
+    Eğer ki 15.09 için 450,00 TL fiyat girilirse
+    O zaman teslimat 450,00 TL ile fiyatlanır
+
+Senaryo taslağı: Tartım anının hangi güne düştüğü
+    Diyelim ki 15.09 için 450,00 TL, 16.09 için 500,00 TL fiyat var
+    Ve teslimat <zaman> zamanında tartılmış
+    Eğer ki kalite sonucu sınıf 1 olarak girilirse
+    O zaman birim fiyat <fiyat> TL olur
+
+    Örnekler:
+      | zaman                                    | fiyat  |
+      | 2026-09-16T00:00:00+03:00                | 500,00 |
+      | 2026-09-15T21:00:00Z (UTC = 16.09 00:00) | 500,00 |
+      | 2026-09-15T23:30:00 (saat dilimi yok)    | 450,00 |"""),
     dict(id="KK-22", oz="04_gunluk_fiyat", baslik="Fiyat girişi doğrulaması", moscow="Must",
          kurallar=["KURAL-F1"], b=["B-15"], test="test_KK22_",
          g="""Senaryo taslağı: Fiyat doğrulama
@@ -258,25 +325,44 @@ KK = [
          g="""Senaryo: Başlangıç zamanı verilmeden gün içinde fiyat güncellemesi
     Diyelim ki 15.09 07:00'de 1. sınıf için 450,00 TL girilmiş (günün ilk fiyatı, 00:00'dan geçerli)
     Ve teslimat 09:00'da brüt tartılmış
-    Eğer ki yönetici 15:00'te başlangıç vermeden 500,00 TL girerse
-    O zaman yeni fiyat 15:00'ten geçerli olur ve 16:00'da girilen kaliteyle teslimat 450,00 TL ile fiyatlanır
-    Ve 15:30'da "00:00'dan geçerli" ya da "10:00'dan geçerli" diye girilen fiyat "FIYAT_SIRASI_GECERSIZ" ile reddedilir
-    Ve 17:00'de "16:00'dan geçerli" diye girilen fiyat da (son sürümden sonra olsa bile giriş anından önce) reddedilir
-    Ve kalite yeniden girilse bile teslimatın fiyatı 450,00 TL kalır"""),
+    Ve yönetici 15:00'te başlangıç vermeden 500,00 TL girmiş (15:00'ten geçerli)
+    Eğer ki kalite 16:00'da girilirse
+    O zaman teslimat 450,00 TL ile fiyatlanır
+
+Senaryo taslağı: Geriye dönük fiyat sürümü
+    Diyelim ki 15.09'un son fiyat sürümü 15:00'ten geçerli
+    Eğer ki <giriş> anında <başlangıç>'dan geçerli yeni fiyat girilmek istenirse
+    O zaman hata kodu "FIYAT_SIRASI_GECERSIZ" olur
+
+    Örnekler:
+      | giriş | başlangıç | neden                                         |
+      | 15:30 | 00:00     | son sürümden önce                             |
+      | 15:30 | 10:00     | son sürümden önce                             |
+      | 17:00 | 16:00     | son sürümden sonra ama giriş anından önce     |
+
+Senaryo: Kalitenin yeniden girilmesi fiyatı değiştirmez
+    Diyelim ki teslimat 450,00 TL ile fiyatlanmış ve günün son fiyatı 500,00 TL (15:00'ten)
+    Eğer ki kalite 17:00'de yeniden girilirse
+    O zaman teslimatın fiyatı 450,00 TL kalır"""),
     dict(id="KK-22b", oz="04_gunluk_fiyat", baslik="Geriye dönük fiyat sürümü girilemez", moscow="Should",
          kurallar=["KURAL-F1"], b=["B-15", "B-04"], test="test_KK22b_",
-         g="""Senaryo: Geçmişe fiyat yazmak
+         g="""Senaryo taslağı: Sırası bozuk fiyat sürümü
     Diyelim ki 15.09 için 10:00'dan geçerli fiyat var
-    Eğer ki 09:00'dan geçerli yeni fiyat girilmek istenirse
-    O zaman yanıt kodu 409 ve hata kodu "FIYAT_SIRASI_GECERSIZ" olur
-    Ve geçerlilik başlangıcı başka güne düşen fiyat 400 ile reddedilir
-    Ve son sürümle aynı başlangıç zamanını taşıyan fiyat da "FIYAT_SIRASI_GECERSIZ" ile reddedilir"""),
+    Eğer ki geçerlilik başlangıcı <başlangıç> olan yeni fiyat girilmek istenirse
+    O zaman yanıt kodu <kod> ve hata kodu <hata> olur
+
+    Örnekler:
+      | başlangıç                        | kod | hata                  |
+      | 15.09 09:00 (son sürümden önce)  | 409 | FIYAT_SIRASI_GECERSIZ |
+      | 15.09 10:00 (son sürümle aynı)   | 409 | FIYAT_SIRASI_GECERSIZ |
+      | 16.09 09:00 (başka gün)          | 400 | GECERSIZ_FIYAT        |"""),
     # ------------------------------------------------------------------ onay, stok, iptal
     dict(id="KK-23", oz="05_onay_stok_iptal", baslik="Onay, ödemeye esas ağırlığı sınıf stokuna ekler", moscow="Must",
          kurallar=["KURAL-O1", "KURAL-S1"], b=["B-26", "B-33"], test="test_KK23_",
          g="""Senaryo: Stok girişi
     Diyelim ki sınıf 1 (fire sonrası 970,0 kg) ve sınıf 2 (1 000,0 kg) iki teslimat fiyatlanmış
-    Eğer ki yönetici ikisini de onaylarsa
+    Ve sınıf 1 teslimatı onaylanmış
+    Eğer ki yönetici sınıf 2 teslimatını onaylarsa
     O zaman sınıf 1 stoku 970,0 kg, sınıf 2 stoku 1 000,0 kg, toplam 1 970,0 kg olur"""),
     dict(id="KK-24", oz="05_onay_stok_iptal", baslik="FIYAT_BEKLIYOR teslimat onaylanamaz", moscow="Must",
          kurallar=["KURAL-O1", "KURAL-F3"], b=["B-05"], test="test_KK20_KK24_",
@@ -290,39 +376,70 @@ KK = [
     Diyelim ki kalite sonucunu "hasan" kullanıcısı girmiş
     Eğer ki "hasan" YONETICI rolüyle teslimatı onaylamak isterse
     O zaman yanıt kodu 403 ve hata kodu "DORT_GOZ_IHLALI" olur
-    Ve başka bir yönetici onaylayabilir (200)"""),
+
+Senaryo: Başka yönetici
+    Diyelim ki kalite sonucunu "hasan" kullanıcısı girmiş
+    Eğer ki "mudur" YONETICI rolüyle teslimatı onaylarsa
+    O zaman yanıt kodu 200 olur ve teslimat "ONAYLANDI" olur"""),
     dict(id="KK-26", oz="05_onay_stok_iptal", baslik="Depo kapasitesi sınırı", moscow="Should",
          kurallar=["KURAL-S2", "KURAL-R3"], b=["B-27"], test="test_KK26_",
-         g="""Senaryo: Kapasite tam dolar, sonra aşılır
+         g="""Senaryo: Kapasite tam dolar
     Diyelim ki depo kapasitesi 1 001 kg ve stokta 1 000,0 kg var
     Eğer ki 1,0 kg'lık teslimat onaylanırsa
-    O zaman onay başarılı olur (toplam tam 1 001,0 kg)
-    Eğer ki bir 1,0 kg'lık teslimat daha onaylanmak istenirse
-    O zaman hata kodu "DEPO_KAPASITESI_ASILDI" olur, teslimat "FIYATLANDI" kalır, stok 1 001,0 kg kalır
-    Ve stok raporunda kapasite 1 001 kg ve doluluk %100,00 görünür"""),
+    O zaman yanıt kodu 200 olur ve toplam stok tam 1 001,0 kg olur
+    Ve stok raporunda doluluk %100,00 görünür
+
+Senaryo: Kapasite aşılır
+    Diyelim ki depo kapasitesi 1 001 kg ve stok 1 001,0 kg (depo dolu)
+    Eğer ki 1,0 kg'lık bir teslimat daha onaylanmak istenirse
+    O zaman hata kodu "DEPO_KAPASITESI_ASILDI" olur
+    Ve teslimat "FIYATLANDI" kalır ve stok 1 001,0 kg kalır"""),
     dict(id="KK-27", oz="05_onay_stok_iptal", baslik="Stok çıkışı negatife düşemez", moscow="Must",
          kurallar=["KURAL-S3"], b=["B-28"], test="test_KK27_",
-         g="""Senaryo: Stok çıkışı
+         g="""Senaryo: Stoktan fazla çıkış
     Diyelim ki sınıf 1 stoku 1 000,0 kg
     Eğer ki depo sorumlusu 1 000,1 kg SATIS çıkışı yapmak isterse
     O zaman hata kodu "YETERSIZ_STOK" olur
-    Eğer ki 1 000,0 kg SEVK çıkışı yaparsa
+
+Senaryo: Stokun tamamı çıkar
+    Diyelim ki sınıf 1 stoku 1 000,0 kg
+    Eğer ki depo sorumlusu 1 000,0 kg SEVK çıkışı yaparsa
     O zaman sınıf 1 stoku 0 olur
-    Ve muhasebe stok çıkışı yapamaz (403); "HEDIYE" gerekçesi reddedilir (400)"""),
+
+Senaryo taslağı: Geçersiz çıkış isteği
+    Diyelim ki sınıf 1 stoku 1 000,0 kg
+    Eğer ki <rol> rolü <gerekçe> gerekçesiyle 10 kg çıkış isterse
+    O zaman yanıt kodu <kod> olur ve stok değişmez
+
+    Örnekler:
+      | rol      | gerekçe | kod |
+      | MUHASEBE | SATIS   | 403 |
+      | DEPO     | HEDIYE  | 400 |"""),
     dict(id="KK-39", oz="05_onay_stok_iptal", baslik="İptal gerekçesi zorunlu", moscow="Must",
          kurallar=["KURAL-I1"], b=["B-08", "B-32"], test="test_KK39_",
          g="""Senaryo: Gerekçesiz iptal
     Diyelim ki "TARTILDI" bir teslimat var
     Eğer ki gerekçe boş ya da yalnızca boşluk gönderilirse
-    O zaman hata kodu "GEREKCE_ZORUNLU" olur
-    Eğer ki gerekçe "Yanlış üretici seçildi" ile iptal edilirse
-    O zaman teslimat "IPTAL" olur ve ikinci iptal 409 ile reddedilir"""),
+    O zaman hata kodu "GEREKCE_ZORUNLU" olur ve teslimat "TARTILDI" kalır
+
+Senaryo: Gerekçeli iptal
+    Diyelim ki "TARTILDI" bir teslimat var
+    Eğer ki "Yanlış üretici seçildi" gerekçesiyle iptal edilirse
+    O zaman teslimat "IPTAL" olur
+
+Senaryo: İkinci iptal
+    Diyelim ki teslimat "IPTAL" durumunda
+    Eğer ki yeniden iptal edilmek istenirse
+    O zaman yanıt kodu 409 olur"""),
     dict(id="KK-40", oz="05_onay_stok_iptal", baslik="Onaylı teslimatı yalnızca yönetici iptal eder, stok düşer", moscow="Should",
          kurallar=["KURAL-I2"], b=["B-32"], test="test_KK40_",
-         g="""Senaryo: Onay sonrası iptal
+         g="""Senaryo: Kantar görevlisi onaylı teslimatı iptal edemez
     Diyelim ki 1 000,0 kg'lık teslimat onaylanmış
     Eğer ki kantar görevlisi iptal etmek isterse
-    O zaman yanıt kodu 403 olur
+    O zaman yanıt kodu 403 olur ve stok 1 000,0 kg kalır
+
+Senaryo: Yönetici onaylı teslimatı iptal eder
+    Diyelim ki 1 000,0 kg'lık teslimat onaylanmış
     Eğer ki yönetici "Kantar arızası" gerekçesiyle iptal ederse
     O zaman teslimat "IPTAL" olur ve toplam stok 0 olur"""),
     dict(id="KK-40b", oz="05_onay_stok_iptal", baslik="Stok çıkmışsa onaylı iptal reddedilir", moscow="Should",
@@ -363,9 +480,18 @@ KK = [
     O zaman 1. avanstan 1 000,00 TL, 2. avanstan 8 780,00 TL mahsup edilir"""),
     dict(id="KK-30", oz="06_avans_kesinti_odeme", baslik="Ödenecek asla negatif olmaz; kalan avans devreder", moscow="Must",
          kurallar=["KURAL-A2", "KURAL-D2", "KURAL-P2"], b=["B-21"], test="test_KK29_KK30_",
-         g="""Senaryo: Devreden avans borcu (KK-29'un devamı)
+         g="""Senaryo: Hak edişin tamamı avansa gider
+    Diyelim ki KK-29'daki üreticinin açık avansı hak edişinden büyük
+    Eğer ki ödeme hazırlanırsa
     O zaman ödenecek tutar 0,00 TL ve yöntem "MAHSUP" olur
-    Ve ödeme tamamlanınca ekstrede kalan avans borcu 1 220,00 TL görünür
+
+Senaryo: Kalan avans borcu ekstrede görünür
+    Diyelim ki MAHSUP ödemesi tamamlanmış
+    Eğer ki üreticinin ekstresi istenirse
+    O zaman kalan avans borcu 1 220,00 TL görünür
+
+Senaryo: Kalan avans sonraki ödemede mahsup edilir
+    Diyelim ki üreticinin 1 220,00 TL kalan avans borcu var
     Eğer ki yeni 10 000,00 TL'lik teslimat için ödeme hazırlanırsa
     O zaman 1 220,00 TL mahsup edilir ve ödenecek 8 560,00 TL olur"""),
     dict(id="KK-31", oz="06_avans_kesinti_odeme", baslik="Havale için IBAN gerekir", moscow="Must",
@@ -390,28 +516,53 @@ KK = [
     Diyelim ki ödemeyi "ayse" hazırlamış
     Eğer ki "ayse" YONETICI rolüyle onaylamak isterse
     O zaman hata kodu "DORT_GOZ_IHLALI" (403) olur
-    Ve MUHASEBE rolü onaylayamaz (403); onaysız ödeme gönderilemez (409)"""),
+
+Senaryo taslağı: Onaylanmamış ödemede yapılamayanlar
+    Diyelim ki ödeme "HAZIRLANDI" durumunda
+    Eğer ki MUHASEBE rolü ödemeyi <işlem> isterse
+    O zaman yanıt kodu <kod> olur
+
+    Örnekler:
+      | işlem          | kod | neden                     |
+      | onaylamak      | 403 | onay yetkisi yöneticinin  |
+      | bankaya göndermek | 409 | onaysız ödeme gönderilemez |"""),
     dict(id="KK-34", oz="06_avans_kesinti_odeme", baslik="Mükerrer ödeme yok", moscow="Must",
          kurallar=["KURAL-P1", "KURAL-P5"], b=["B-23"], test="test_KK34_",
          g="""Senaryo: Aynı teslimata ikinci ödeme
     Diyelim ki teslimat bir ödemede
     Eğer ki aynı teslimat için ikinci ödeme hazırlanmak istenirse
     O zaman 409 ile reddedilir
-    Ve ödeme tamamlanınca teslimat "ODENDI" olur, yeniden ödenemez, tamamlanan ödeme iptal edilemez"""),
+
+Senaryo: Ödenen teslimat yeniden ödenemez
+    Diyelim ki teslimatın ödemesi tamamlanmış ve teslimat "ODENDI"
+    Eğer ki aynı teslimat için yeniden ödeme hazırlanmak istenirse
+    O zaman yanıt kodu 409 ve hata kodu "DURUM_GECERSIZ" olur
+
+Senaryo: Tamamlanan ödeme iptal edilemez
+    Diyelim ki ödeme "TAMAMLANDI"
+    Eğer ki ödeme iptal edilmek istenirse
+    O zaman hata kodu "DURUM_GECERSIZ" olur"""),
     dict(id="KK-35", oz="06_avans_kesinti_odeme", baslik="Ödeme iptali teslimatı ve avansı geri bırakır", moscow="Must",
          kurallar=["KURAL-P4"], b=["B-35", "B-21"], test="test_KK35_",
          g="""Senaryo: Hazırlanmış ödemenin iptali
     Diyelim ki 500 TL avans ödemeye ayrılmış
     Eğer ki muhasebe ödemeyi "IBAN yanlış" açıklamasıyla iptal ederse
     O zaman ödeme "IPTAL", teslimat "ONAYLANDI" olur
-    Ve yeni ödeme aynı 500,00 TL avansı yeniden mahsup eder"""),
+
+Senaryo: Serbest kalan avans yeniden kullanılır
+    Diyelim ki 500 TL avansın ayrıldığı ödeme iptal edilmiş
+    Eğer ki muhasebe aynı üretici için yeni ödeme hazırlarsa
+    O zaman yeni ödeme aynı avanstan 500,00 TL mahsup eder"""),
     dict(id="KK-36", oz="06_avans_kesinti_odeme", baslik="Başarısız banka gönderimi yeniden denenir", moscow="Should",
          kurallar=["KURAL-P3", "KURAL-P4"], b=["B-35"], test="test_KK36_",
          g="""Senaryo: Banka reddi
     Diyelim ki ödeme onaylanıp gönderilmiş
     Eğer ki banka sonucu başarısız dönerse
     O zaman ödeme "BASARISIZ", teslimat "ODEMEDE" kalır
-    Eğer ki yeniden gönderilip başarılı dönerse
+
+Senaryo: Yeniden deneme
+    Diyelim ki ödeme "BASARISIZ" durumunda ve yeniden gönderilmiş
+    Eğer ki banka sonucu başarılı dönerse
     O zaman ödeme "TAMAMLANDI", teslimat "ODENDI" olur"""),
     dict(id="KK-37", oz="06_avans_kesinti_odeme", baslik="Ödenecek teslimat yoksa ödeme hazırlanamaz", moscow="Must",
          kurallar=["KURAL-P1"], b=["B-23"], test="test_KK37_",
@@ -427,22 +578,29 @@ KK = [
     O zaman hata kodu "TESLIMAT_BASKA_URETICININ" olur"""),
     dict(id="KK-45", oz="06_avans_kesinti_odeme", baslik="Müstahsil makbuzu yalnızca tamamlanan ödeme için", moscow="Should",
          kurallar=["KURAL-P6"], b=["B-17"], test="test_KK45_",
-         g="""Senaryo: Makbuz
+         g="""Senaryo: Tamamlanmamış ödemenin makbuzu
     Diyelim ki ödeme "HAZIRLANDI" durumunda
     Eğer ki makbuz istenirse
-    O zaman 409 döner
-    Eğer ki ödeme tamamlandıktan sonra makbuz istenirse
+    O zaman yanıt kodu 409 olur
+
+Senaryo: Tamamlanan ödemenin makbuzu
+    Diyelim ki ödeme "TAMAMLANDI" durumunda
+    Eğer ki makbuz istenirse
     O zaman makbuzda üreticinin TCKN'si, teslimatın fiş numarası ve ödenen tutar bulunur"""),
     # ------------------------------------------------------------------ rapor, denetim, yetki, parametre
     dict(id="KK-42", oz="07_rapor_denetim_yetki", baslik="Kimliksiz istek 401, yetkisiz rol 403 ve veri değişmez", moscow="Must",
          kurallar=["KURAL-G5"], b=["B-24"], test="test_KK42_",
-         g="""Senaryo: Kimlik ve yetki
-    Eğer ki kimlik başlıkları olmadan üretici kaydı gönderilirse
-    O zaman yanıt kodu 401 ve hata kodu "KIMLIK_YOK" olur
-    Eğer ki KALITE rolü fiyat girmek isterse
-    O zaman 403 "YETKISIZ" döner ve fiyat listesi boş kalır
-    Eğer ki DEPO rolü üretici kaydetmek isterse
-    O zaman 403 döner ve üretici listesi boş kalır"""),
+         g="""Senaryo taslağı: Kimlik ve yetki
+    Diyelim ki sistemde hiç fiyat ve üretici yok
+    Eğer ki <kimlik> ile <işlem> isteği gönderilirse
+    O zaman yanıt kodu <kod> ve hata kodu <hata> olur
+    Ve <liste> listesi boş kalır
+
+    Örnekler:
+      | kimlik                 | işlem           | kod | hata       | liste   |
+      | kimlik başlığı olmadan | üretici kaydı   | 401 | KIMLIK_YOK | üretici |
+      | KALITE rolü            | fiyat girme     | 403 | YETKISIZ   | fiyat   |
+      | DEPO rolü              | üretici kaydı   | 403 | YETKISIZ   | üretici |"""),
     dict(id="KK-42b", oz="07_rapor_denetim_yetki", baslik="Yetki matrisi: her korumalı işlem × her rol", moscow="Must",
          kurallar=["KURAL-G5"], b=["B-24"], test="test_KK42b_",
          g="""Senaryo taslağı: Yetki matrisi (05_Is_Kurallari.md §10)
@@ -458,7 +616,7 @@ KK = [
       | stok_cikis         | DEPO     |
       | kalite_gir         | KALITE   |
       | brut_tartim        | KANTAR   |
-    # 8 işlem × 5 rol = 40 durum. Mutasyon testi (M22) sonrası eklendi."""),
+    # 8 işlem × 5 rol = 40 durum"""),
     dict(id="KK-43", oz="07_rapor_denetim_yetki", baslik="Günlük alım raporu", moscow="Should",
          kurallar=["KURAL-R1"], b=["B-29", "B-14"], test="test_KK43_",
          g="""Senaryo: 15.09.2026 raporu
@@ -484,27 +642,49 @@ KK = [
     Ve onay olayında kullanıcı "mudur.hasan" ve önceki durum "FIYATLANDI" yazar"""),
     dict(id="KK-47", oz="07_rapor_denetim_yetki", baslik="Parametre değişikliği ve yetkisi", moscow="Should",
          kurallar=["KURAL-D1", "KURAL-G5"], b=["B-17", "B-34"], test="test_KK47_",
-         g="""Senaryo: Stopaj oranı değişir
-    Eğer ki MUHASEBE stopaj oranını değiştirmek isterse 403 döner
-    Ve bilinmeyen parametre ya da sınıf eşiklerinin sırasını bozan değer 400 ile reddedilir
-    Eğer ki YONETICI stopaj oranını %4 yaparsa
-    O zaman 10 000,00 TL'lik yeni ödemenin stopajı 400,00 TL olur"""),
+         g="""Senaryo taslağı: Parametre değiştirme reddedilir
+    Eğer ki <rol> rolü <değişiklik> isterse
+    O zaman yanıt kodu <kod> olur ve parametreler değişmez
+
+    Örnekler:
+      | rol      | değişiklik                               | kod |
+      | MUHASEBE | stopaj oranını %4 yapmak                 | 403 |
+      | YONETICI | bilinmeyen bir parametreyi değiştirmek   | 400 |
+      | YONETICI | sınıf eşiklerinin sırasını bozmak        | 400 |
+
+Senaryo: Stopaj oranı değişir
+    Diyelim ki YONETICI stopaj oranını %4 yapmış
+    Eğer ki brüt 10 000,00 TL'lik yeni bir ödeme hazırlanırsa
+    O zaman stopaj 400,00 TL olur"""),
     dict(id="KK-48", oz="07_rapor_denetim_yetki", baslik="Uçtan uca hasat günü", moscow="Must",
          kurallar=["KURAL-K3", "KURAL-Q4", "KURAL-F2", "KURAL-D1", "KURAL-A2", "KURAL-P6", "KURAL-S3"],
          b=["B-02", "B-04", "B-07", "B-09", "B-21"], test="test_KK48_",
-         g="""Senaryo: Fatma Yıldız'ın teslimatı
-    Diyelim ki Fatma Yıldız'a 50 000 TL avans verilmiş, sınıf 1 fiyatı 07:00'den itibaren 450,00 TL
+         g="""Senaryo: Fatma Yıldız'ın teslimatı sınıflandırılır
+    Diyelim ki sınıf 1 fiyatı 07:00'den itibaren 450,00 TL
     Ve 100 çuvallık araç 08:10'da brüt 14 250 kg, 08:40'ta dara 9 100 kg tartılmış (net 5 100,0 kg)
     Eğer ki kalite nem %7,4, yabancı madde %0,8, kapalı %8 girilirse
     O zaman sınıf 1, fire 61,2 kg, ödemeye esas 5 038,8 kg, tutar 2 267 460,00 TL olur
-    Eğer ki onaylanıp ödeme hazırlanırsa
+
+Senaryo: Fatma Yıldız'ın ödemesi hazırlanır
+    Diyelim ki Fatma Yıldız'a 50 000 TL avans verilmiş ve 2 267 460,00 TL'lik teslimatı onaylanmış
+    Eğer ki ödeme hazırlanırsa
     O zaman stopaj 45 349,20, borsa 4 534,92, avans mahsubu 50 000,00, ödenecek 2 167 575,88 TL olur
-    Ve ödeme tamamlanınca makbuz alınır; 5 000 kg sevk sonrası sınıf 1 stoku 38,8 kg kalır"""),
+
+Senaryo: Makbuz alınır
+    Diyelim ki Fatma Yıldız'ın ödemesi tamamlanmış
+    Eğer ki makbuz istenirse
+    O zaman yanıt kodu 200 olur
+
+Senaryo: Hasat günü kapanır
+    Diyelim ki sınıf 1 stoku 5 038,8 kg
+    Eğer ki depo sorumlusu 5 000 kg sevk çıkışı yaparsa
+    O zaman sınıf 1 stoku 38,8 kg kalır"""),
     dict(id="KK-53", oz="07_rapor_denetim_yetki", baslik="Eksik alanlı istek 400 döner, sistem çökmez", moscow="Must",
          kurallar=["KURAL-G5"], b=[], test="test_KK53_",
          g="""Senaryo taslağı: Eksik alan
     Eğer ki "<yol>" isteği "<eksik>" alanı olmadan gönderilirse
-    O zaman yanıt kodu 400 olur ve sistem çalışmaya devam eder
+    O zaman yanıt kodu 400 olur
+    Ve ardından "GET /saglik" isteği 200 döner
     Örnekler:
       | yol         | eksik      |
       | /ureticiler | ad, soyad  |
@@ -545,12 +725,17 @@ KK = [
       | TAMAMLANDI | onay   | DURUM_GECERSIZ        |"""),
     dict(id="KK-51", oz="08_durum_degismez_kalite", baslik="Değişmezler her rastgele girdide korunur (özellik tabanlı; alt durumlar KK-51a–d)", moscow="Must",
          kurallar=["KURAL-K3", "KURAL-Q4", "KURAL-F4", "KURAL-D2", "KURAL-A2", "KURAL-S3"], b=["B-16", "B-21", "B-26"], test="test_KK51",
-         g="""Senaryo: Özellikler (hypothesis; her biri 40 rastgele örnek)
-    O zaman her tartımda net = brüt − dara − çuval × 0,5 (0,1 kg'a yuvarlı)
-    Ve kabul edilen her teslimatta fire ≥ 0 ve fire + ödemeye esas = net ve tutar = esas × fiyat
-    Ve her ödemede brüt = kesintiler + mahsup + ödenecek, ödenecek ≥ 0, mahsup ≤ toplam avans
-    Ve hiçbir giriş/çıkış dizisinde stok negatif olmaz
-    Ve yabancı madde artarsa ödemeye esas ağırlık artmaz (monotonluk)"""),
+         g="""Senaryo taslağı: Değişmezler (her biri en az 40 rastgele örnek)
+    Diyelim ki <girdi> rastgele üretilmiş
+    Eğer ki bu girdilerle akış çalıştırılırsa
+    O zaman <değişmez> her örnekte sağlanır
+
+    Örnekler:
+      | girdi                                          | değişmez                                                        |
+      | brüt, dara, çuval, nem, yabancı madde, kapalı  | net = brüt − dara − çuval × 0,5; fire ≥ 0; fire + esas = net    |
+      | teslimat tutarları ve avanslar                 | brüt = kesintiler + mahsup + ödenecek; ödenecek ≥ 0              |
+      | stok giriş ve çıkış dizisi                     | stok hiçbir an negatif olmaz                                     |
+      | aynı teslimatın iki yabancı madde değeri       | yabancı madde artınca ödemeye esas ağırlık artmaz (monotonluk)   |"""),
     dict(id="KK-52", oz="08_durum_degismez_kalite", baslik="KS-01 Kantar yanıt süresi", moscow="Should",
          kurallar=["KS-01"], b=["B-30"], test="test_KK52_",
          g="""Senaryo: Hasat yoğunluğu (kalite senaryosu KS-01)
@@ -560,30 +745,55 @@ KK = [
     dict(id="KK-54", oz="08_durum_degismez_kalite", baslik="KS-05 Yeniden başlatınca veri korunur", moscow="Must",
          kurallar=["KS-05", "KURAL-G4", "KURAL-G3"], b=["B-25"], test="test_KK54_",
          g="""Senaryo: Sunucu kapanıp açılır (kalite senaryosu KS-05)
-    Diyelim ki sistem test modu kapalı ve bir veri dosyasıyla çalışıyor
-    Ve bir üretici, 1 000 TL avans, 450,00 TL fiyat ve onaylı bir teslimat kaydedilmiş
-    Eğer ki sistem kapatılıp aynı veri dosyasıyla yeniden başlatılırsa
+    Diyelim ki bir üretici, 1 000 TL avans, 450,00 TL fiyat ve onaylı bir teslimat kaydedilmiş
+    Eğer ki sunucu kapatılıp yeniden başlatılırsa
     O zaman teslimat "ONAYLANDI" ve tutarı "436500.00" olarak görünür
-    Ve stok ve denetim izi kapanıştan önceki ile aynıdır
-    Ve yeni fiş numarası eskisiyle çakışmaz ve avans yeni ödemede mahsup edilir"""),
+    Ve stok ve teslimat geçmişi kapanıştan önceki ile aynıdır
+
+Senaryo: Yeniden başlatmadan sonra yeni kayıtlar
+    Diyelim ki sunucu, onaylı bir teslimat ve 1 000 TL açık avansla yeniden başlatılmış
+    Eğer ki aynı üreticinin yeni bir teslimatı onaylanıp ödeme hazırlanırsa
+    O zaman yeni fiş numarası eskisiyle çakışmaz ve ödemede 1 000,00 TL avans mahsup edilir"""),
     dict(id="KK-57", oz="01_uretici_kaydi", baslik="Geçerli IBAN güncellemesi kaydedilir ve izi tutulur", moscow="Should",
          kurallar=["KURAL-U4", "KURAL-G4"], b=["B-25"], test="test_KK57_",
          g="""Senaryo: Üreticinin IBAN'ı değişir
     Diyelim ki IBAN'ı kayıtlı AKTIF bir üretici var
     Eğer ki yönetici IBAN'ı boşluklu ve küçük harfli yazılmış geçerli yeni bir IBAN ile günceller
     O zaman üretici kaydında yeni IBAN boşluksuz ve büyük harfle görünür
-    Ve sonraki havale ödemesi yeni IBAN'a hazırlanır
-    Ve kooperatif ortaklığı ve telefon değişikliği kaydedilir ve denetim izine yazılır
-    Ve IBAN null yapılınca havale "IBAN_YOK" ile reddedilir"""),
+
+Senaryo: Ödeme yeni IBAN'a hazırlanır
+    Diyelim ki üreticinin IBAN'ı güncellenmiş
+    Eğer ki muhasebe havale ödemesi hazırlarsa
+    O zaman ödemenin IBAN'ı yeni IBAN olur
+
+Senaryo: Diğer alanların değişikliği izlenir
+    Diyelim ki IBAN'ı daha önce güncellenmiş AKTIF bir üretici var
+    Eğer ki yönetici kooperatif ortaklığını true ve telefonu değiştirirse
+    O zaman yeni değerler kayıtta görünür
+    Ve üreticinin denetim izinde "iban", "kooperatif_ortagi" ve "telefon" olayları kullanıcı ve rolle yer alır
+
+Senaryo: IBAN silinir
+    Diyelim ki üreticinin IBAN'ı null yapılmış
+    Eğer ki muhasebe havale ödemesi hazırlamak isterse
+    O zaman hata kodu "IBAN_YOK" olur"""),
     dict(id="KK-58", oz="07_rapor_denetim_yetki", baslik="Teslimat sorgusu üretici, durum ve güne göre süzülür", moscow="Should",
          kurallar=["KURAL-R4"], b=["B-29"], test="test_KK58_",
-         g="""Senaryo: Süzgeçlerin birlikte uygulanması
+         g="""Senaryo taslağı: Süzgeçler birlikte uygulanır
     Diyelim ki A üreticisinin 15 Eylül'de 1 onaylı ve 1 reddedilmiş, 16 Eylül'de 1 onaylı teslimatı var
     Ve B üreticisinin 15 Eylül'de 1 onaylı ve tartılmamış 1 açık teslimatı var
-    Eğer ki "uretici_id=A&durum=ONAYLANDI&tarih=2026-09-15" ile sorgulanırsa
-    O zaman yalnızca A'nın 15 Eylül'deki onaylı teslimatı döner
-    Ve "tarih=2026-09-15" sorgusu açık (tartılmamış) teslimatı içermez
-    Ve sayı olmayan bir teslimat numarası 404 "BULUNAMADI" döner"""),
+    Eğer ki teslimatlar <süzgeç> ile sorgulanırsa
+    O zaman <sonuç> döner
+
+    Örnekler:
+      | süzgeç                                   | sonuç                                          |
+      | uretici_id=A&durum=ONAYLANDI&tarih=15.09 | yalnızca A'nın 15 Eylül'deki onaylı teslimatı  |
+      | tarih=15.09                              | 3 tartılmış teslimat (açık teslimat dahil değil) |
+      | durum=REDDEDILDI                         | yalnızca reddedilen teslimat                   |
+      | uretici_id=B&tarih=16.09                 | boş liste                                      |
+
+Senaryo: Sayı olmayan kayıt numarası
+    Eğer ki "/teslimatlar/abc" istenirse
+    O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur"""),
     dict(id="KK-59", oz="07_rapor_denetim_yetki", baslik="Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez", moscow="Must",
          kurallar=["KURAL-G6", "KURAL-U1", "KURAL-U2", "KURAL-K2", "KURAL-Q1", "KURAL-A1", "KURAL-S3", "KURAL-P1"],
          b=["B-12"], test="test_KK59_",
@@ -610,25 +820,33 @@ KK = [
       | brüt tartımı       | zaman "dün"                   | 400  | GECERSIZ_ISTEK     |"""),
     dict(id="KK-61", oz="07_rapor_denetim_yetki", baslik="Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı", moscow="Should",
          kurallar=["KURAL-R2", "KURAL-A2", "KURAL-P4"], b=["B-21", "B-29"], test="test_KK61_",
-         g="""Senaryo: Avans borcu, ayrılan ve açık bakiye
+         g="""Senaryo: Ödeme hazırlanınca avans ayrılır
     Diyelim ki üreticiye 1 000 TL avans verilmiş ve onaylı bir teslimatı var
     Eğer ki ödeme hazırlanırsa
     O zaman kalan avans borcu "1000.00", açık avans bakiyesi "0.00", ayrılmış mahsup "1000.00" olur
-    Ve ödeme tamamlanınca üçü de "0.00" olur"""),
+
+Senaryo: Ödeme tamamlanınca mahsup kesinleşir
+    Diyelim ki 1 000 TL avansın tamamı hazırlanan ödemeye ayrılmış
+    Eğer ki ödeme tamamlanırsa
+    O zaman kalan avans borcu, açık avans bakiyesi ve ayrılmış mahsup "0.00" olur"""),
     dict(id="KK-60", oz="07_rapor_denetim_yetki", baslik="Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner", moscow="Should",
          kurallar=["KURAL-G6"], b=[], test="test_KK60_",
-         g="""Senaryo: Arayüz düzeyindeki hatalar
-    Eğer ki var olmayan bir adres istenirse
-    O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur
-    Ve "DELETE /teslimatlar" isteği 405 ve "GECERSIZ_ISTEK" döner
-    Ve gövdesi JSON dizi olan "POST /ureticiler" isteği 400 "GECERSIZ_ISTEK" döner
-    Ve "tarih" verilmeyen günlük rapor isteği 400 "GECERSIZ_ISTEK" döner
-    Ve her hata yanıtının gövdesinde "hata_kodu" ve "mesaj" alanları vardır"""),
+         g="""Senaryo taslağı: Arayüz düzeyindeki hatalar
+    Eğer ki <istek> gönderilirse
+    O zaman yanıt kodu <kod> ve hata kodu <hata> olur
+    Ve yanıt gövdesinde "hata_kodu" ve "mesaj" alanları vardır
+
+    Örnekler:
+      | istek                                       | kod | hata           |
+      | var olmayan bir adres                       | 404 | BULUNAMADI     |
+      | DELETE /teslimatlar (desteklenmeyen yöntem) | 405 | GECERSIZ_ISTEK |
+      | gövdesi JSON dizi olan POST /ureticiler     | 400 | GECERSIZ_ISTEK |
+      | tarih verilmeyen günlük rapor               | 400 | GECERSIZ_ISTEK |"""),
     dict(id="KK-55", oz="08_durum_degismez_kalite", baslik="KS-10 Eşzamanlı stok çıkışı tutarlı kalır", moscow="Should",
          kurallar=["KS-10", "KURAL-S3"], b=["B-26"], test="test_KK55_",
          g="""Senaryo: Aynı anda 20 çıkış isteği (kalite senaryosu KS-10)
     Diyelim ki sınıf 1 stoku 1 000,0 kg
     Eğer ki 20 istek aynı anda 100'er kg çıkış yapmaya çalışırsa
     O zaman tam 10 istek 200, 10 istek 409 "YETERSIZ_STOK" alır
-    Ve sınıf 1 stoku 0 olur, hiçbir an negatif olmaz"""),
+    Ve sınıf 1 stoku 0,0 kg olur"""),
 ]

@@ -111,7 +111,8 @@ def test_KK34_tamamlanan_teslimat_tekrar_odenemez(api):
     assert api.get(f"/teslimatlar/{t['id']}").json["durum"] == "ODENDI"
     r = _odeme(api, u, teslimat_idler=[t["id"]])
     assert r.kod == 409 and r.hata == "DURUM_GECERSIZ"
-    assert api.post(f"/odemeler/{o['id']}/iptal", rol="YONETICI").kod == 409    # tamamlanan iptal edilemez
+    r = api.post(f"/odemeler/{o['id']}/iptal", rol="YONETICI")                 # tamamlanan iptal edilemez
+    assert r.kod == 409 and r.hata == "DURUM_GECERSIZ"
 
 
 def test_KK35_odeme_iptali_teslimat_ve_avansi_geri_birakir(api):

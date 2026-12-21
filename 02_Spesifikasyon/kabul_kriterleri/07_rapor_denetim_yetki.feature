@@ -8,14 +8,21 @@
     Diyelim ki parametreler 05_Is_Kurallari.md §1'deki varsayılan değerlerde
     Ve tüm zamanlar Europe/Istanbul (+03:00) saatinde
 
+  # @öneri_eşik: senaryodaki sayı (eşik, oran, sınır) müşteri saatinde henüz teyit edilmedi;
+  # değer değişirse yalnızca parametre ve bu senaryonun sayıları güncellenir.
+
   @KK-42 @Must @KURAL-G5 @B-24
-  Senaryo: KK-42 Kimliksiz istek 401, yetkisiz rol 403 ve veri değişmez — Kimlik ve yetki
-      Eğer ki kimlik başlıkları olmadan üretici kaydı gönderilirse
-      O zaman yanıt kodu 401 ve hata kodu "KIMLIK_YOK" olur
-      Eğer ki KALITE rolü fiyat girmek isterse
-      O zaman 403 "YETKISIZ" döner ve fiyat listesi boş kalır
-      Eğer ki DEPO rolü üretici kaydetmek isterse
-      O zaman 403 döner ve üretici listesi boş kalır
+  Senaryo taslağı: KK-42 Kimliksiz istek 401, yetkisiz rol 403 ve veri değişmez — Kimlik ve yetki
+      Diyelim ki sistemde hiç fiyat ve üretici yok
+      Eğer ki <kimlik> ile <işlem> isteği gönderilirse
+      O zaman yanıt kodu <kod> ve hata kodu <hata> olur
+      Ve <liste> listesi boş kalır
+
+      Örnekler:
+        | kimlik                 | işlem           | kod | hata       | liste   |
+        | kimlik başlığı olmadan | üretici kaydı   | 401 | KIMLIK_YOK | üretici |
+        | KALITE rolü            | fiyat girme     | 403 | YETKISIZ   | fiyat   |
+        | DEPO rolü              | üretici kaydı   | 403 | YETKISIZ   | üretici |
 
   @KK-42b @Must @KURAL-G5 @B-24
   Senaryo taslağı: KK-42b Yetki matrisi: her korumalı işlem × her rol — Yetki matrisi (05_Is_Kurallari.md §10)
@@ -31,7 +38,7 @@
         | stok_cikis         | DEPO     |
         | kalite_gir         | KALITE   |
         | brut_tartim        | KANTAR   |
-      # 8 işlem × 5 rol = 40 durum. Mutasyon testi (M22) sonrası eklendi.
+      # 8 işlem × 5 rol = 40 durum
 
   @KK-43 @Should @KURAL-R1 @B-29 @B-14
   Senaryo: KK-43 Günlük alım raporu — 15.09.2026 raporu
@@ -56,27 +63,53 @@
       O zaman "ac, brut_tartim, dara_tartim, kalite, fiyat, onay" olaylarının hepsi bulunur
       Ve onay olayında kullanıcı "mudur.hasan" ve önceki durum "FIYATLANDI" yazar
 
-  @KK-47 @Should @KURAL-D1 @KURAL-G5 @B-17 @B-34
-  Senaryo: KK-47 Parametre değişikliği ve yetkisi — Stopaj oranı değişir
-      Eğer ki MUHASEBE stopaj oranını değiştirmek isterse 403 döner
-      Ve bilinmeyen parametre ya da sınıf eşiklerinin sırasını bozan değer 400 ile reddedilir
-      Eğer ki YONETICI stopaj oranını %4 yaparsa
-      O zaman 10 000,00 TL'lik yeni ödemenin stopajı 400,00 TL olur
+  @KK-47 @Should @KURAL-D1 @KURAL-G5 @B-17 @B-34 @öneri_eşik
+  Senaryo taslağı: KK-47 (1/2) Parametre değişikliği ve yetkisi — Parametre değiştirme reddedilir
+      Eğer ki <rol> rolü <değişiklik> isterse
+      O zaman yanıt kodu <kod> olur ve parametreler değişmez
 
-  @KK-48 @Must @KURAL-K3 @KURAL-Q4 @KURAL-F2 @KURAL-D1 @KURAL-A2 @KURAL-P6 @KURAL-S3 @B-02 @B-04 @B-07 @B-09 @B-21
-  Senaryo: KK-48 Uçtan uca hasat günü — Fatma Yıldız'ın teslimatı
-      Diyelim ki Fatma Yıldız'a 50 000 TL avans verilmiş, sınıf 1 fiyatı 07:00'den itibaren 450,00 TL
+      Örnekler:
+        | rol      | değişiklik                               | kod |
+        | MUHASEBE | stopaj oranını %4 yapmak                 | 403 |
+        | YONETICI | bilinmeyen bir parametreyi değiştirmek   | 400 |
+        | YONETICI | sınıf eşiklerinin sırasını bozmak        | 400 |
+
+  @KK-47 @Should @KURAL-D1 @KURAL-G5 @B-17 @B-34 @öneri_eşik
+  Senaryo: KK-47 (2/2) Parametre değişikliği ve yetkisi — Stopaj oranı değişir
+      Diyelim ki YONETICI stopaj oranını %4 yapmış
+      Eğer ki brüt 10 000,00 TL'lik yeni bir ödeme hazırlanırsa
+      O zaman stopaj 400,00 TL olur
+
+  @KK-48 @Must @KURAL-K3 @KURAL-Q4 @KURAL-F2 @KURAL-D1 @KURAL-A2 @KURAL-P6 @KURAL-S3 @B-02 @B-04 @B-07 @B-09 @B-21 @öneri_eşik
+  Senaryo: KK-48 (1/4) Uçtan uca hasat günü — Fatma Yıldız'ın teslimatı sınıflandırılır
+      Diyelim ki sınıf 1 fiyatı 07:00'den itibaren 450,00 TL
       Ve 100 çuvallık araç 08:10'da brüt 14 250 kg, 08:40'ta dara 9 100 kg tartılmış (net 5 100,0 kg)
       Eğer ki kalite nem %7,4, yabancı madde %0,8, kapalı %8 girilirse
       O zaman sınıf 1, fire 61,2 kg, ödemeye esas 5 038,8 kg, tutar 2 267 460,00 TL olur
-      Eğer ki onaylanıp ödeme hazırlanırsa
+
+  @KK-48 @Must @KURAL-K3 @KURAL-Q4 @KURAL-F2 @KURAL-D1 @KURAL-A2 @KURAL-P6 @KURAL-S3 @B-02 @B-04 @B-07 @B-09 @B-21 @öneri_eşik
+  Senaryo: KK-48 (2/4) Uçtan uca hasat günü — Fatma Yıldız'ın ödemesi hazırlanır
+      Diyelim ki Fatma Yıldız'a 50 000 TL avans verilmiş ve 2 267 460,00 TL'lik teslimatı onaylanmış
+      Eğer ki ödeme hazırlanırsa
       O zaman stopaj 45 349,20, borsa 4 534,92, avans mahsubu 50 000,00, ödenecek 2 167 575,88 TL olur
-      Ve ödeme tamamlanınca makbuz alınır; 5 000 kg sevk sonrası sınıf 1 stoku 38,8 kg kalır
+
+  @KK-48 @Must @KURAL-K3 @KURAL-Q4 @KURAL-F2 @KURAL-D1 @KURAL-A2 @KURAL-P6 @KURAL-S3 @B-02 @B-04 @B-07 @B-09 @B-21 @öneri_eşik
+  Senaryo: KK-48 (3/4) Uçtan uca hasat günü — Makbuz alınır
+      Diyelim ki Fatma Yıldız'ın ödemesi tamamlanmış
+      Eğer ki makbuz istenirse
+      O zaman yanıt kodu 200 olur
+
+  @KK-48 @Must @KURAL-K3 @KURAL-Q4 @KURAL-F2 @KURAL-D1 @KURAL-A2 @KURAL-P6 @KURAL-S3 @B-02 @B-04 @B-07 @B-09 @B-21 @öneri_eşik
+  Senaryo: KK-48 (4/4) Uçtan uca hasat günü — Hasat günü kapanır
+      Diyelim ki sınıf 1 stoku 5 038,8 kg
+      Eğer ki depo sorumlusu 5 000 kg sevk çıkışı yaparsa
+      O zaman sınıf 1 stoku 38,8 kg kalır
 
   @KK-53 @Must @KURAL-G5
   Senaryo taslağı: KK-53 Eksik alanlı istek 400 döner, sistem çökmez — Eksik alan
       Eğer ki "<yol>" isteği "<eksik>" alanı olmadan gönderilirse
-      O zaman yanıt kodu 400 olur ve sistem çalışmaya devam eder
+      O zaman yanıt kodu 400 olur
+      Ve ardından "GET /saglik" isteği 200 döner
       Örnekler:
         | yol         | eksik      |
         | /ureticiler | ad, soyad  |
@@ -86,13 +119,23 @@
         | /stok/cikis | kg         |
 
   @KK-58 @Should @KURAL-R4 @B-29
-  Senaryo: KK-58 Teslimat sorgusu üretici, durum ve güne göre süzülür — Süzgeçlerin birlikte uygulanması
+  Senaryo taslağı: KK-58 (1/2) Teslimat sorgusu üretici, durum ve güne göre süzülür — Süzgeçler birlikte uygulanır
       Diyelim ki A üreticisinin 15 Eylül'de 1 onaylı ve 1 reddedilmiş, 16 Eylül'de 1 onaylı teslimatı var
       Ve B üreticisinin 15 Eylül'de 1 onaylı ve tartılmamış 1 açık teslimatı var
-      Eğer ki "uretici_id=A&durum=ONAYLANDI&tarih=2026-09-15" ile sorgulanırsa
-      O zaman yalnızca A'nın 15 Eylül'deki onaylı teslimatı döner
-      Ve "tarih=2026-09-15" sorgusu açık (tartılmamış) teslimatı içermez
-      Ve sayı olmayan bir teslimat numarası 404 "BULUNAMADI" döner
+      Eğer ki teslimatlar <süzgeç> ile sorgulanırsa
+      O zaman <sonuç> döner
+
+      Örnekler:
+        | süzgeç                                   | sonuç                                          |
+        | uretici_id=A&durum=ONAYLANDI&tarih=15.09 | yalnızca A'nın 15 Eylül'deki onaylı teslimatı  |
+        | tarih=15.09                              | 3 tartılmış teslimat (açık teslimat dahil değil) |
+        | durum=REDDEDILDI                         | yalnızca reddedilen teslimat                   |
+        | uretici_id=B&tarih=16.09                 | boş liste                                      |
+
+  @KK-58 @Should @KURAL-R4 @B-29
+  Senaryo: KK-58 (2/2) Teslimat sorgusu üretici, durum ve güne göre süzülür — Sayı olmayan kayıt numarası
+      Eğer ki "/teslimatlar/abc" istenirse
+      O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur
 
   @KK-59 @Must @KURAL-G6 @KURAL-U1 @KURAL-U2 @KURAL-K2 @KURAL-Q1 @KURAL-A1 @KURAL-S3 @KURAL-P1 @B-12
   Senaryo taslağı: KK-59 Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez — Alan bazında geçersiz değerler
@@ -100,7 +143,7 @@
       Eğer ki <işlem> isteği <geçersiz değer> ile gönderilirse
       O zaman yanıt kodu <http> ve hata kodu <hata_kodu> olur
       Ve stok, üretici ve teslimat kayıtları istekten önceki ile aynıdır
-  
+
       Örnekler:
         | işlem              | geçersiz değer                | http | hata_kodu          |
         | üretici kaydı      | TCKN'nin 10. hanesi yanlış    | 400  | GECERSIZ_TCKN      |
@@ -118,17 +161,26 @@
         | brüt tartımı       | zaman "dün"                   | 400  | GECERSIZ_ISTEK     |
 
   @KK-60 @Should @KURAL-G6
-  Senaryo: KK-60 Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner — Arayüz düzeyindeki hatalar
-      Eğer ki var olmayan bir adres istenirse
-      O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur
-      Ve "DELETE /teslimatlar" isteği 405 ve "GECERSIZ_ISTEK" döner
-      Ve gövdesi JSON dizi olan "POST /ureticiler" isteği 400 "GECERSIZ_ISTEK" döner
-      Ve "tarih" verilmeyen günlük rapor isteği 400 "GECERSIZ_ISTEK" döner
-      Ve her hata yanıtının gövdesinde "hata_kodu" ve "mesaj" alanları vardır
+  Senaryo taslağı: KK-60 Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner — Arayüz düzeyindeki hatalar
+      Eğer ki <istek> gönderilirse
+      O zaman yanıt kodu <kod> ve hata kodu <hata> olur
+      Ve yanıt gövdesinde "hata_kodu" ve "mesaj" alanları vardır
+
+      Örnekler:
+        | istek                                       | kod | hata           |
+        | var olmayan bir adres                       | 404 | BULUNAMADI     |
+        | DELETE /teslimatlar (desteklenmeyen yöntem) | 405 | GECERSIZ_ISTEK |
+        | gövdesi JSON dizi olan POST /ureticiler     | 400 | GECERSIZ_ISTEK |
+        | tarih verilmeyen günlük rapor               | 400 | GECERSIZ_ISTEK |
 
   @KK-61 @Should @KURAL-R2 @KURAL-A2 @KURAL-P4 @B-21 @B-29
-  Senaryo: KK-61 Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı — Avans borcu, ayrılan ve açık bakiye
+  Senaryo: KK-61 (1/2) Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı — Ödeme hazırlanınca avans ayrılır
       Diyelim ki üreticiye 1 000 TL avans verilmiş ve onaylı bir teslimatı var
       Eğer ki ödeme hazırlanırsa
       O zaman kalan avans borcu "1000.00", açık avans bakiyesi "0.00", ayrılmış mahsup "1000.00" olur
-      Ve ödeme tamamlanınca üçü de "0.00" olur
+
+  @KK-61 @Should @KURAL-R2 @KURAL-A2 @KURAL-P4 @B-21 @B-29
+  Senaryo: KK-61 (2/2) Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı — Ödeme tamamlanınca mahsup kesinleşir
+      Diyelim ki 1 000 TL avansın tamamı hazırlanan ödemeye ayrılmış
+      Eğer ki ödeme tamamlanırsa
+      O zaman kalan avans borcu, açık avans bakiyesi ve ayrılmış mahsup "0.00" olur

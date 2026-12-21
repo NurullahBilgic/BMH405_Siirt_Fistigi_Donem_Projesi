@@ -244,8 +244,9 @@ def main():
          PP_ALIGN.CENTER, YESIL)
     kutu(s, 17.5, 8.8, 15.3, 8, "1. ölçüm: 22/24 (%91,7)\n  M07 kantar azami sınırı kaçtı → KK-08b\n"
          "  M22 kantarcının onay yetkisi kaçtı → KK-42b\n2. ölçüm: 24/24 (%100)\n"
-         f"3. tur: +26 mutant → {m_ol}/{m_top}\n  (1 eşdeğer mutant ayıklandı)\n\n"
-         "Ders: testlerin geçmesi, hata yakaladıkları anlamına gelmez.", 14, GRI, dolgu=ACIK)
+         f"Sonraki turlar: +{m_top - 24} mutant → {m_ol}/{m_top}\n  (eşdeğer mutantlar ayıklandı)\n\n"
+         "Ders: testlerin geçmesi, hata yakaladıkları anlamına gelmez.\n"
+         "Sınır: mutantları da biz yazdık; bu skor bağımsızlık kanıtı değil.", 13, GRI, dolgu=ACIK)
 
     # 10 izlenebilirlik + değişiklik
     s = slayt("İzlenebilirlik ve değişiklik talebi provası",

@@ -27,6 +27,9 @@ YOL = lambda *p: os.path.join(KOK, *p)  # noqa: E731
 
 
 
+
+ESIK_B: set = set()  # main() içinde doldurulur
+
 def test_durumu_sayisi():
     """pytest --collect-only ile gerçek test durumu sayısı (parametreler dahil)."""
     import subprocess
@@ -231,6 +234,59 @@ def musteri_saati_md():
 
 
 # --------------------------------------------------------------------------- kabul kriterleri
+def senaryolar(g):
+    """Bir KK'nın Gherkin metnini senaryo bloklarına böler (bir KK birden çok tek-olaylı senaryo içerebilir)."""
+    bloklar, simdiki = [], []
+    for satir in g.strip("\n").split("\n"):
+        if satir.lstrip().startswith(("Senaryo:", "Senaryo taslağı:")) and simdiki:
+            bloklar.append(simdiki)
+            simdiki = []
+        if satir.strip() or simdiki:
+            simdiki.append(satir)
+    bloklar.append(simdiki)
+    for blok in bloklar:                      # senaryolar arasındaki boş satırlar bloğun sonunda kalmasın
+        while blok and not blok[-1].strip():
+            blok.pop()
+    return bloklar
+
+
+def tek_olay_denetimi():
+    """Hafta 5, slayt 23: "Her kriter yalnızca bir olayı sınar." Her senaryoda tam bir 'Eğer ki' olmalı ve
+    olay adımı 'Ve' ile uzatılmamalı (ikinci olay gizlenmesin)."""
+    sorun = []
+    for k in KK:
+        for i, blok in enumerate(senaryolar(k["g"]), 1):
+            def adim(t):
+                for a in ("Diyelim ki", "Eğer ki", "O zaman"):
+                    if t.startswith(a):
+                        return a
+                return t.split(" ")[0]
+            adimlar = [adim(s.strip()) for s in blok[1:] if s.strip() and not s.strip().startswith(("|", "Örnekler", "#"))]
+            olay = sum(1 for a in adimlar if a == "Eğer ki")
+            if olay != 1:
+                sorun.append(f"{k['id']} senaryo {i}: {olay} 'Eğer ki' adımı var (tek olay olmalı)")
+                continue
+            j = adimlar.index("Eğer ki")
+            if "O zaman" not in adimlar[j + 1:] or "O zaman" in adimlar[:j]:
+                sorun.append(f"{k['id']} senaryo {i}: adım sırası Diyelim ki → Eğer ki → O zaman olmalı")
+            if j + 1 < len(adimlar) and adimlar[j + 1] in ("Ve", "Ama"):
+                sorun.append(f"{k['id']} senaryo {i}: olay adımı 'Ve' ile uzatılmış (ikinci olay)")
+    return sorun
+
+
+def esik_belirsizlikleri():
+    """Parametre tablosunda (05 §1) değeri ÖNERİ/AÇIK olan eşiklerin belirsizlik numaraları."""
+    md = open(YOL("02_Spesifikasyon", "05_Is_Kurallari.md"), encoding="utf-8").read()
+    bolum = md.split("## 1. Parametreler")[1].split("\n## ")[0]
+    return {b for satir in bolum.splitlines() if satir.startswith("| `") and ("ÖNERİ" in satir or "AÇIK" in satir)
+            for b in re.findall(r"B-\d+", satir)}
+
+
+def oneri_esikli(k):
+    """Müşterinin henüz onaylamadığı bir sayıya (eşik/oran) dayanan kriter mi? (Hafta 4: sayıyı mühendis uyduramaz)"""
+    return bool(set(k["b"]) & ESIK_B)
+
+
 def feature_dosyalari():
     gruplar = defaultdict(list)
     for k in KK:
@@ -239,17 +295,22 @@ def feature_dosyalari():
         s = ["# language: tr", f"# Kaynak: araclar/kabul_kriteri_verisi.py · Kurallar: 02_Spesifikasyon/05_Is_Kurallari.md", "",
              f"Özellik: {ad}", "  Siirt Fıstığı Alım ve Üretici Ödeme Sistemi — dışarıdan gözlenebilir davranış (HTTP/JSON arayüzü).", "",
              "  Geçmiş:", "    Diyelim ki parametreler 05_Is_Kurallari.md §1'deki varsayılan değerlerde",
-             "    Ve tüm zamanlar Europe/Istanbul (+03:00) saatinde", ""]
+             "    Ve tüm zamanlar Europe/Istanbul (+03:00) saatinde", "",
+             "  # @öneri_eşik: senaryodaki sayı (eşik, oran, sınır) müşteri saatinde henüz teyit edilmedi;",
+             "  # değer değişirse yalnızca parametre ve bu senaryonun sayıları güncellenir.", ""]
         for k in gruplar[oz]:
             etiket = f"  @{k['id']} @{k['moscow']} " + " ".join("@" + r for r in k["kurallar"]) + \
-                     ("" if not k["b"] else " " + " ".join("@" + b for b in k["b"]))
-            s.append(etiket)
-            satirlar = k["g"].split("\n")
-            s.append("  " + satirlar[0].replace("Senaryo taslağı:", f"Senaryo taslağı: {k['id']} {k['baslik']} —", 1)
-                     .replace("Senaryo:", f"Senaryo: {k['id']} {k['baslik']} —", 1))
-            for satir in satirlar[1:]:
-                s.append("  " + satir)
-            s.append("")
+                     ("" if not k["b"] else " " + " ".join("@" + b for b in k["b"])) + \
+                     (" @öneri_eşik" if oneri_esikli(k) else "")
+            bloklar = senaryolar(k["g"])
+            for i, satirlar in enumerate(bloklar, 1):
+                no = f"{k['id']}" + (f" ({i}/{len(bloklar)})" if len(bloklar) > 1 else "")
+                s.append(etiket)
+                s.append("  " + satirlar[0].strip().replace("Senaryo taslağı:", f"Senaryo taslağı: {no} {k['baslik']} —", 1)
+                         .replace("Senaryo:", f"Senaryo: {no} {k['baslik']} —", 1))
+                for satir in satirlar[1:]:
+                    s.append("  " + satir if satir.strip() else "")
+                s.append("")
         yaz(YOL("02_Spesifikasyon", "kabul_kriterleri", f"{oz}.feature"), "\n".join(s))
 
 
@@ -267,10 +328,14 @@ def kabul_md():
          f"Bu kriterleri sınayan test fonksiyonu: {len({t for v in kk_test.values() for _, t in v})} "
          f"(parametrelerle birlikte {test_durumu_sayisi()} test durumu). KK-56 numarası değişiklik talebi provası "
          "(DT-2) için ayrılmıştır; prova ana dalda değil `06_Degisiklik_Talebi_Hazirligi/DT-2_prova.diff` içindedir.", "",
+         f"**⚑ = `@öneri_eşik`** ({sum(1 for k in KK if oneri_esikli(k))} kriter): senaryodaki sayı (eşik, oran, sınır) grubun "
+         "önerisidir, müşteri saatinde henüz teyit edilmedi (Hafta 4: *sayıyı mühendis uyduramaz*). Davranış "
+         "(ör. \"eşiğin kendisi kabul\") kriterin özüdür; sayı değişirse yalnızca parametre ve senaryodaki değer güncellenir. "
+         "Her senaryo tek bir olayı sınar; bir kriterin birden çok senaryosu olabilir ve `belge_uret.py` bunu denetler.", "",
          "| KK | Başlık | MoSCoW | İş kuralları | Belirsizlik | Kara kutu testi |", "|---|---|---|---|---|---|"]
     for k in KK:
         testler = "<br>".join(f"`{d}::{t}`" for d, t in kk_test[k["id"]])
-        s.append(f"| **{k['id']}** | {k['baslik']} | {k['moscow']} | {', '.join(k['kurallar'])} | {', '.join(k['b']) or '—'} | {testler} |")
+        s.append(f"| **{k['id']}** | {k['baslik']}{' ⚑' if oneri_esikli(k) else ''} | {k['moscow']} | {', '.join(k['kurallar'])} | {', '.join(k['b']) or '—'} | {testler} |")
     s += ["", "## Kriterler (Gherkin)", ""]
     for oz, ad in OZELLIKLER.items():
         s += [f"### {ad}", ""]
@@ -399,6 +464,7 @@ def durum_tutarliligi():
 
 
 def main():
+    ESIK_B.update(esik_belirsizlikleri())
     yaz(YOL("01_Analiz", "03_Belirsizlik_Kaydi.md"), belirsizlik_md())
     yaz(YOL("01_Analiz", "04_Hafta3_Odev_S4.md"), odev_s4_md())
     yaz(YOL("01_Analiz", "05_Musteri_Saati_Sorulari.md"), musteri_saati_md())
@@ -417,12 +483,14 @@ def main():
                     senaryo += sum(1 for c in ag["feature"]["children"] if "scenario" in c)
                 except Exception as e:  # noqa: BLE001
                     hatalar.append(f"Gherkin sözdizimi hatası {ad}: {e}")
-        if senaryo != len(KK):
-            hatalar.append(f"Gherkin senaryo sayısı {senaryo} ≠ KK sayısı {len(KK)}")
+        beklenen = sum(len(senaryolar(k["g"])) for k in KK)
+        if senaryo != beklenen:
+            hatalar.append(f"Gherkin senaryo sayısı {senaryo} ≠ beklenen {beklenen}")
         print(f"Gherkin: {senaryo} senaryo ayrıştırıldı")
     except ImportError:
         print("Uyarı: gherkin-official kurulu değil; Gherkin denetimi atlandı")
     hatalar.extend(durum_tutarliligi())
+    hatalar.extend(tek_olay_denetimi())
     print(f"{len(B)} belirsizlik, {len(KK)} kabul kriteri, {len(TESTLER)} test fonksiyonu, {len(KURALLAR)} iş kuralı")
     if hatalar:
         print("DENETİM SORUNLARI:")

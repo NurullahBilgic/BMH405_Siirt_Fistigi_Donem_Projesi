@@ -41,6 +41,8 @@ def sayilari_esitle():
     from rapor_uret import adrler, kurallar, test_sayisi
     n_test, n_fonk = test_sayisi()
     n_kk, n_adr, n_kur, n_b = len(KK), len(adrler()), len(kurallar()), len(B)
+    from belge_uret import senaryolar
+    n_sen = sum(len(senaryolar(k["g"])) for k in KK)
     rapor = open(os.path.join(KOK, "04_Dogrulama_Paketi", "mutasyon", "MUTASYON_RAPORU.md"), encoding="utf-8").read()
     m = re.search(r"Mutant sayısı: (\d+) · Öldürülen: (\d+)", rapor)
     m_top, m_ol = m.group(1), m.group(2)
@@ -53,8 +55,8 @@ def sayilari_esitle():
     kurallar_ = [(r"\b\d+ test fonksiyonu", f"{n_fonk} test fonksiyonu"),
                  (r"\b\d+ test durumu", f"{n_test} test durumu"),
                  (r"\b\d+ kabul kriteri", f"{n_kk} kabul kriteri"),
-                 (r"\b\d+ Gherkin senaryosu", f"{n_kk} Gherkin senaryosu"),
-                 (r"\(\d+ senaryo, resmî", f"({n_kk} senaryo, resmî"),
+                 (r"\b\d+ Gherkin senaryosu", f"{n_sen} Gherkin senaryosu"),
+                 (r"\(\d+ senaryo, resmî", f"({n_sen} senaryo, resmî"),
                  (r"\*\*kabul kriterleri\*\* \(\d+, Gherkin\)", f"**kabul kriterleri** ({n_kk}, Gherkin)"),
                  (r"\*\*\d+ ADR\*\*", f"**{n_adr} ADR**"),
                  (r"ADR-001…\d+", f"ADR-001…{n_adr:03d}"),
@@ -78,7 +80,7 @@ def sayilari_esitle():
         if yeni != eski:
             open(yol, "w", encoding="utf-8").write(yeni)
             print("sayılar güncellendi:", d)
-    print(f"Sayılar: {n_b} belirsizlik, {n_kur} kural, {n_kk} KK, {n_fonk} test fonksiyonu, {n_test} test durumu, {n_adr} ADR")
+    print(f"Sayılar: {n_b} belirsizlik, {n_kur} kural, {n_kk} KK ({n_sen} senaryo), {n_fonk} test fonksiyonu, {n_test} test durumu, {n_adr} ADR")
 
 
 ADIMLAR.insert(3, ("Belgelerdeki sayıların eşitlenmesi", [sys.executable, "araclar/hepsini_uret.py", "--sayi"], KOK))

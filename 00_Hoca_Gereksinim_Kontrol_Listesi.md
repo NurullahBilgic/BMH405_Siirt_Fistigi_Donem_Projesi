@@ -7,7 +7,7 @@
 | # | Slayttaki istek | Dosya | Durum |
 |---|---|---|---|
 | A1 | Kapsam diyagramı | `02_Spesifikasyon/02_Kapsam_Diyagrami.md` + `diyagramlar/kapsam_diyagrami.png/.svg` | ✅ |
-| A2 | Kabul kriterleri | `02_Spesifikasyon/06_Kabul_Kriterleri.md` + `kabul_kriterleri/*.feature` (67 senaryo, resmî Gherkin ayrıştırıcısıyla doğrulandı) | ✅ |
+| A2 | Kabul kriterleri | `02_Spesifikasyon/06_Kabul_Kriterleri.md` + `kabul_kriterleri/*.feature` (106 senaryo, resmî Gherkin ayrıştırıcısıyla doğrulandı) | ✅ |
 | A3 | Durum makineleri | `02_Spesifikasyon/09_Durum_Makineleri.md` + `durum_teslimat.png`, `durum_odeme.png` | ✅ |
 | A4 | Karar kayıtları | `03_Karar_Kayitlari/ADR-001…015.md` + `README.md` (dizin ve şablon) | ✅ |
 | A5 | Kara kutu doğrulama paketi | `04_Dogrulama_Paketi/` (67 test fonksiyonu, 162 test durumu; `FISTIK_URL` ile dış sisteme yöneltilebilir) | ✅ |
