@@ -17,9 +17,9 @@
 | Klasör | İçerik | Ara teslimdeki yeri |
 |---|---|---|
 | `01_Analiz/` | Problem anlayışı, paydaş analizi, **belirsizlik kaydı** (35), Hafta 3 ödevi S4, müşteri saati soruları, MoSCoW/Kano | Belirsizlik kaydı |
-| `02_Spesifikasyon/` | Sözlük, **kapsam diyagramı**, aktörler ve kullanım senaryoları, kullanıcı hikâyeleri, **iş kuralları** (tek doğruluk kaynağı), **kabul kriterleri** (61, Gherkin), sınırdaki örnekler, kalite senaryoları, **durum makineleri**, sözleşmeler, arayüz sözleşmesi + OpenAPI, diyagramlar | Kapsam, kabul kriterleri, durum makineleri |
-| `03_Karar_Kayitlari/` | **14 ADR**, reddedilen seçenekleriyle | Karar kayıtları |
-| `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (61 test fonksiyonu / 133 test durumu), mutasyon testi (50/50) | Doğrulama paketi |
+| `02_Spesifikasyon/` | Sözlük, **kapsam diyagramı**, aktörler ve kullanım senaryoları, kullanıcı hikâyeleri, **iş kuralları** (tek doğruluk kaynağı), **kabul kriterleri** (67, Gherkin), sınırdaki örnekler, kalite senaryoları, **durum makineleri**, sözleşmeler, arayüz sözleşmesi + OpenAPI, diyagramlar | Kapsam, kabul kriterleri, durum makineleri |
+| `03_Karar_Kayitlari/` | **15 ADR**, reddedilen seçenekleriyle | Karar kayıtları |
+| `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (67 test fonksiyonu / 162 test durumu), mutasyon testi (57/57) | Doğrulama paketi |
 | `05_Uygulama/` | Çalışan referans uygulama (Python/Flask) ve web arayüzü | (istenmedi, eklendi) |
 | `06_Degisiklik_Talebi_Hazirligi/` | Hafta 11 için süreç, 12 olası talebin etki analizi, gerçek prova (DT-2) | Hafta 11 |
 | `07_Sozlu_Savunma/` | Naur'un üç yeteneğine göre savunma hazırlığı | Final |
@@ -70,7 +70,9 @@ python araclar\hepsini_uret.py
 
 ## Doğrulama durumu (son çalıştırma)
 
-- Belge üretimi: **Denetim: TEMİZ** — her KK'nın testi var, her test bir KK'ya bağlı, 43 kuralın hepsi en az bir KK ile kapsanıyor, 35 belirsizliğin hepsi bir kurala/KK'ya bağlı, 61 Gherkin senaryosu resmî ayrıştırıcıdan geçiyor.
-- Arayüz sözleşmesi: OpenAPI 3.0 şemasına uygun; 31 işlem uygulamadaki uç noktalarla birebir.
+- Belge üretimi: **Denetim: TEMİZ** — her KK'nın testi var, her test bir KK'ya bağlı, 45 kuralın hepsi en az bir KK ile kapsanıyor, 35 belirsizliğin hepsi bir kurala/KK'ya bağlı, 67 Gherkin senaryosu resmî ayrıştırıcıdan geçiyor.
+- Arayüz sözleşmesi: OpenAPI 3.0 şemasına uygun; 32 işlem uygulamadaki uç noktalarla birebir; uçtan uca akıştaki **gerçek yanıtlar** fazla alana izin vermeyen şemalarla doğrulanıyor (sözleşme testi).
 - Doğrulama paketi: tüm testler geçiyor (performans testi dahil).
-- Mutasyon testi: 50/50 bilinçli hata yakalandı.
+- Mutasyon testi: 57/57 bilinçli hata yakalandı.
+- Kod kapsamı (kara kutu paketi → referans uygulama): %96,7; kalan satırların yorumu `04_Dogrulama_Paketi/KAPSAM_RAPORU.md`'de.
+- İki bağımsız inceleme yapıldı; bulunan 23 sorunun hepsi düzeltildi (ör. KURAL-F2 açığı → ADR-015, KK-22c).

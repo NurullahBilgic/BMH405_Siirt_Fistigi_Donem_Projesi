@@ -60,3 +60,14 @@
       Eğer ki 09:00'dan geçerli yeni fiyat girilmek istenirse
       O zaman yanıt kodu 409 ve hata kodu "FIYAT_SIRASI_GECERSIZ" olur
       Ve geçerlilik başlangıcı başka güne düşen fiyat 400 ile reddedilir
+      Ve son sürümle aynı başlangıç zamanını taşıyan fiyat da "FIYAT_SIRASI_GECERSIZ" ile reddedilir
+
+  @KK-22c @Must @KURAL-F1 @KURAL-F2 @KURAL-Q5 @B-04 @B-15
+  Senaryo: KK-22c Tartımdan sonra girilen güncelleme o teslimatı etkilemez — Başlangıç zamanı verilmeden gün içinde fiyat güncellemesi
+      Diyelim ki 15.09 07:00'de 1. sınıf için 450,00 TL girilmiş (günün ilk fiyatı, 00:00'dan geçerli)
+      Ve teslimat 09:00'da brüt tartılmış
+      Eğer ki yönetici 15:00'te başlangıç vermeden 500,00 TL girerse
+      O zaman yeni fiyat 15:00'ten geçerli olur ve 16:00'da girilen kaliteyle teslimat 450,00 TL ile fiyatlanır
+      Ve 15:30'da "00:00'dan geçerli" ya da "10:00'dan geçerli" diye girilen fiyat "FIYAT_SIRASI_GECERSIZ" ile reddedilir
+      Ve 17:00'de "16:00'dan geçerli" diye girilen fiyat da (son sürümden sonra olsa bile giriş anından önce) reddedilir
+      Ve kalite yeniden girilse bile teslimatın fiyatı 450,00 TL kalır

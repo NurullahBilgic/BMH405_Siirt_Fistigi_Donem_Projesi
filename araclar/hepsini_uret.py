@@ -4,7 +4,7 @@
     python araclar/hepsini_uret.py --hizli    # test paketi ve PDF hariç
 
 Sıra: belirsizlik/KK belgeleri (+izlenebilirlik, Gherkin denetimi) → arayüz sözleşmesi (+uygulama ile
-iki yönlü denetim) → diyagramlar → test paketi → rapor → sunum → PDF (Word/PowerPoint varsa).
+iki yönlü denetim + gerçek yanıtların şemaya uygunluğu) → diyagramlar → test paketi → kod kapsamı → rapor → sunum → PDF (Word/PowerPoint varsa).
 Bir adım başarısız olursa durur ve sıfırdan farklı çıkış kodu döner.
 """
 import os
@@ -23,6 +23,7 @@ ADIMLAR = [
 if not HIZLI:
     ADIMLAR.append(("Kara kutu doğrulama paketi", [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
                     os.path.join(KOK, "04_Dogrulama_Paketi")))
+    ADIMLAR.append(("Kod kapsamı ölçümü", [sys.executable, "araclar/kapsam_olc.py"], KOK))
 ADIMLAR += [
     ("Ara teslim raporu (docx)", [sys.executable, "araclar/rapor_uret.py"], KOK),
     ("Sunum (pptx)", [sys.executable, "araclar/sunum_uret.py"], KOK),
@@ -43,6 +44,12 @@ def sayilari_esitle():
     rapor = open(os.path.join(KOK, "04_Dogrulama_Paketi", "mutasyon", "MUTASYON_RAPORU.md"), encoding="utf-8").read()
     m = re.search(r"Mutant sayısı: (\d+) · Öldürülen: (\d+)", rapor)
     m_top, m_ol = m.group(1), m.group(2)
+    kr = os.path.join(KOK, "04_Dogrulama_Paketi", "KAPSAM_RAPORU.md")
+    km = re.search(r"\*\*Toplam\*\* \|[^%]*%([\d.]+)", open(kr, encoding="utf-8").read()) if os.path.exists(kr) else None
+    kapsam = km.group(1).replace(".", ",") if km else "?"
+    import yaml
+    api_belge = yaml.safe_load(open(os.path.join(KOK, "02_Spesifikasyon", "openapi.yaml"), encoding="utf-8"))
+    n_islem = sum(len(o) for o in api_belge["paths"].values())
     kurallar_ = [(r"\b\d+ test fonksiyonu", f"{n_fonk} test fonksiyonu"),
                  (r"\b\d+ test durumu", f"{n_test} test durumu"),
                  (r"\b\d+ kabul kriteri", f"{n_kk} kabul kriteri"),
@@ -50,6 +57,10 @@ def sayilari_esitle():
                  (r"\(\d+ senaryo, resmî", f"({n_kk} senaryo, resmî"),
                  (r"\*\*kabul kriterleri\*\* \(\d+, Gherkin\)", f"**kabul kriterleri** ({n_kk}, Gherkin)"),
                  (r"\*\*\d+ ADR\*\*", f"**{n_adr} ADR**"),
+                 (r"ADR-001…\d+", f"ADR-001…{n_adr:03d}"),
+                 (r"Kod kapsamı \(kara kutu paketi → referans uygulama\): %[\d,]+",
+                  "Kod kapsamı (kara kutu paketi → referans uygulama): %" + kapsam),
+                 (r"OpenAPI 3.0 şemasına uygun; \d+ işlem", f"OpenAPI 3.0 şemasına uygun; {n_islem} işlem"),
                  (r"\b\d+ kuralın hepsi", f"{n_kur} kuralın hepsi"),
                  (r"\b\d+ kural, \d+ KK", f"{n_kur} kural, {n_kk} KK"),
                  (r"\b\d+ belirsizliğin hepsi", f"{n_b} belirsizliğin hepsi"),

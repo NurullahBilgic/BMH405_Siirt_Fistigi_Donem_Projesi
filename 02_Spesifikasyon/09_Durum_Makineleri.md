@@ -56,7 +56,7 @@ Avansın ayrı bir durum alanı yoktur; durumu `kalan` tutarından türetilir:
 | KISMEN MAHSUP | 0 < kalan < tutar | |
 | KAPANDI | kalan = 0 | ödeme iptal edilirse pay geri döner → KISMEN / AÇIK |
 
-Değişmez: `0 ≤ kalan ≤ tutar`; her an `Σ tutar − Σ kalan = Σ (etkin ödemelere ayrılmış mahsup)`.
+Değişmez: `0 ≤ kalan ≤ tutar`; her an `Σ tutar − Σ kalan = Σ (IPTAL olmayan — etkin ya da TAMAMLANDI — ödemelerin mahsupları)`. *Etkin ödeme* bu belgede her yerde HAZIRLANDI/ONAYLANDI/GONDERILDI/BASARISIZ demektir.
 
 ## 4. Mermaid kaynakları
 

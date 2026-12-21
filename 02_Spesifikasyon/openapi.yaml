@@ -123,7 +123,7 @@ paths:
           type: integer
     patch:
       summary: Üretici güncelle / pasife al
-      description: 'Yetkili roller: KANTAR, YONETICI, MUHASEBE. İş kuralı: U4, U5.'
+      description: 'Yetkili roller: KANTAR, YONETICI, MUHASEBE. İş kuralı: U1, U4, U5, G4.'
       responses:
         '200':
           description: Başarılı
@@ -161,7 +161,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Serbest'
+                $ref: '#/components/schemas/Ekstre'
         '401':
           $ref: '#/components/responses/H401'
         '403':
@@ -198,7 +198,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Fiyat'
+              $ref: '#/components/schemas/FiyatGirdi'
     get:
       summary: Fiyatları listele
       description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. '
@@ -304,6 +304,29 @@ paths:
           $ref: '#/components/responses/H404'
       parameters:
       - name: tid
+        in: path
+        required: true
+        schema:
+          type: integer
+  /ureticiler/{uid}/gecmis:
+    get:
+      summary: Üreticinin denetim izi (kayıt, durum, IBAN ve diğer alan değişiklikleri)
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: G4.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+        '404':
+          $ref: '#/components/responses/H404'
+      parameters:
+      - name: uid
         in: path
         required: true
         schema:
@@ -448,6 +471,7 @@ paths:
               - nem
               - yabanci_madde
               - kapali_oran
+              - aflatoksin_supheli
       parameters:
       - name: tid
         in: path
@@ -830,6 +854,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Serbest'
+        '400':
+          $ref: '#/components/responses/H400'
         '401':
           $ref: '#/components/responses/H401'
         '403':
@@ -837,9 +863,10 @@ paths:
       parameters:
       - name: tarih
         in: query
-        required: false
+        required: true
         schema:
           type: string
+          format: date
   /_test/sifirla:
     post:
       summary: Veriyi sıfırla (YALNIZCA --test modunda vardır)
@@ -897,6 +924,7 @@ components:
       required:
       - hata_kodu
       - mesaj
+      additionalProperties: false
     Uretici:
       type: object
       properties:
@@ -936,6 +964,7 @@ components:
       - ad
       - soyad
       - durum
+      additionalProperties: false
     UreticiGirdi:
       type: object
       properties:
@@ -1006,13 +1035,21 @@ components:
           - REDDEDILDI
           - IPTAL
         acilis_zamani: *id001
-        brut_kg: *id002
-        brut_zamani: *id001
-        dara_kg: *id002
-        dara_zamani: *id001
+        brut_kg: &id003
+          type: string
+          pattern: ^-?\d+(\.\d+)?$
+          nullable: true
+          description: Ondalık (yanıtta metin) ya da henüz hesaplanmadıysa null
+        brut_zamani: &id004
+          type: string
+          format: date-time
+          nullable: true
+        dara_kg: *id003
+        dara_zamani: *id004
         cuval_adedi:
           type: integer
-        net_kg: *id002
+          nullable: true
+        net_kg: *id003
         kalite:
           type: object
           nullable: true
@@ -1026,22 +1063,24 @@ components:
           - '2'
           - '3'
           - RED
+          - null
           nullable: true
         red_nedenleri:
           type: array
           items:
             type: string
-        kesinti_orani: *id002
-        fire_kg: *id002
-        odemeye_esas_kg: *id002
+        kesinti_orani: *id003
+        fire_kg: *id003
+        odemeye_esas_kg: *id003
         fiyat_id:
+          type: integer
           nullable: true
-        birim_fiyat: *id002
-        tutar: *id002
+        birim_fiyat: *id003
+        tutar: *id003
         onaylayan:
           type: string
           nullable: true
-        onay_zamani: *id001
+        onay_zamani: *id004
         odeme_id:
           type: integer
           nullable: true
@@ -1053,7 +1092,8 @@ components:
       - fis_no
       - uretici_id
       - durum
-    Fiyat:
+      additionalProperties: false
+    FiyatGirdi:
       type: object
       properties:
         tarih:
@@ -1067,15 +1107,47 @@ components:
           - '3'
         fiyat: *id002
         gecerlilik_baslangic: *id001
+        zaman: *id001
       required:
       - tarih
       - sinif
       - fiyat
+    Fiyat:
+      type: object
+      properties:
+        id:
+          type: integer
+        sira:
+          type: integer
+        tarih:
+          type: string
+          format: date
+        sinif:
+          type: string
+          enum:
+          - '1'
+          - '2'
+          - '3'
+        fiyat: *id002
+        gecerlilik: *id001
+        giren:
+          type: string
+        giris_zamani: *id001
+      required:
+      - id
+      - tarih
+      - sinif
+      - fiyat
+      - gecerlilik
+      additionalProperties: false
     Odeme:
       type: object
       properties:
         id:
           type: integer
+        makbuz_no:
+          type: string
+          pattern: ^M-\d{4}-\d{6}$
         uretici_id:
           type: integer
         durum:
@@ -1093,25 +1165,83 @@ components:
           - HAVALE
           - NAKIT
           - MAHSUP
+        iban: &id005
+          type: string
+          nullable: true
         teslimat_idler:
           type: array
           items:
             type: integer
         brut_tutar: *id002
-        stopaj: *id002
-        borsa_tescil: *id002
-        sgk_kesinti: *id002
+        kesintiler:
+          type: object
+          properties:
+            stopaj: *id002
+            borsa_tescil: *id002
+            sgk: *id002
+          required:
+          - stopaj
+          - borsa_tescil
+          - sgk
+          additionalProperties: false
+        toplam_kesinti: *id002
+        net_hak_edis: *id002
+        avans_mahsuplari:
+          type: array
+          items:
+            type: object
+            properties:
+              avans_id:
+                type: integer
+              tutar: *id002
+            required:
+            - avans_id
+            - tutar
+            additionalProperties: false
         avans_mahsup_toplam: *id002
         odenecek_tutar: *id002
         hazirlayan:
           type: string
-        onaylayan:
-          type: string
-          nullable: true
+        hazirlanma_zamani: *id001
+        onaylayan: *id005
+        sonuc_aciklamasi: *id005
       required:
       - id
+      - makbuz_no
       - uretici_id
       - durum
+      - brut_tutar
+      - kesintiler
+      - odenecek_tutar
+      additionalProperties: false
+    Ekstre:
+      type: object
+      properties:
+        uretici:
+          $ref: '#/components/schemas/Uretici'
+        teslimatlar:
+          type: array
+          items:
+            $ref: '#/components/schemas/Teslimat'
+        avanslar:
+          type: array
+          items:
+            type: object
+        odemeler:
+          type: array
+          items:
+            $ref: '#/components/schemas/Odeme'
+        toplam_hak_edis: *id002
+        toplam_avans: *id002
+        kalan_avans_borcu: *id002
+        ayrilmis_avans_mahsubu: *id002
+        acik_avans_bakiyesi: *id002
+        toplam_odenen: *id002
+      required:
+      - uretici
+      - teslimatlar
+      - kalan_avans_borcu
+      additionalProperties: false
     Stok:
       type: object
       properties:
@@ -1126,6 +1256,7 @@ components:
       - toplam_kg
       - kapasite_kg
       - doluluk_yuzde
+      additionalProperties: false
     Serbest:
       type: object
       additionalProperties: true

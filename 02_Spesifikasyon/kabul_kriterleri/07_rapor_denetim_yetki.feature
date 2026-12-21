@@ -84,3 +84,51 @@
         | /teslimatlar| uretici_id |
         | /avanslar   | tutar      |
         | /stok/cikis | kg         |
+
+  @KK-58 @Should @KURAL-R4 @B-29
+  Senaryo: KK-58 Teslimat sorgusu üretici, durum ve güne göre süzülür — Süzgeçlerin birlikte uygulanması
+      Diyelim ki A üreticisinin 15 Eylül'de 1 onaylı ve 1 reddedilmiş, 16 Eylül'de 1 onaylı teslimatı var
+      Ve B üreticisinin 15 Eylül'de 1 onaylı ve tartılmamış 1 açık teslimatı var
+      Eğer ki "uretici_id=A&durum=ONAYLANDI&tarih=2026-09-15" ile sorgulanırsa
+      O zaman yalnızca A'nın 15 Eylül'deki onaylı teslimatı döner
+      Ve "tarih=2026-09-15" sorgusu açık (tartılmamış) teslimatı içermez
+      Ve sayı olmayan bir teslimat numarası 404 "BULUNAMADI" döner
+
+  @KK-59 @Must @KURAL-G6 @KURAL-U1 @KURAL-U2 @KURAL-K2 @KURAL-Q1 @KURAL-A1 @KURAL-S3 @KURAL-P1 @B-12
+  Senaryo taslağı: KK-59 Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez — Alan bazında geçersiz değerler
+      Diyelim ki sistem çalışıyor ve geçerli bir üretici ile tartılmış bir teslimat var
+      Eğer ki <işlem> isteği <geçersiz değer> ile gönderilirse
+      O zaman yanıt kodu <http> ve hata kodu <hata_kodu> olur
+      Ve stok, üretici ve teslimat kayıtları istekten önceki ile aynıdır
+  
+      Örnekler:
+        | işlem              | geçersiz değer                | http | hata_kodu          |
+        | üretici kaydı      | TCKN'nin 10. hanesi yanlış    | 400  | GECERSIZ_TCKN      |
+        | dara tartımı       | cuval_adedi "iki"             | 400  | GECERSIZ_TARTIM    |
+        | kalite             | aflatoksin_supheli "evet"     | 400  | GECERSIZ_KALITE    |
+        | avans              | tutar 0                       | 400  | GECERSIZ_TUTAR     |
+        | stok çıkışı        | sınıf 4                       | 400  | GECERSIZ_ISTEK     |
+        | ödeme hazırlama    | yöntem "CEK"                  | 400  | GECERSIZ_ISTEK     |
+        | parametre          | kesinti oranları toplamı 110  | 400  | GECERSIZ_PARAMETRE |
+        | brüt tartımı       | kg 0,04 (yuvarlanınca 0,0)    | 400  | GECERSIZ_TARTIM    |
+        | dara tartımı       | cuval_adedi 1,5               | 400  | GECERSIZ_TARTIM    |
+        | kalite             | aflatoksin alanı hiç yok      | 400  | GECERSIZ_ISTEK     |
+        | üretici kaydı      | kooperatif_ortagi "false"     | 400  | GECERSIZ_ISTEK     |
+        | brüt tartımı       | kg "NaN"                      | 400  | GECERSIZ_TARTIM    |
+        | brüt tartımı       | zaman "dün"                   | 400  | GECERSIZ_ISTEK     |
+
+  @KK-60 @Should @KURAL-G6
+  Senaryo: KK-60 Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner — Arayüz düzeyindeki hatalar
+      Eğer ki var olmayan bir adres istenirse
+      O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur
+      Ve "DELETE /teslimatlar" isteği 405 ve "GECERSIZ_ISTEK" döner
+      Ve gövdesi JSON dizi olan "POST /ureticiler" isteği 400 "GECERSIZ_ISTEK" döner
+      Ve "tarih" verilmeyen günlük rapor isteği 400 "GECERSIZ_ISTEK" döner
+      Ve her hata yanıtının gövdesinde "hata_kodu" ve "mesaj" alanları vardır
+
+  @KK-61 @Should @KURAL-R2 @KURAL-A2 @KURAL-P4 @B-21 @B-29
+  Senaryo: KK-61 Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı — Avans borcu, ayrılan ve açık bakiye
+      Diyelim ki üreticiye 1 000 TL avans verilmiş ve onaylı bir teslimatı var
+      Eğer ki ödeme hazırlanırsa
+      O zaman kalan avans borcu "1000.00", açık avans bakiyesi "0.00", ayrılmış mahsup "1000.00" olur
+      Ve ödeme tamamlanınca üçü de "0.00" olur

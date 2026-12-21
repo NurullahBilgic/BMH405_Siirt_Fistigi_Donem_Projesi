@@ -2,7 +2,7 @@
 
 > Hafta 5: *"Kabul kriterleri, teslim alırken neye bakacağınızı baştan yazmaktır."* Her kriter dışarıdan gözlenebilir, tek bir olayı sınar, somut değerler ve sınır değerleri içerir (Given-When-Then = Diyelim ki / Eğer ki / O zaman). Gherkin dosyaları: `kabul_kriterleri/*.feature`. Her kriterin kara kutu testi `04_Dogrulama_Paketi` içindedir; eşleme bu belgenin son sütunundadır ve `araclar/belge_uret.py` tarafından otomatik denetlenir.
 
-Toplam **61** kriter · Must: 47 · Should: 14 · Could: 0 · Bu kriterleri sınayan test fonksiyonu: 61 (parametrelerle birlikte ~180 test durumu).
+Toplam **67** kriter · Must: 49 · Should: 18 · Could: 0 · Bu kriterleri sınayan test fonksiyonu: 67 (parametrelerle birlikte ~180 test durumu).
 
 | KK | Başlık | MoSCoW | İş kuralları | Belirsizlik | Kara kutu testi |
 |---|---|---|---|---|---|
@@ -31,6 +31,7 @@ Toplam **61** kriter · Must: 47 · Should: 14 · Could: 0 · Bu kriterleri sın
 | **KK-21** | Gece yarısı ve saat dilimi sınırı | Must | KURAL-G1, KURAL-F2 | B-03 | `test_03_fiyat_onay_stok.py::test_KK21_gece_yarisi_siniri` |
 | **KK-22** | Fiyat girişi doğrulaması | Must | KURAL-F1 | B-15 | `test_03_fiyat_onay_stok.py::test_KK22_fiyat_dogrulama` |
 | **KK-22b** | Geriye dönük fiyat sürümü girilemez | Should | KURAL-F1 | B-15, B-04 | `test_03_fiyat_onay_stok.py::test_KK22b_geriye_donuk_fiyat_surumu_reddedilir` |
+| **KK-22c** | Tartımdan sonra girilen güncelleme o teslimatı etkilemez | Must | KURAL-F1, KURAL-F2, KURAL-Q5 | B-04, B-15 | `test_03_fiyat_onay_stok.py::test_KK22c_tartimdan_sonra_girilen_guncelleme_teslimati_etkilemez` |
 | **KK-23** | Onay, ödemeye esas ağırlığı sınıf stokuna ekler | Must | KURAL-O1, KURAL-S1 | B-26, B-33 | `test_03_fiyat_onay_stok.py::test_KK23_onay_stoka_odemeye_esas_agirligi_ekler` |
 | **KK-24** | FIYAT_BEKLIYOR teslimat onaylanamaz | Must | KURAL-O1, KURAL-F3 | B-05 | `test_03_fiyat_onay_stok.py::test_KK20_KK24_fiyat_yoksa_bekler_gelince_fiyatlanir` |
 | **KK-25** | Dört göz: kaliteyi giren onaylayamaz | Must | KURAL-O1 | B-24, B-33 | `test_03_fiyat_onay_stok.py::test_KK25_dort_goz_kaliteyi_giren_onaylayamaz` |
@@ -67,6 +68,11 @@ Toplam **61** kriter · Must: 47 · Should: 14 · Could: 0 · Bu kriterleri sın
 | **KK-53** | Eksik alanlı istek 400 döner, sistem çökmez | Must | KURAL-G5 | — | `test_01_uretici_ve_yetki.py::test_KK53_eksik_alan_400_doner_sistem_cokmez` |
 | **KK-54** | KS-05 Yeniden başlatınca veri korunur | Must | KS-05, KURAL-G4, KURAL-G3 | B-25 | `test_07_kalicilik.py::test_KK54_KS05_yeniden_baslatinca_veri_korunur` |
 | **KK-55** | KS-10 Eşzamanlı stok çıkışı tutarlı kalır | Should | KS-10, KURAL-S3 | B-26 | `test_06_durum_ozellik_performans.py::test_KK55_KS10_eszamanli_stok_cikisi_tutarli` |
+| **KK-57** | Geçerli IBAN güncellemesi kaydedilir ve izi tutulur | Should | KURAL-U4, KURAL-G4 | B-25 | `test_08_girdi_ve_sorgu.py::test_KK57_gecerli_iban_guncellemesi_kaydedilir` |
+| **KK-58** | Teslimat sorgusu üretici, durum ve güne göre süzülür | Should | KURAL-R4 | B-29 | `test_08_girdi_ve_sorgu.py::test_KK58_teslimat_sorgusu_suzgecleri` |
+| **KK-59** | Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez | Must | KURAL-G6, KURAL-U1, KURAL-U2, KURAL-K2, KURAL-Q1, KURAL-A1, KURAL-S3, KURAL-P1 | B-12 | `test_08_girdi_ve_sorgu.py::test_KK59_hatali_girdi_reddedilir_ve_hicbir_sey_degismez` |
+| **KK-60** | Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner | Should | KURAL-G6 | — | `test_08_girdi_ve_sorgu.py::test_KK60_arayuz_duzeyi_hatalar_json_doner` |
+| **KK-61** | Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı | Should | KURAL-R2, KURAL-A2, KURAL-P4 | B-21, B-29 | `test_08_girdi_ve_sorgu.py::test_KK61_ekstre_avans_bakiyeleri_tutarli` |
 
 ## Kriterler (Gherkin)
 
@@ -141,6 +147,18 @@ Senaryo: Pasif üretici
     Eğer ki kantar görevlisi bu üretici için teslimat açmak isterse
     O zaman yanıt kodu 409 ve hata kodu "URETICI_PASIF" olur
     Ve üretici yeniden "AKTIF" yapılınca teslimat açılabilir
+```
+
+**KK-57 — Geçerli IBAN güncellemesi kaydedilir ve izi tutulur** *( Should · KURAL-U4, KURAL-G4 )*
+
+```gherkin
+Senaryo: Üreticinin IBAN'ı değişir
+    Diyelim ki IBAN'ı kayıtlı AKTIF bir üretici var
+    Eğer ki yönetici IBAN'ı boşluklu ve küçük harfli yazılmış geçerli yeni bir IBAN ile günceller
+    O zaman üretici kaydında yeni IBAN boşluksuz ve büyük harfle görünür
+    Ve sonraki havale ödemesi yeni IBAN'a hazırlanır
+    Ve kooperatif ortaklığı ve telefon değişikliği kaydedilir ve denetim izine yazılır
+    Ve IBAN null yapılınca havale "IBAN_YOK" ile reddedilir
 ```
 
 ### Kantar tartımı
@@ -385,6 +403,20 @@ Senaryo: Geçmişe fiyat yazmak
     Eğer ki 09:00'dan geçerli yeni fiyat girilmek istenirse
     O zaman yanıt kodu 409 ve hata kodu "FIYAT_SIRASI_GECERSIZ" olur
     Ve geçerlilik başlangıcı başka güne düşen fiyat 400 ile reddedilir
+    Ve son sürümle aynı başlangıç zamanını taşıyan fiyat da "FIYAT_SIRASI_GECERSIZ" ile reddedilir
+```
+
+**KK-22c — Tartımdan sonra girilen güncelleme o teslimatı etkilemez** *( Must · KURAL-F1, KURAL-F2, KURAL-Q5 )*
+
+```gherkin
+Senaryo: Başlangıç zamanı verilmeden gün içinde fiyat güncellemesi
+    Diyelim ki 15.09 07:00'de 1. sınıf için 450,00 TL girilmiş (günün ilk fiyatı, 00:00'dan geçerli)
+    Ve teslimat 09:00'da brüt tartılmış
+    Eğer ki yönetici 15:00'te başlangıç vermeden 500,00 TL girerse
+    O zaman yeni fiyat 15:00'ten geçerli olur ve 16:00'da girilen kaliteyle teslimat 450,00 TL ile fiyatlanır
+    Ve 15:30'da "00:00'dan geçerli" ya da "10:00'dan geçerli" diye girilen fiyat "FIYAT_SIRASI_GECERSIZ" ile reddedilir
+    Ve 17:00'de "16:00'dan geçerli" diye girilen fiyat da (son sürümden sonra olsa bile giriş anından önce) reddedilir
+    Ve kalite yeniden girilse bile teslimatın fiyatı 450,00 TL kalır
 ```
 
 ### Onay, depo stoku ve iptal
@@ -718,6 +750,66 @@ Senaryo taslağı: Eksik alan
       | /teslimatlar| uretici_id |
       | /avanslar   | tutar      |
       | /stok/cikis | kg         |
+```
+
+**KK-58 — Teslimat sorgusu üretici, durum ve güne göre süzülür** *( Should · KURAL-R4 )*
+
+```gherkin
+Senaryo: Süzgeçlerin birlikte uygulanması
+    Diyelim ki A üreticisinin 15 Eylül'de 1 onaylı ve 1 reddedilmiş, 16 Eylül'de 1 onaylı teslimatı var
+    Ve B üreticisinin 15 Eylül'de 1 onaylı ve tartılmamış 1 açık teslimatı var
+    Eğer ki "uretici_id=A&durum=ONAYLANDI&tarih=2026-09-15" ile sorgulanırsa
+    O zaman yalnızca A'nın 15 Eylül'deki onaylı teslimatı döner
+    Ve "tarih=2026-09-15" sorgusu açık (tartılmamış) teslimatı içermez
+    Ve sayı olmayan bir teslimat numarası 404 "BULUNAMADI" döner
+```
+
+**KK-59 — Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez** *( Must · KURAL-G6, KURAL-U1, KURAL-U2, KURAL-K2, KURAL-Q1, KURAL-A1, KURAL-S3, KURAL-P1 )*
+
+```gherkin
+Senaryo taslağı: Alan bazında geçersiz değerler
+    Diyelim ki sistem çalışıyor ve geçerli bir üretici ile tartılmış bir teslimat var
+    Eğer ki <işlem> isteği <geçersiz değer> ile gönderilirse
+    O zaman yanıt kodu <http> ve hata kodu <hata_kodu> olur
+    Ve stok, üretici ve teslimat kayıtları istekten önceki ile aynıdır
+
+    Örnekler:
+      | işlem              | geçersiz değer                | http | hata_kodu          |
+      | üretici kaydı      | TCKN'nin 10. hanesi yanlış    | 400  | GECERSIZ_TCKN      |
+      | dara tartımı       | cuval_adedi "iki"             | 400  | GECERSIZ_TARTIM    |
+      | kalite             | aflatoksin_supheli "evet"     | 400  | GECERSIZ_KALITE    |
+      | avans              | tutar 0                       | 400  | GECERSIZ_TUTAR     |
+      | stok çıkışı        | sınıf 4                       | 400  | GECERSIZ_ISTEK     |
+      | ödeme hazırlama    | yöntem "CEK"                  | 400  | GECERSIZ_ISTEK     |
+      | parametre          | kesinti oranları toplamı 110  | 400  | GECERSIZ_PARAMETRE |
+      | brüt tartımı       | kg 0,04 (yuvarlanınca 0,0)    | 400  | GECERSIZ_TARTIM    |
+      | dara tartımı       | cuval_adedi 1,5               | 400  | GECERSIZ_TARTIM    |
+      | kalite             | aflatoksin alanı hiç yok      | 400  | GECERSIZ_ISTEK     |
+      | üretici kaydı      | kooperatif_ortagi "false"     | 400  | GECERSIZ_ISTEK     |
+      | brüt tartımı       | kg "NaN"                      | 400  | GECERSIZ_TARTIM    |
+      | brüt tartımı       | zaman "dün"                   | 400  | GECERSIZ_ISTEK     |
+```
+
+**KK-60 — Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner** *( Should · KURAL-G6 )*
+
+```gherkin
+Senaryo: Arayüz düzeyindeki hatalar
+    Eğer ki var olmayan bir adres istenirse
+    O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur
+    Ve "DELETE /teslimatlar" isteği 405 ve "GECERSIZ_ISTEK" döner
+    Ve gövdesi JSON dizi olan "POST /ureticiler" isteği 400 "GECERSIZ_ISTEK" döner
+    Ve "tarih" verilmeyen günlük rapor isteği 400 "GECERSIZ_ISTEK" döner
+    Ve her hata yanıtının gövdesinde "hata_kodu" ve "mesaj" alanları vardır
+```
+
+**KK-61 — Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı** *( Should · KURAL-R2, KURAL-A2, KURAL-P4 )*
+
+```gherkin
+Senaryo: Avans borcu, ayrılan ve açık bakiye
+    Diyelim ki üreticiye 1 000 TL avans verilmiş ve onaylı bir teslimatı var
+    Eğer ki ödeme hazırlanırsa
+    O zaman kalan avans borcu "1000.00", açık avans bakiyesi "0.00", ayrılmış mahsup "1000.00" olur
+    Ve ödeme tamamlanınca üçü de "0.00" olur
 ```
 
 ### Durum makineleri, değişmezler ve kalite senaryosu

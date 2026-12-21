@@ -60,3 +60,12 @@
       Eğer ki kantar görevlisi bu üretici için teslimat açmak isterse
       O zaman yanıt kodu 409 ve hata kodu "URETICI_PASIF" olur
       Ve üretici yeniden "AKTIF" yapılınca teslimat açılabilir
+
+  @KK-57 @Should @KURAL-U4 @KURAL-G4 @B-25
+  Senaryo: KK-57 Geçerli IBAN güncellemesi kaydedilir ve izi tutulur — Üreticinin IBAN'ı değişir
+      Diyelim ki IBAN'ı kayıtlı AKTIF bir üretici var
+      Eğer ki yönetici IBAN'ı boşluklu ve küçük harfli yazılmış geçerli yeni bir IBAN ile günceller
+      O zaman üretici kaydında yeni IBAN boşluksuz ve büyük harfle görünür
+      Ve sonraki havale ödemesi yeni IBAN'a hazırlanır
+      Ve kooperatif ortaklığı ve telefon değişikliği kaydedilir ve denetim izine yazılır
+      Ve IBAN null yapılınca havale "IBAN_YOK" ile reddedilir

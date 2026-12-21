@@ -29,6 +29,13 @@ def _yetki(rol: str, izinli: set) -> None:
         raise IsKuraliHatasi("YETKISIZ", f"'{rol}' rolü bu işlemi yapamaz")
 
 
+def _mantiksal(deger, alan: str) -> bool:
+    """JSON true/false dışındaki her şeyi reddeder ("false" metni true sayılmasın)."""
+    if not isinstance(deger, bool):
+        raise IsKuraliHatasi("GECERSIZ_ISTEK", f"'{alan}' true/false olmalıdır")
+    return deger
+
+
 def _gerekli(veri: dict, *alanlar):
     for a in alanlar:
         if a not in veri or veri[a] in (None, ""):
@@ -116,7 +123,8 @@ class Sistem:
             self.ureticiler[uid] = {
                 "id": uid, "tckn": tckn, "ad": str(v["ad"]).strip(), "soyad": str(v["soyad"]).strip(),
                 "telefon": v.get("telefon"), "koy_ilce": v.get("koy_ilce"), "iban": iban or None,
-                "cks_no": v.get("cks_no"), "kooperatif_ortagi": bool(v.get("kooperatif_ortagi", False)),
+                "cks_no": v.get("cks_no"), "kooperatif_ortagi": _mantiksal(v.get("kooperatif_ortagi", False),
+                                                                          "kooperatif_ortagi"),
                 "durum": "AKTIF", "kayit_zamani": z}
             self._iz(kul, rol, "uretici", uid, "kayit", None, "AKTIF", z)
             self._kaydet()
@@ -134,14 +142,17 @@ class Sistem:
                 iban = str(v["iban"]).replace(" ", "").upper() if v["iban"] else None
                 if iban and not iban_gecerli_mi(iban):
                     raise IsKuraliHatasi("GECERSIZ_IBAN", "IBAN geçersiz")
+            if "kooperatif_ortagi" in v:
+                _mantiksal(v["kooperatif_ortagi"], "kooperatif_ortagi")
             if "durum" in v:
                 self._iz(kul, rol, "uretici", u["id"], "durum", u["durum"], v["durum"], z)
                 u["durum"] = v["durum"]
             if "iban" in v:
                 self._iz(kul, rol, "uretici", u["id"], "iban", u["iban"], iban, z)
                 u["iban"] = iban
-            for alan_adi in ("telefon", "koy_ilce", "cks_no"):
-                if alan_adi in v:
+            for alan_adi in ("telefon", "koy_ilce", "cks_no", "kooperatif_ortagi"):
+                if alan_adi in v and v[alan_adi] != u[alan_adi]:      # KURAL-G4: her alan değişikliği izlenir
+                    self._iz(kul, rol, "uretici", u["id"], alan_adi, u[alan_adi], v[alan_adi], z)
                     u[alan_adi] = v[alan_adi]
             self._kaydet()
             return u
@@ -168,19 +179,28 @@ class Sistem:
             gun = datetime.fromisoformat(tarih).date()
         except ValueError:
             raise IsKuraliHatasi("GECERSIZ_FIYAT", "tarih YYYY-AA-GG biçiminde olmalıdır")
-        varsayilan = datetime(gun.year, gun.month, gun.day, tzinfo=ISTANBUL).isoformat()
-        gecerlilik = zaman_coz(v.get("gecerlilik_baslangic") or varsayilan, self._saat())
-        if gecerlilik.date() != gun:
-            raise IsKuraliHatasi("GECERSIZ_FIYAT", "Geçerlilik başlangıcı fiyatın gününe ait olmalıdır")
+        giris = zaman_coz(zaman, self._saat())
         with self._kilit:
             ayni = [f for f in self.fiyatlar if f["tarih"] == gun.isoformat() and f["sinif"] == sinif]
-            if ayni and gecerlilik < max(f["gecerlilik"] for f in ayni):
+            # KURAL-F1/F2: günün ilk fiyatı varsayılan olarak 00:00'dan, sonraki sürümler GİRİŞ ANINDAN geçerlidir
+            if v.get("gecerlilik_baslangic"):
+                gecerlilik = zaman_coz(v["gecerlilik_baslangic"], self._saat())
+            elif not ayni:
+                gecerlilik = datetime(gun.year, gun.month, gun.day, tzinfo=ISTANBUL)
+            else:
+                gecerlilik = giris
+            if gecerlilik.date() != gun:
+                raise IsKuraliHatasi("GECERSIZ_FIYAT", "Geçerlilik başlangıcı fiyatın gününe ait olmalıdır "
+                                     "(günün sonraki fiyatları için başlangıç açıkça verilmelidir)")
+            if ayni and gecerlilik <= max(f["gecerlilik"] for f in ayni):
                 raise IsKuraliHatasi("FIYAT_SIRASI_GECERSIZ",
-                                     "Geçerlilik başlangıcı o günün son fiyatından önce olamaz")
+                                     "Geçerlilik başlangıcı o günün son fiyatından sonra olmalıdır")
+            if ayni and giris.date() == gun and gecerlilik < giris:
+                raise IsKuraliHatasi("FIYAT_SIRASI_GECERSIZ",
+                                     "Fiyat güncellemesi geriye dönük olamaz (giriş anından önce başlayamaz)")
             fid = self._yeni_id("fiyat")
             kayit = {"id": fid, "sira": fid, "tarih": gun.isoformat(), "sinif": sinif, "fiyat": fiyat,
-                     "gecerlilik": gecerlilik, "giren": kul,
-                     "giris_zamani": zaman_coz(zaman, self._saat())}
+                     "gecerlilik": gecerlilik, "giren": kul, "giris_zamani": giris}
             self.fiyatlar.append(kayit)
             self._iz(kul, rol, "fiyat", fid, "giris", None, str(fiyat), kayit["giris_zamani"])
             # KURAL-F3: fiyat bekleyen teslimatlar fiyatlanır
@@ -234,7 +254,7 @@ class Sistem:
         with self._kilit:
             t = self._bul(self.teslimatlar, tid, "Teslimat")
             teslimat_gecis_kontrol("brut_tartim", t["durum"], "BRUT_TARTILDI")
-            kg = ondalik(v["kg"], "kg", "GECERSIZ_TARTIM")
+            kg = kg_yuvarla(ondalik(v["kg"], "kg", "GECERSIZ_TARTIM"))   # önce yuvarla, sonra doğrula
             if not (Decimal(0) < kg <= self.p["KANTAR_AZAMI_KG"]):
                 raise IsKuraliHatasi("GECERSIZ_TARTIM", "Brüt ağırlık 0'dan büyük ve kantar kapasitesi içinde olmalı")
             z = zaman_coz(zaman, self._saat())
@@ -249,11 +269,11 @@ class Sistem:
         with self._kilit:
             t = self._bul(self.teslimatlar, tid, "Teslimat")
             teslimat_gecis_kontrol("dara_tartim", t["durum"], "TARTILDI")
-            dara = ondalik(v["kg"], "kg", "GECERSIZ_TARTIM")
-            try:
-                cuval = int(v.get("cuval_adedi", 0))
-            except (TypeError, ValueError):
-                raise IsKuraliHatasi("GECERSIZ_TARTIM", "cuval_adedi tam sayı olmalıdır")
+            dara = kg_yuvarla(ondalik(v["kg"], "kg", "GECERSIZ_TARTIM"))
+            c = v.get("cuval_adedi", 0)
+            if isinstance(c, bool) or not (isinstance(c, int) or (isinstance(c, str) and c.strip().lstrip("-").isdigit())):
+                raise IsKuraliHatasi("GECERSIZ_TARTIM", "cuval_adedi tam sayı olmalıdır (1.5 ya da true kabul edilmez)")
+            cuval = int(c)
             z = zaman_coz(zaman, self._saat())
             if z < t["brut_zamani"]:
                 raise IsKuraliHatasi("GECERSIZ_TARTIM", "Dara tartımı brüt tartımdan önce olamaz")
@@ -267,7 +287,7 @@ class Sistem:
 
     def kalite_gir(self, kul, rol, tid, v: dict, zaman=None):
         _yetki(rol, {"KALITE"})
-        _gerekli(v, "nem", "yabanci_madde", "kapali_oran")
+        _gerekli(v, "nem", "yabanci_madde", "kapali_oran", "aflatoksin_supheli")
         with self._kilit:
             t = self._bul(self.teslimatlar, tid, "Teslimat")
             if t["durum"] not in {"TARTILDI", "FIYAT_BEKLIYOR", "FIYATLANDI"}:
@@ -276,7 +296,7 @@ class Sistem:
             nem = ondalik(v["nem"], "nem", "GECERSIZ_KALITE")
             ym = ondalik(v["yabanci_madde"], "yabanci_madde", "GECERSIZ_KALITE")
             kap = ondalik(v["kapali_oran"], "kapali_oran", "GECERSIZ_KALITE")
-            afl = v.get("aflatoksin_supheli", False)
+            afl = v["aflatoksin_supheli"]        # KURAL-Q1: zorunlu; yokluğu "şüphe yok" sayılmaz
             if not isinstance(afl, bool):
                 raise IsKuraliHatasi("GECERSIZ_KALITE", "aflatoksin_supheli true/false olmalıdır")
             sonuc = alan.siniflandir(t["net_kg"], nem, ym, kap, afl, self.p)
@@ -372,12 +392,12 @@ class Sistem:
             raise IsKuraliHatasi("GECERSIZ_ISTEK", "sinif 1, 2 ya da 3 olmalıdır")
         if v["gerekce"] not in STOK_CIKIS_GEREKCELERI:
             raise IsKuraliHatasi("GECERSIZ_ISTEK", "gerekce SATIS, SEVK ya da FIRE olmalıdır")
-        kg = ondalik(v["kg"], "kg")
+        kg = kg_yuvarla(ondalik(v["kg"], "kg"))
         if kg <= 0:
             raise IsKuraliHatasi("GECERSIZ_ISTEK", "kg sıfırdan büyük olmalıdır")
         with self._kilit:
             z = zaman_coz(zaman, self._saat())
-            self._stok_hareket(sinif, -kg_yuvarla(kg), v["gerekce"], v.get("aciklama", ""), kul, z)
+            self._stok_hareket(sinif, -kg, v["gerekce"], v.get("aciklama", ""), kul, z)
             self._kaydet()
             return self.stok_durumu()
 
@@ -553,6 +573,10 @@ class Sistem:
                                         {"ONAYLANDI", "ODEMEDE", "ODENDI"}), Decimal("0.00")),
                 "toplam_avans": sum((a["tutar"] for a in av), Decimal("0.00")),
                 "kalan_avans_borcu": sum((a["tutar"] for a in av), Decimal("0.00")) - mahsup_kesin,
+                # henüz tamamlanmamış (etkin) ödemelere ayrılmış mahsup: kalan_avans_borcu = acik_avans + ayrilan
+                "ayrilmis_avans_mahsubu": sum((m["tutar"] for o in od if o["durum"] not in ("TAMAMLANDI", "IPTAL")
+                                               for m in o["avans_mahsuplari"]), Decimal("0.00")),
+                "acik_avans_bakiyesi": sum((a["kalan"] for a in av), Decimal("0.00")),
                 "toplam_odenen": sum((o["odenecek_tutar"] for o in tamam), Decimal("0.00"))}
 
     # ------------------------------------------------------------------ kalıcılık (ADR-005)

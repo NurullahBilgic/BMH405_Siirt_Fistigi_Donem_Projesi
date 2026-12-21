@@ -53,6 +53,9 @@ def test_KK21_gece_yarisi_siniri(api):
     # UTC verilen zaman İstanbul saatine çevrilir: 21:00Z = 00:00 (+03) ertesi gün
     t3 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T21:00:00+00:00")
     assert D(api.kalite(t3["id"]).json["birim_fiyat"]) == D("500.00")
+    # Saat dilimi verilmeyen zaman İstanbul saati kabul edilir (UTC sanılsaydı 02:30 / 16 Eylül olurdu)
+    t4 = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T23:30:00")
+    assert D(api.kalite(t4["id"]).json["birim_fiyat"]) == D("450.00")
 
 
 @pytest.mark.parametrize("fiyat,sinif,kod", [("0", "1", 400), ("-1", "1", 400), ("450", "4", 400),
@@ -70,6 +73,32 @@ def test_KK22b_geriye_donuk_fiyat_surumu_reddedilir(api):
     r = api.post("/fiyatlar", {"tarih": "2026-09-15", "sinif": "1", "fiyat": "460",
                                "gecerlilik_baslangic": "2026-09-16T09:00:00+03:00"})
     assert r.kod == 400
+    # son sürümle AYNI başlangıç da reddedilir (eşitlikte yeni sürüm eskisini sessizce geçersiz kılardı)
+    r = api.post("/fiyatlar", {"tarih": "2026-09-15", "sinif": "1", "fiyat": "999",
+                               "gecerlilik_baslangic": "2026-09-15T10:00:00+03:00"})
+    assert r.kod == 409 and r.hata == "FIYAT_SIRASI_GECERSIZ"
+
+
+def test_KK22c_tartimdan_sonra_girilen_guncelleme_teslimati_etkilemez(api):
+    u = api.uretici()
+    g = {"tarih": "2026-09-15", "sinif": "1"}
+    assert api.post("/fiyatlar", {**g, "fiyat": "450.00", "zaman": "2026-09-15T07:00:00+03:00"}).kod == 201
+    t = api.tartilmis_teslimat(u["id"], "1500", "500", brut_zaman="2026-09-15T09:00:00+03:00")
+    r = api.post("/fiyatlar", {**g, "fiyat": "500.00", "zaman": "2026-09-15T15:00:00+03:00"})
+    assert r.kod == 201 and r.json["gecerlilik"].startswith("2026-09-15T15:00:00"), r
+    for bas in ("2026-09-15T00:00:00+03:00", "2026-09-15T10:00:00+03:00", "2026-09-15T15:00:00+03:00"):
+        r = api.post("/fiyatlar", {**g, "fiyat": "999.00", "gecerlilik_baslangic": bas,
+                                   "zaman": "2026-09-15T15:30:00+03:00"})
+        assert r.kod == 409 and r.hata == "FIYAT_SIRASI_GECERSIZ", (bas, r)
+    # son sürümden (15:00) SONRA ama giriş anından (17:00) ÖNCE başlayan sürüm de geriye dönüktür
+    r = api.post("/fiyatlar", {**g, "fiyat": "999.00", "gecerlilik_baslangic": "2026-09-15T16:00:00+03:00",
+                               "zaman": "2026-09-15T17:00:00+03:00"})
+    assert r.kod == 409 and r.hata == "FIYAT_SIRASI_GECERSIZ", r
+    k = {"nem": "6.0", "yabanci_madde": "0.0", "kapali_oran": "5.0", "aflatoksin_supheli": False}
+    r = api.post(f"/teslimatlar/{t['id']}/kalite", {**k, "zaman": "2026-09-15T16:00:00+03:00"}, rol="KALITE")
+    assert r.json["birim_fiyat"] == "450.00", r
+    r = api.post(f"/teslimatlar/{t['id']}/kalite", {**k, "zaman": "2026-09-15T17:00:00+03:00"}, rol="KALITE")
+    assert r.json["birim_fiyat"] == "450.00", r
 
 
 def test_KK23_onay_stoka_odemeye_esas_agirligi_ekler(api):

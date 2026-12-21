@@ -20,6 +20,10 @@ TES_DURUM = ["ACIK", "BRUT_TARTILDI", "TARTILDI", "FIYAT_BEKLIYOR", "FIYATLANDI"
              "ODENDI", "REDDEDILDI", "IPTAL"]
 ODE_DURUM = ["HAZIRLANDI", "ONAYLANDI", "GONDERILDI", "BASARISIZ", "TAMAMLANDI", "IPTAL"]
 
+def ref(ad):
+    return {"$ref": f"#/components/schemas/{ad}"}
+
+
 ond = {"$ref": "#/components/schemas/Ondalik"}
 zmn = {"$ref": "#/components/schemas/Zaman"}
 
@@ -31,14 +35,27 @@ def nesne(zorunlu, **alanlar):
     return s
 
 
+def kesin(zorunlu, **alanlar):
+    """Yanıt şeması: alan listesi tam olmalı (fazla alan = sözleşme ile kod arasında sapma)."""
+    s = nesne(zorunlu, **alanlar)
+    s["additionalProperties"] = False
+    return s
+
+
+nzmn = {"type": "string", "format": "date-time", "nullable": True}
+nond = {"type": "string", "pattern": r"^-?\d+(\.\d+)?$", "nullable": True,
+        "description": "Ondalık (yanıtta metin) ya da henüz hesaplanmadıysa null"}
+nstr = {"type": "string", "nullable": True}
+
+
 SEMALAR = {
     "Ondalik": {"description": "Ondalık sayı. Yanıtta her zaman metin ('436500.00'); istekte sayı ya da metin.",
                 "oneOf": [{"type": "string", "pattern": r"^-?\d+([.,]\d+)?$"}, {"type": "number"}]},
     "Zaman": {"type": "string", "format": "date-time",
               "description": "ISO-8601; saat dilimi yoksa +03:00 (Europe/Istanbul) kabul edilir"},
-    "Hata": nesne(["hata_kodu", "mesaj"], hata_kodu={"type": "string", "enum": HATA_KODLARI},
+    "Hata": kesin(["hata_kodu", "mesaj"], hata_kodu={"type": "string", "enum": HATA_KODLARI},
                   mesaj={"type": "string"}),
-    "Uretici": nesne(["id", "tckn", "ad", "soyad", "durum"], id={"type": "integer"},
+    "Uretici": kesin(["id", "tckn", "ad", "soyad", "durum"], id={"type": "integer"},
                      tckn={"type": "string", "pattern": r"^[1-9]\d{10}$"}, ad={"type": "string"},
                      soyad={"type": "string"}, telefon={"type": "string", "nullable": True},
                      koy_ilce={"type": "string", "nullable": True},
@@ -53,39 +70,51 @@ SEMALAR = {
                              iban={"type": "string", "nullable": True}, telefon={"type": "string"},
                              koy_ilce={"type": "string"}, cks_no={"type": "string"},
                              kooperatif_ortagi={"type": "boolean"}),
-    "Teslimat": nesne(["id", "fis_no", "uretici_id", "durum"], id={"type": "integer"},
+    "Teslimat": kesin(["id", "fis_no", "uretici_id", "durum"], id={"type": "integer"},
                       fis_no={"type": "string", "pattern": r"^T-\d{4}-\d{6}$"}, uretici_id={"type": "integer"},
                       plaka={"type": "string", "nullable": True},
                       durum={"type": "string", "enum": TES_DURUM}, acilis_zamani=zmn,
-                      brut_kg=ond, brut_zamani=zmn, dara_kg=ond, dara_zamani=zmn,
-                      cuval_adedi={"type": "integer"}, net_kg=ond,
+                      brut_kg=nond, brut_zamani=nzmn, dara_kg=nond, dara_zamani=nzmn,
+                      cuval_adedi={"type": "integer", "nullable": True}, net_kg=nond,
                       kalite={"type": "object", "nullable": True}, kalite_giren={"type": "string", "nullable": True},
-                      sinif={"type": "string", "enum": ["1", "2", "3", "RED"], "nullable": True},
+                      sinif={"type": "string", "enum": ["1", "2", "3", "RED", None], "nullable": True},
                       red_nedenleri={"type": "array", "items": {"type": "string"}},
-                      kesinti_orani=ond, fire_kg=ond, odemeye_esas_kg=ond, fiyat_id={"nullable": True},
-                      birim_fiyat=ond, tutar=ond, onaylayan={"type": "string", "nullable": True}, onay_zamani=zmn,
+                      kesinti_orani=nond, fire_kg=nond, odemeye_esas_kg=nond,
+                      fiyat_id={"type": "integer", "nullable": True},
+                      birim_fiyat=nond, tutar=nond, onaylayan={"type": "string", "nullable": True}, onay_zamani=nzmn,
                       odeme_id={"type": "integer", "nullable": True},
                       iptal_gerekcesi={"type": "string", "nullable": True}),
-    "Fiyat": nesne(["tarih", "sinif", "fiyat"], tarih={"type": "string", "format": "date"},
-                   sinif={"type": "string", "enum": ["1", "2", "3"]}, fiyat=ond, gecerlilik_baslangic=zmn),
-    "Odeme": nesne(["id", "uretici_id", "durum"], id={"type": "integer"}, uretici_id={"type": "integer"},
-                   durum={"type": "string", "enum": ODE_DURUM},
-                   yontem={"type": "string", "enum": ["HAVALE", "NAKIT", "MAHSUP"]},
+    "FiyatGirdi": nesne(["tarih", "sinif", "fiyat"], tarih={"type": "string", "format": "date"},
+                        sinif={"type": "string", "enum": ["1", "2", "3"]}, fiyat=ond, gecerlilik_baslangic=zmn,
+                        zaman=zmn),
+    "Fiyat": kesin(["id", "tarih", "sinif", "fiyat", "gecerlilik"], id={"type": "integer"},
+                   sira={"type": "integer"}, tarih={"type": "string", "format": "date"},
+                   sinif={"type": "string", "enum": ["1", "2", "3"]}, fiyat=ond,
+                   gecerlilik=zmn, giren={"type": "string"}, giris_zamani=zmn),
+    "Odeme": kesin(["id", "makbuz_no", "uretici_id", "durum", "brut_tutar", "kesintiler", "odenecek_tutar"],
+                   id={"type": "integer"}, makbuz_no={"type": "string", "pattern": r"^M-\d{4}-\d{6}$"},
+                   uretici_id={"type": "integer"}, durum={"type": "string", "enum": ODE_DURUM},
+                   yontem={"type": "string", "enum": ["HAVALE", "NAKIT", "MAHSUP"]}, iban=nstr,
                    teslimat_idler={"type": "array", "items": {"type": "integer"}}, brut_tutar=ond,
-                   stopaj=ond, borsa_tescil=ond, sgk_kesinti=ond, avans_mahsup_toplam=ond,
-                   odenecek_tutar=ond, hazirlayan={"type": "string"}, onaylayan={"type": "string", "nullable": True}),
-    "Stok": nesne(["siniflar", "toplam_kg", "kapasite_kg", "doluluk_yuzde"],
+                   kesintiler=kesin(["stopaj", "borsa_tescil", "sgk"], stopaj=ond, borsa_tescil=ond, sgk=ond),
+                   toplam_kesinti=ond, net_hak_edis=ond,
+                   avans_mahsuplari={"type": "array", "items": kesin(["avans_id", "tutar"],
+                                                                     avans_id={"type": "integer"}, tutar=ond)},
+                   avans_mahsup_toplam=ond, odenecek_tutar=ond, hazirlayan={"type": "string"},
+                   hazirlanma_zamani=zmn, onaylayan=nstr, sonuc_aciklamasi=nstr),
+    "Ekstre": kesin(["uretici", "teslimatlar", "kalan_avans_borcu"], uretici=ref("Uretici"),
+                    teslimatlar={"type": "array", "items": ref("Teslimat")},
+                    avanslar={"type": "array", "items": {"type": "object"}},
+                    odemeler={"type": "array", "items": ref("Odeme")}, toplam_hak_edis=ond, toplam_avans=ond,
+                    kalan_avans_borcu=ond, ayrilmis_avans_mahsubu=ond, acik_avans_bakiyesi=ond, toplam_odenen=ond),
+    "Stok": kesin(["siniflar", "toplam_kg", "kapasite_kg", "doluluk_yuzde"],
                   siniflar={"type": "object", "additionalProperties": ond}, toplam_kg=ond, kapasite_kg=ond,
                   doluluk_yuzde=ond),
     "Serbest": {"type": "object", "additionalProperties": True},
 }
 
 
-def ref(ad):
-    return {"$ref": f"#/components/schemas/{ad}"}
-
-
-def islem(ozet, roller, govde=None, yanit="Serbest", kod="200", kural="", hatalar=(), sorgu=()):
+def islem(ozet, roller, govde=None, yanit="Serbest", kod="200", kural="", hatalar=(), sorgu=(), zorunlu_sorgu=()):
     o = {"summary": ozet, "description": (f"Yetkili roller: {', '.join(roller)}. " if roller else "")
          + (f"İş kuralı: {kural}." if kural else ""),
          "responses": {kod: {"description": "Başarılı", "content": {"application/json": {"schema": ref(yanit)}}}}}
@@ -96,6 +125,9 @@ def islem(ozet, roller, govde=None, yanit="Serbest", kod="200", kural="", hatala
         o["responses"][h] = {"$ref": f"#/components/responses/H{h}"}
     if sorgu:
         o["parameters"] = [{"name": s, "in": "query", "required": False, "schema": {"type": "string"}} for s in sorgu]
+    if zorunlu_sorgu:
+        o.setdefault("parameters", []).extend({"name": s, "in": "query", "required": True, "schema": {
+            "type": "string", "format": "date"}} for s in zorunlu_sorgu)
     return o
 
 
@@ -110,9 +142,9 @@ YOLLAR = {
                     "get": islem("Üreticileri listele", H)},
     "/ureticiler/{uid}": {"get": islem("Üretici getir", H, yanit="Uretici", hatalar=["404"]),
                           "patch": islem("Üretici güncelle / pasife al", ["KANTAR", "YONETICI", "MUHASEBE"],
-                                         "UreticiGuncelle", "Uretici", kural="U4, U5", hatalar=["400", "404"])},
-    "/ureticiler/{uid}/ekstre": {"get": islem("Üretici ekstresi", H, kural="R2", hatalar=["404"])},
-    "/fiyatlar": {"post": islem("Günlük fiyat gir (yeni sürüm)", ["YONETICI"], "Fiyat", "Fiyat", "201",
+                                         "UreticiGuncelle", "Uretici", kural="U1, U4, U5, G4", hatalar=["400", "404"])},
+    "/ureticiler/{uid}/ekstre": {"get": islem("Üretici ekstresi", H, yanit="Ekstre", kural="R2", hatalar=["404"])},
+    "/fiyatlar": {"post": islem("Günlük fiyat gir (yeni sürüm)", ["YONETICI"], "FiyatGirdi", "Fiyat", "201",
                                 "F1–F3", ["400", "409"]),
                   "get": islem("Fiyatları listele", H, sorgu=["tarih"])},
     "/teslimatlar": {"post": islem("Teslimat aç", ["KANTAR"], nesne(["uretici_id"], uretici_id={"type": "integer"},
@@ -120,6 +152,8 @@ YOLLAR = {
                                    ["400", "404", "409"]),
                      "get": islem("Teslimatları listele", H, sorgu=["uretici_id", "durum", "tarih"])},
     "/teslimatlar/{tid}": {"get": islem("Teslimat getir", H, yanit="Teslimat", hatalar=["404"])},
+    "/ureticiler/{uid}/gecmis": {"get": islem("Üreticinin denetim izi (kayıt, durum, IBAN ve diğer alan değişiklikleri)", H,
+                                               kural="G4", hatalar=["404"])},
     "/teslimatlar/{tid}/gecmis": {"get": islem("Teslimatın denetim izi", H, kural="G4", hatalar=["404"])},
     "/teslimatlar/{tid}/brut-tartim": {"post": islem("Brüt tartım", ["KANTAR"], nesne(["kg"], kg=ond, zaman=zmn),
                                                      "Teslimat", kural="K2, K4", hatalar=["400", "404", "409"])},
@@ -127,7 +161,7 @@ YOLLAR = {
                                                      nesne(["kg"], kg=ond, cuval_adedi={"type": "integer"}, zaman=zmn),
                                                      "Teslimat", kural="K2–K4", hatalar=["400", "404", "409"])},
     "/teslimatlar/{tid}/kalite": {"post": islem("Kalite sonucu", ["KALITE"], nesne(
-        ["nem", "yabanci_madde", "kapali_oran"], nem=ond, yabanci_madde=ond, kapali_oran=ond,
+        ["nem", "yabanci_madde", "kapali_oran", "aflatoksin_supheli"], nem=ond, yabanci_madde=ond, kapali_oran=ond,
         aflatoksin_supheli={"type": "boolean"}, zaman=zmn), "Teslimat", kural="Q1–Q5, F2",
         hatalar=["400", "404", "409"])},
     "/teslimatlar/{tid}/onay": {"post": islem("Teslimatı onayla", ["YONETICI"], yanit="Teslimat",
@@ -156,7 +190,7 @@ YOLLAR = {
     "/stok/cikis": {"post": islem("Stok çıkışı", ["DEPO"], nesne(["sinif", "kg", "gerekce"], sinif={
         "type": "string", "enum": ["1", "2", "3"]}, kg=ond, gerekce={"type": "string", "enum": [
             "SATIS", "SEVK", "FIRE"]}, aciklama={"type": "string"}), "Stok", kural="S3", hatalar=["400", "409"])},
-    "/raporlar/gunluk": {"get": islem("Günlük rapor", H, kural="R1", sorgu=["tarih"])},
+    "/raporlar/gunluk": {"get": islem("Günlük rapor", H, kural="R1", hatalar=["400"], zorunlu_sorgu=["tarih"])},
     "/_test/sifirla": {"post": islem("Veriyi sıfırla (YALNIZCA --test modunda vardır)", None)},
 }
 for yol, ops in YOLLAR.items():
@@ -188,6 +222,53 @@ BELGE = {
 }
 BELGE["paths"]["/saglik"]["get"]["security"] = []
 
+def yanitlari_dogrula(app):
+    """Uçtan uca bir akış çalıştırır ve her yanıtı sözleşmedeki şemasıyla doğrular (sözleşme testi).
+    Şema 'kesin' olduğu için kodda olup sözleşmede olmayan alan da sapma sayılır."""
+    from openapi_schema_validator import OAS30Validator
+
+    def dogrula(sema, veri, ne):
+        v = OAS30Validator({"$ref": f"#/components/schemas/{sema}", "components": BELGE["components"]})
+        return [f"{ne} → {sema}: {e.message[:160]} @ {list(e.absolute_path)}" for e in v.iter_errors(veri)]
+
+    c = app.test_client()
+
+    def istek(yontem, yol, rol="YONETICI", govde=None, kul=None):
+        b = {"X-Kullanici": kul or rol.lower() + ".kisi", "X-Rol": rol}
+        return getattr(c, yontem)(yol, json=govde, headers=b).get_json()
+
+    sorun = []
+    sys.path.insert(0, os.path.join(KOK, "04_Dogrulama_Paketi"))
+    from yardimci import gecerli_iban, gecerli_tckn
+    u = istek("post", "/ureticiler", "KANTAR", {"tckn": gecerli_tckn(), "ad": "A", "soyad": "B",
+                                                "iban": gecerli_iban()})
+    sorun += dogrula("Uretici", u, "POST /ureticiler")
+    sorun += dogrula("Uretici", istek("patch", f"/ureticiler/{u['id']}", govde={"telefon": "0532"}), "PATCH")
+    f = istek("post", "/fiyatlar", govde={"tarih": "2026-09-15", "sinif": "1", "fiyat": "450"})
+    sorun += dogrula("Fiyat", f, "POST /fiyatlar")
+    istek("post", "/avanslar", "MUHASEBE", {"uretici_id": u["id"], "tutar": "1000"})
+    t = istek("post", "/teslimatlar", "KANTAR", {"uretici_id": u["id"], "zaman": "2026-09-15T09:00:00+03:00"})
+    sorun += dogrula("Teslimat", t, "POST /teslimatlar (ACIK, alanlar null)")
+    istek("post", f"/teslimatlar/{t['id']}/brut-tartim", "KANTAR", {"kg": "12500", "zaman": "2026-09-15T09:00:00"})
+    istek("post", f"/teslimatlar/{t['id']}/dara-tartim", "KANTAR", {"kg": "8000", "zaman": "2026-09-15T09:10:00"})
+    t = istek("post", f"/teslimatlar/{t['id']}/kalite", "KALITE", {"nem": "6", "yabanci_madde": "0",
+                                                                   "kapali_oran": "5", "aflatoksin_supheli": False})
+    sorun += dogrula("Teslimat", t, "kalite sonrası")
+    t = istek("post", f"/teslimatlar/{t['id']}/onay")
+    sorun += dogrula("Teslimat", t, "onay sonrası")
+    o = istek("post", "/odemeler", "MUHASEBE", {"uretici_id": u["id"], "yontem": "HAVALE"})
+    sorun += dogrula("Odeme", o, "POST /odemeler")
+    istek("post", f"/odemeler/{o['id']}/onay")
+    istek("post", f"/odemeler/{o['id']}/gonder", "MUHASEBE")
+    o = istek("post", f"/odemeler/{o['id']}/sonuc", "MUHASEBE", {"basarili": True, "aciklama": "EFT tamam"})
+    sorun += dogrula("Odeme", o, "sonuc sonrası")
+    sorun += dogrula("Ekstre", istek("get", f"/ureticiler/{u['id']}/ekstre"), "GET ekstre")
+    sorun += dogrula("Stok", istek("get", "/stok"), "GET /stok")
+    sorun += dogrula("Hata", istek("get", "/teslimatlar/999"), "404 gövdesi")
+    sorun += dogrula("Hata", istek("post", "/ureticiler", "KANTAR", {"tckn": "1"}), "400 gövdesi")
+    return sorun
+
+
 if __name__ == "__main__":
     from openapi_spec_validator import validate
 
@@ -207,6 +288,10 @@ if __name__ == "__main__":
     with open(hedef, "w", encoding="utf-8") as f:
         yaml.safe_dump(BELGE, f, allow_unicode=True, sort_keys=False, width=120)
     print(f"openapi.yaml: {len(sozlesme)} işlem, OpenAPI 3.0 şeması GEÇERLİ")
+    sapma = yanitlari_dogrula(app)
+    print("Gerçek yanıtlar şemaya uyuyor:", "EVET" if not sapma else "HAYIR")
+    for s in sapma:
+        print("  SAPMA:", s)
     print("Uygulamada olmayan:", sorted(eksik_uyg) or "yok")
     print("Sözleşmede olmayan:", sorted(eksik_soz) or "yok")
-    sys.exit(1 if eksik_uyg or eksik_soz else 0)
+    sys.exit(1 if eksik_uyg or eksik_soz or sapma else 0)

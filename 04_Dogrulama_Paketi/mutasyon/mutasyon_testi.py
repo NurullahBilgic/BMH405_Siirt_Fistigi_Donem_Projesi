@@ -82,8 +82,8 @@ MUTANTLAR = [
     # alan.uygulanacak_fiyat günü zaten filtrelediği için davranış değişmiyordu. Yerine gerçek bir hata kondu.
     ("M26", "Negatif çuval adedi kabul ediliyor (net şişer)", "KURAL-K3 / B-07", "alan.py",
      'if cuval_adedi < 0:', 'if False:'),
-    ("M27", "Geriye dönük fiyat sürümü engellenmiyor", "KURAL-F1 / B-15", "servis.py",
-     'if ayni and gecerlilik < max(', 'if False and gecerlilik < max('),
+    ("M27", "Gün içinde giriş anından önce başlayan (geriye dönük) fiyat sürümü engellenmiyor", "KURAL-F1 / B-15", "servis.py",
+     'if ayni and giris.date() == gun and gecerlilik < giris:', 'if False:'),
     ("M28", "Sıfır fiyat kabul ediliyor", "KURAL-F1", "servis.py",
      'if fiyat <= 0:', 'if fiyat < 0:'),
     ("M29", "Dara zamanı brüt zamanından önce olabiliyor", "KURAL-K4 / B-03", "servis.py",
@@ -134,6 +134,28 @@ MUTANTLAR = [
      'ISTANBUL = timezone(timedelta(hours=0), name="Europe/Istanbul")'),
     ("M50", "Avans mahsubu net hak ediş yerine brüt tutar üzerinden", "KURAL-A2 / B-21", "alan.py",
      'mahsuplar = avans_mahsubu(net_hak, acik_avanslar)', 'mahsuplar = avans_mahsubu(brut, acik_avanslar)'),
+    # ---- üçüncü tur: kod kapsamı ölçümünün gösterdiği boşluklar (KK-57…60 ile kapatıldı)
+    ("M51", "IBAN güncellemesi kayda yazılmıyor", "KURAL-U4", "servis.py",
+     'u["iban"] = iban', 'pass'),
+    ("M52", "Teslimat sorgusunda durum süzgeci yok sayılıyor", "KURAL-R4", "servis.py",
+     'if durum and t["durum"] != durum:', 'if False:'),
+    ("M53", "TCKN 10. hane sağlaması yapılmıyor", "KURAL-U2", "dogrulama.py",
+     'if (tek * 7 - cift) % 10 != d[9]:', 'if False:'),
+    # ---- dördüncü tur: ikinci bağımsız incelemenin bulduğu açıklar (düzeltildi, mutantla korunuyor)
+    ("M54", "Aynı başlangıçlı fiyat sürümü kabul ediliyor (tartılmış teslimatın fiyatı değişir)", "KURAL-F2 / B-04",
+     "servis.py", 'if ayni and gecerlilik <= max(', 'if ayni and gecerlilik < max('),
+    ("M55", "Aflatoksin alanı gönderilmezse 'şüphe yok' sayılıyor", "KURAL-Q1 / B-12", "servis.py",
+     '_gerekli(v, "nem", "yabanci_madde", "kapali_oran", "aflatoksin_supheli")\n'
+     '        with self._kilit:\n            t = self._bul(self.teslimatlar, tid, "Teslimat")\n'
+     '            if t["durum"] not in {"TARTILDI", "FIYAT_BEKLIYOR", "FIYATLANDI"}:',
+     '_gerekli(v, "nem", "yabanci_madde", "kapali_oran")\n'
+     '        v = {"aflatoksin_supheli": False, **v}\n'
+     '        with self._kilit:\n            t = self._bul(self.teslimatlar, tid, "Teslimat")\n'
+     '            if t["durum"] not in {"TARTILDI", "FIYAT_BEKLIYOR", "FIYATLANDI"}:'),
+    ("M56", "Brüt ağırlık yuvarlanmadan denetleniyor (0,04 kg → 0,0 kg kabul)", "KURAL-K2 / B-06", "servis.py",
+     'kg = kg_yuvarla(ondalik(v["kg"], "kg", "GECERSIZ_TARTIM"))', 'kg = ondalik(v["kg"], "kg", "GECERSIZ_TARTIM")'),
+    ("M57", "Sonraki fiyat sürümü varsayılan olarak gece yarısından başlıyor", "KURAL-F1 / B-15", "servis.py",
+     '            else:\n                gecerlilik = giris', '            else:\n                gecerlilik = datetime(gun.year, gun.month, gun.day, tzinfo=ISTANBUL)'),
 ]
 
 
@@ -195,7 +217,16 @@ def main():
                  "| 3 | 26 yeni mutant (M25–M50) eklendi: 25/26 | M26 (ilk hâli) | İnceleme: **eşdeğer mutant** — "
                  "değişen satırın etkisi alan katmanındaki aynı filtreyle siliniyordu; hiçbir test yakalayamaz, "
                  "çünkü davranış değişmemişti. Gerçek bir hatayla (negatif çuval adedi) değiştirildi |",
-                 "| 4 | 50/50 (%100) | — | — |", "",
+                 "| 4 | 50/50 (%100) | — | — |",
+                 "| 5 | +3 mutant (M51–M53) kod kapsamı boşluklarından | — | Kapsam ölçümü (`KAPSAM_RAPORU.md`) "
+                 "IBAN güncellemesi, sorgu süzgeci ve TCKN 10. hanesinin hiç denenmediğini gösterdi → KK-57…60 "
+                 "yazıldı; bu mutantlar o testlerden önce hayatta kalırdı |",
+                 "| 6 | +4 mutant (M54–M57) ikinci bağımsız incelemeden | — | İnceleme, tartımdan sonra girilen "
+                 "fiyatın teslimatı etkileyebildiğini (KURAL-F2 ihlali), aflatoksin alanının sessizce 'yok' "
+                 "sayıldığını ve ağırlıkların yuvarlanmadan denetlendiğini buldu → kod düzeltildi, KK-22c ve "
+                 "KK-59 satırları eklendi. Bu turda da iki gözlem: M55'in ilk hâli **eşdeğer** çıktı (alan iki yerde "
+                 "denetleniyordu), M54 ve M27 ise başka bir kontrolün gölgesinde kalıyordu → testlere yalnızca o "
+                 "kontrolün yakalayabileceği durumlar eklendi |", "",
                  "Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez (Hafta 11). "
                  "Hocanın gizli testlerinin 1/3'ü Hafta 13'te açılınca, onların yakaladığı hata türleri yeni mutant "
                  "olarak buraya eklenecek."]

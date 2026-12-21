@@ -33,9 +33,13 @@
 | Neden gönderilmiş ödeme iptal edilemez? | Para bankadadır; sonucu beklenmeden iptal çift ödemeye yol açar. | KURAL-P3, P5 |
 | Neden JSON dosyası, veritabanı değil? | Ara teslim için sıfır kurulum; kalıcılık tek noktadan (`_kaydet/_yukle`), SQLite'a geçiş yerel. | ADR-005 |
 | Testler neden HTTP üzerinden? | Hocanın hatalı sürümlerine karşı aynen çalışabilmesi için (kara kutu). | ADR-001 |
-| Testlerinizin iyi olduğunu nereden biliyorsunuz? | 50 bilinçli hatanın 50'sini yakalıyor; ilk ölçümde 24'ten 2'si kaçmıştı, yeni testler yazdık. Hayatta kalan bir mutantın eşdeğer olduğunu da gösterebiliyoruz (M26 notu). | ADR-013 |
+| Testlerinizin iyi olduğunu nereden biliyorsunuz? | Mutasyon raporundaki bütün bilinçli hataları yakalıyor; ilk ölçümde 24'ten 2'si kaçmıştı, yeni testler yazdık. Hayatta kalan bir mutantın eşdeğer olduğunu da gösterebiliyoruz (M26 notu). | ADR-013 |
 | Neden sabit +03:00? | Türkiye 2016'dan beri yaz saati uygulamıyor; "gün" sınırı fiyatı belirler. | ADR-006, KK-21 |
 | Fiyat yoksa neden kantar durmuyor? | Şoför kuyruğu (unutulan paydaş); fiyat gelince otomatik fiyatlanır. | ADR-014 |
+| Testleriniz hep geçiyordu; yine de hata var mıydı? | Evet. İkinci bağımsız inceleme, tartımdan sonra girilen fiyatın teslimatı etkileyebildiğini buldu (KURAL-F2 ihlali). Testler hep açık başlangıç zamanı verdiği için görmüyordu. Düzelttik, KK-22c'yi ve onu koruyan mutantları ekledik. | ADR-015, KK-22c |
+| Kod kapsamınız kaç, neden %100 değil? | %95'in üzerinde; kalan satırlar test modunda çalışmayan kalıcılık kodu (KK-54 ayrı süreçte sınar) ve savunma amaçlı yakalayıcılar. Kapsamı hedef değil el feneri olarak kullandık: IBAN güncellemesinin hiç denenmediğini o gösterdi. | `KAPSAM_RAPORU.md`, KK-57..61 |
+| Eşdeğer mutant nedir, sizde var mıydı? | Kodu değiştirip davranışı değiştirmeyen mutant. İki tane bulduk (M26'nın ilk hâli, M55'in ilk hâli); hiçbir test onları yakalayamazdı, çünkü yakalanacak bir hata yoktu. "Hayatta kalan mutant = eksik test" her zaman doğru değil. | MUTASYON_RAPORU |
+| OpenAPI dosyanız kodla tutarlı mı? | Üretici, uçtan uca akıştaki her yanıtı fazla alana izin vermeyen şemayla doğruluyor; sapma varsa üretim hattı duruyor. İlk çalıştırmada `sinif: null` sapmasını yakaladı. | `araclar/openapi_uret.py` |
 | Neden her şey ÖNERİ? | Problem tanımı bilerek belirsiz; müşteri cevabı olmadan verilen her karar gizli varsayımdır. Biz onları görünür kıldık. | Hafta 4 |
 
 ## 3. Değişikliğe cevap (Naur yeteneği 3) — canlı değişiklik

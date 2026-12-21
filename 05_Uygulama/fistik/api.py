@@ -119,6 +119,12 @@ def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False) -
         kul, rol = kimlik(); v = govde()
         return yanit(sistem.uretici_guncelle(kul, rol, uid, v, v.get("zaman")))
 
+    @app.get("/ureticiler/<uid>/gecmis")
+    def u_gecmis(uid):
+        kimlik()
+        sistem.uretici(uid)                       # yoksa 404
+        return yanit(sistem.gecmis_listesi("uretici", uid))
+
     @app.get("/ureticiler/<uid>/ekstre")
     def u_ekstre(uid):
         kimlik()

@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-22T00:53:17.276667</dc:date>
+    <dc:date>2026-12-22T01:25:40.804335</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ C 62.916243 182.807487 23.475 251.461742 23.475 323.037937
 C 23.475 394.614133 62.916243 463.268388 133.112254 513.880401 
 C 203.308265 564.492414 298.52785 592.929937 397.8 592.929937 
 z
-" clip-path="url(#p677fe01a7f)" style="fill: #f2f5ee; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p33cd4ae796)" style="fill: #f2f5ee; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 397.8 518.841937 
@@ -53,7 +53,7 @@ C 155.130611 221.30212 126.55 271.11011 126.55 323.037937
 C 126.55 374.965765 155.130611 424.773755 205.997286 461.492274 
 C 256.86396 498.210793 325.863659 518.841937 397.8 518.841937 
 z
-" clip-path="url(#p677fe01a7f)" style="fill: #e3ebd8; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p33cd4ae796)" style="fill: #e3ebd8; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 397.8 447.399937 
@@ -66,7 +66,7 @@ C 242.491591 258.421946 224.2 290.05675 224.2 323.037937
 C 224.2 356.019125 242.491591 387.653929 275.046263 410.975151 
 C 307.600934 434.296373 351.760742 447.399937 397.8 447.399937 
 z
-" clip-path="url(#p677fe01a7f)" style="fill: #cddcb8; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p33cd4ae796)" style="fill: #cddcb8; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 397.8 378.603937 
@@ -79,7 +79,7 @@ C 324.999183 294.166962 316.425 308.301662 316.425 323.037937
 C 316.425 337.774213 324.999183 351.908913 340.259186 362.329033 
 C 355.519188 372.749153 376.219098 378.603937 397.8 378.603937 
 z
-" clip-path="url(#p677fe01a7f)" style="fill: #9fbe7a; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
+" clip-path="url(#p33cd4ae796)" style="fill: #9fbe7a; stroke: #2f3b22; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
     <!-- Fıstık alım ve -->
@@ -3370,7 +3370,7 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p677fe01a7f">
+  <clipPath id="p33cd4ae796">
    <rect x="7.2" y="26.685937" width="781.2" height="582.12"/>
   </clipPath>
  </defs>

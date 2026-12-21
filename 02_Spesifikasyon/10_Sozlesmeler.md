@@ -34,7 +34,7 @@
 - **Son:** `gün(t)` ve `sınıf` için fiyat yoksa `None`; varsa `geçerlilik ≤ t` olan en son sürüm; o da yoksa günün ilk sürümü. Fonksiyon saftır (aynı girdi → aynı sonuç).
 
 ### `fiyat_gir(tarih, sınıf, fiyat, geçerlilik?)` — `servis.py`
-- **Ön:** rol YONETICI; sınıf ∈ {1,2,3}; fiyat > 0; geçerlilik aynı takvim gününde; geçerlilik ≥ o gün/sınıfın en son sürümü (aksi `FIYAT_SIRASI_GECERSIZ`).
+- **Ön:** rol YONETICI; sınıf ∈ {1,2,3}; fiyat > 0; geçerlilik aynı takvim gününde; geçerlilik **>** o gün/sınıfın en son sürümü ve (giriş o gündeyse) geçerlilik ≥ giriş anı (aksi `FIYAT_SIRASI_GECERSIZ`); başlangıç verilmezse ilk sürüm 00:00, sonrakiler giriş anı.
 - **Son:** yeni sürüm eklenir (eskiler silinmez); o gün/sınıfta FIYAT_BEKLIYOR olan teslimatlar FIYATLANDI olur; **daha önce fiyatlanmış hiçbir teslimatın fiyatı değişmez.**
 
 ### `teslimat_onayla(id)` — `servis.py`

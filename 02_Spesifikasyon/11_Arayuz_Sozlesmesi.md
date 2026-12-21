@@ -24,12 +24,13 @@
 | PUT | `/parametreler` | YONETICI | `{AD: değer, …}` | 200 | KK-47 |
 | POST | `/ureticiler` | KANTAR, YONETICI, MUHASEBE | `tckn, ad, soyad, [telefon, koy_ilce, iban, cks_no, kooperatif_ortagi]` | 201 üretici | U1–U4 |
 | GET | `/ureticiler` · `/ureticiler/{id}` | herkes | | 200 | |
-| PATCH | `/ureticiler/{id}` | KANTAR, YONETICI, MUHASEBE | `[durum, iban, telefon, koy_ilce, …]` | 200 | U5 |
+| PATCH | `/ureticiler/{id}` | KANTAR, YONETICI, MUHASEBE | `[durum, iban, telefon, koy_ilce, cks_no, kooperatif_ortagi]` | 200 | U1, U4, U5, G4 |
+| GET | `/ureticiler/{id}/gecmis` | herkes | | 200 denetim izi | G4 |
 | GET | `/ureticiler/{id}/ekstre` | herkes | | 200 ekstre | R2 |
 | POST | `/fiyatlar` | YONETICI | `tarih, sinif, fiyat, [gecerlilik_baslangic]` | 201 | F1 |
 | GET | `/fiyatlar?tarih=` | herkes | | 200 liste | |
 | POST | `/teslimatlar` | KANTAR | `uretici_id, [plaka, zaman]` | 201 teslimat (ACIK) | K1 |
-| GET | `/teslimatlar?uretici_id=&durum=&tarih=` | herkes | | 200 liste | |
+| GET | `/teslimatlar?uretici_id=&durum=&tarih=` | herkes | | 200 liste | R4 |
 | GET | `/teslimatlar/{id}` · `/teslimatlar/{id}/gecmis` | herkes | | 200 | G4 |
 | POST | `/teslimatlar/{id}/brut-tartim` | KANTAR | `kg, [zaman]` | 200 | K2 |
 | POST | `/teslimatlar/{id}/dara-tartim` | KANTAR | `kg, [cuval_adedi], [zaman]` | 200 | K2–K4 |
@@ -57,13 +58,14 @@
 | 400 | `GECERSIZ_TCKN` · `GECERSIZ_IBAN` | KURAL-U2 · U4 |
 | 400 | `GECERSIZ_TARTIM` | KURAL-K2..K4 |
 | 400 | `GECERSIZ_KALITE` | Oran 0–100 dışında / sayı değil |
-| 400 | `GECERSIZ_FIYAT` · `GECERSIZ_TUTAR` | ≤ 0 ya da sayı değil |
+| 400 | `GECERSIZ_FIYAT` · `GECERSIZ_TUTAR` | ≤ 0 ya da sayı değil; fiyat isteğinde ayrıca geçersiz sınıf, tarih biçimi ya da başka güne düşen geçerlilik başlangıcı (`GECERSIZ_FIYAT`) |
 | 400 | `GEREKCE_ZORUNLU` | İptal gerekçesi boş |
 | 400 | `GECERSIZ_PARAMETRE` | Bilinmeyen parametre, eşik sırası bozuk, oran toplamı > 100 |
 | 401 | `KIMLIK_YOK` | Kimlik başlıkları yok/geçersiz rol |
 | 403 | `YETKISIZ` | Rol bu işlemi yapamaz |
 | 403 | `DORT_GOZ_IHLALI` | Giren = onaylayan |
-| 404 | `BULUNAMADI` | Kayıt/yol yok |
+| 404 | `BULUNAMADI` | Kayıt/yol yok (sayı olmayan numara dahil) |
+| 405 | `GECERSIZ_ISTEK` | Yol var ama HTTP yöntemi desteklenmiyor (KURAL-G6) |
 | 409 | `MUKERRER_URETICI` · `URETICI_PASIF` | KURAL-U3 · U5 |
 | 409 | `DURUM_GECERSIZ` | Durum makinesinde olmayan geçiş |
 | 409 | `FIYAT_SIRASI_GECERSIZ` | Geriye dönük fiyat sürümü |

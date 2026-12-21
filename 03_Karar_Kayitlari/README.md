@@ -19,6 +19,7 @@
 | [ADR-012](ADR-012.md) | Tek kaynaktan belge üretimi ve otomatik izlenebilirlik denetimi | Kabul edildi | Tümü · `08_Rapor_ve_Tablolar/Izlenebilirlik_Matrisi.*` |
 | [ADR-013](ADR-013.md) | Doğrulama paketinin gücünü mutasyon testiyle ölçmek | Kabul edildi | KK-08b, 42b · `mutasyon/MUTASYON_RAPORU.md` |
 | [ADR-014](ADR-014.md) | Fiyat girilmemişse kantar durmaz: FIYAT_BEKLIYOR | Önerildi | B-05, B-15 · KURAL-F3 · KK-20, 24 |
+| [ADR-015](ADR-015.md) | Gün içi fiyat güncellemesi: başlangıç giriş anı, kesin sıra, geriye dönük sürüm yok | Önerildi (müşteriye teyit edilecek) | B-04, B-15 · KURAL-F1, F2 · KK-22b, 22c |
 
 ## ADR şablonu (yeni karar için)
 

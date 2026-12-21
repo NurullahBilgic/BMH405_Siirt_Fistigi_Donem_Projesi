@@ -253,13 +253,24 @@ KK = [
       | 450   | 4     | 400 |
       | x     | 1     | 400 |
       | 0.01  | 3     | 201 |"""),
+    dict(id="KK-22c", oz="04_gunluk_fiyat", baslik="Tartımdan sonra girilen güncelleme o teslimatı etkilemez", moscow="Must",
+         kurallar=["KURAL-F1", "KURAL-F2", "KURAL-Q5"], b=["B-04", "B-15"], test="test_KK22c_",
+         g="""Senaryo: Başlangıç zamanı verilmeden gün içinde fiyat güncellemesi
+    Diyelim ki 15.09 07:00'de 1. sınıf için 450,00 TL girilmiş (günün ilk fiyatı, 00:00'dan geçerli)
+    Ve teslimat 09:00'da brüt tartılmış
+    Eğer ki yönetici 15:00'te başlangıç vermeden 500,00 TL girerse
+    O zaman yeni fiyat 15:00'ten geçerli olur ve 16:00'da girilen kaliteyle teslimat 450,00 TL ile fiyatlanır
+    Ve 15:30'da "00:00'dan geçerli" ya da "10:00'dan geçerli" diye girilen fiyat "FIYAT_SIRASI_GECERSIZ" ile reddedilir
+    Ve 17:00'de "16:00'dan geçerli" diye girilen fiyat da (son sürümden sonra olsa bile giriş anından önce) reddedilir
+    Ve kalite yeniden girilse bile teslimatın fiyatı 450,00 TL kalır"""),
     dict(id="KK-22b", oz="04_gunluk_fiyat", baslik="Geriye dönük fiyat sürümü girilemez", moscow="Should",
          kurallar=["KURAL-F1"], b=["B-15", "B-04"], test="test_KK22b_",
          g="""Senaryo: Geçmişe fiyat yazmak
     Diyelim ki 15.09 için 10:00'dan geçerli fiyat var
     Eğer ki 09:00'dan geçerli yeni fiyat girilmek istenirse
     O zaman yanıt kodu 409 ve hata kodu "FIYAT_SIRASI_GECERSIZ" olur
-    Ve geçerlilik başlangıcı başka güne düşen fiyat 400 ile reddedilir"""),
+    Ve geçerlilik başlangıcı başka güne düşen fiyat 400 ile reddedilir
+    Ve son sürümle aynı başlangıç zamanını taşıyan fiyat da "FIYAT_SIRASI_GECERSIZ" ile reddedilir"""),
     # ------------------------------------------------------------------ onay, stok, iptal
     dict(id="KK-23", oz="05_onay_stok_iptal", baslik="Onay, ödemeye esas ağırlığı sınıf stokuna ekler", moscow="Must",
          kurallar=["KURAL-O1", "KURAL-S1"], b=["B-26", "B-33"], test="test_KK23_",
@@ -556,6 +567,64 @@ KK = [
     Ve stok ve denetim izi kapanıştan önceki ile aynıdır
     Ve yeni fiş numarası eskisiyle çakışmaz ve avans yeni ödemede mahsup edilir
     Ve diskte yarım kalmış geçici dosya bulunmaz"""),
+    dict(id="KK-57", oz="01_uretici_kaydi", baslik="Geçerli IBAN güncellemesi kaydedilir ve izi tutulur", moscow="Should",
+         kurallar=["KURAL-U4", "KURAL-G4"], b=["B-25"], test="test_KK57_",
+         g="""Senaryo: Üreticinin IBAN'ı değişir
+    Diyelim ki IBAN'ı kayıtlı AKTIF bir üretici var
+    Eğer ki yönetici IBAN'ı boşluklu ve küçük harfli yazılmış geçerli yeni bir IBAN ile günceller
+    O zaman üretici kaydında yeni IBAN boşluksuz ve büyük harfle görünür
+    Ve sonraki havale ödemesi yeni IBAN'a hazırlanır
+    Ve kooperatif ortaklığı ve telefon değişikliği kaydedilir ve denetim izine yazılır
+    Ve IBAN null yapılınca havale "IBAN_YOK" ile reddedilir"""),
+    dict(id="KK-58", oz="07_rapor_denetim_yetki", baslik="Teslimat sorgusu üretici, durum ve güne göre süzülür", moscow="Should",
+         kurallar=["KURAL-R4"], b=["B-29"], test="test_KK58_",
+         g="""Senaryo: Süzgeçlerin birlikte uygulanması
+    Diyelim ki A üreticisinin 15 Eylül'de 1 onaylı ve 1 reddedilmiş, 16 Eylül'de 1 onaylı teslimatı var
+    Ve B üreticisinin 15 Eylül'de 1 onaylı ve tartılmamış 1 açık teslimatı var
+    Eğer ki "uretici_id=A&durum=ONAYLANDI&tarih=2026-09-15" ile sorgulanırsa
+    O zaman yalnızca A'nın 15 Eylül'deki onaylı teslimatı döner
+    Ve "tarih=2026-09-15" sorgusu açık (tartılmamış) teslimatı içermez
+    Ve sayı olmayan bir teslimat numarası 404 "BULUNAMADI" döner"""),
+    dict(id="KK-59", oz="07_rapor_denetim_yetki", baslik="Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez", moscow="Must",
+         kurallar=["KURAL-G6", "KURAL-U1", "KURAL-U2", "KURAL-K2", "KURAL-Q1", "KURAL-A1", "KURAL-S3", "KURAL-P1"],
+         b=["B-12"], test="test_KK59_",
+         g="""Senaryo taslağı: Alan bazında geçersiz değerler
+    Diyelim ki sistem çalışıyor ve geçerli bir üretici ile tartılmış bir teslimat var
+    Eğer ki <işlem> isteği <geçersiz değer> ile gönderilirse
+    O zaman yanıt kodu <http> ve hata kodu <hata_kodu> olur
+    Ve stok, üretici ve teslimat kayıtları istekten önceki ile aynıdır
+
+    Örnekler:
+      | işlem              | geçersiz değer                | http | hata_kodu          |
+      | üretici kaydı      | TCKN'nin 10. hanesi yanlış    | 400  | GECERSIZ_TCKN      |
+      | dara tartımı       | cuval_adedi "iki"             | 400  | GECERSIZ_TARTIM    |
+      | kalite             | aflatoksin_supheli "evet"     | 400  | GECERSIZ_KALITE    |
+      | avans              | tutar 0                       | 400  | GECERSIZ_TUTAR     |
+      | stok çıkışı        | sınıf 4                       | 400  | GECERSIZ_ISTEK     |
+      | ödeme hazırlama    | yöntem "CEK"                  | 400  | GECERSIZ_ISTEK     |
+      | parametre          | kesinti oranları toplamı 110  | 400  | GECERSIZ_PARAMETRE |
+      | brüt tartımı       | kg 0,04 (yuvarlanınca 0,0)    | 400  | GECERSIZ_TARTIM    |
+      | dara tartımı       | cuval_adedi 1,5               | 400  | GECERSIZ_TARTIM    |
+      | kalite             | aflatoksin alanı hiç yok      | 400  | GECERSIZ_ISTEK     |
+      | üretici kaydı      | kooperatif_ortagi "false"     | 400  | GECERSIZ_ISTEK     |
+      | brüt tartımı       | kg "NaN"                      | 400  | GECERSIZ_TARTIM    |
+      | brüt tartımı       | zaman "dün"                   | 400  | GECERSIZ_ISTEK     |"""),
+    dict(id="KK-61", oz="07_rapor_denetim_yetki", baslik="Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı", moscow="Should",
+         kurallar=["KURAL-R2", "KURAL-A2", "KURAL-P4"], b=["B-21", "B-29"], test="test_KK61_",
+         g="""Senaryo: Avans borcu, ayrılan ve açık bakiye
+    Diyelim ki üreticiye 1 000 TL avans verilmiş ve onaylı bir teslimatı var
+    Eğer ki ödeme hazırlanırsa
+    O zaman kalan avans borcu "1000.00", açık avans bakiyesi "0.00", ayrılmış mahsup "1000.00" olur
+    Ve ödeme tamamlanınca üçü de "0.00" olur"""),
+    dict(id="KK-60", oz="07_rapor_denetim_yetki", baslik="Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner", moscow="Should",
+         kurallar=["KURAL-G6"], b=[], test="test_KK60_",
+         g="""Senaryo: Arayüz düzeyindeki hatalar
+    Eğer ki var olmayan bir adres istenirse
+    O zaman yanıt 404 ve hata kodu "BULUNAMADI" olur
+    Ve "DELETE /teslimatlar" isteği 405 ve "GECERSIZ_ISTEK" döner
+    Ve gövdesi JSON dizi olan "POST /ureticiler" isteği 400 "GECERSIZ_ISTEK" döner
+    Ve "tarih" verilmeyen günlük rapor isteği 400 "GECERSIZ_ISTEK" döner
+    Ve her hata yanıtının gövdesinde "hata_kodu" ve "mesaj" alanları vardır"""),
     dict(id="KK-55", oz="08_durum_degismez_kalite", baslik="KS-10 Eşzamanlı stok çıkışı tutarlı kalır", moscow="Should",
          kurallar=["KS-10", "KURAL-S3"], b=["B-26"], test="test_KK55_",
          g="""Senaryo: Aynı anda 20 çıkış isteği (kalite senaryosu KS-10)
