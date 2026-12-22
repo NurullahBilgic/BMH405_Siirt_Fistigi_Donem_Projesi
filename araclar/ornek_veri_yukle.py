@@ -6,9 +6,8 @@ Kullanım (önce sunucuyu başlatın):
     python araclar/ornek_veri_yukle.py http://127.0.0.1:5050
 
 Yüklenen senaryo (bugünün tarihiyle):
-  - 3 üretici (biri IBAN'sız), 3 sınıf için sabah fiyatı, öğlen 1. sınıf fiyat artışı
+  - 2 üretici (biri IBAN'sız), 3 sınıf için sabah fiyatı, öğlen 1. sınıf fiyat artışı
   - Fatma Yıldız: aynı gün iki teslimat (sabah ve öğleden sonra; farklı fiyat)
-  - Ahmet Kaya: aflatoksin şüphesiyle REDDEDILDI
   - Mehmet Demir (IBAN'sız): 20 000 TL avans + onaylı 2. sınıf teslimat; ödeme demoda canlı yapılır
   - Fatma Yıldız'ın ödemesi tamamlanmış, makbuzu alınabilir
 """
@@ -53,8 +52,6 @@ def main():
     requests.get(URL + "/saglik", timeout=3).raise_for_status()
     fatma = istek("POST", "/ureticiler", "KANTAR", {"tckn": gecerli_tckn(), "ad": "Fatma", "soyad": "Yıldız",
                   "koy_ilce": "Kurtalan / Siirt", "iban": gecerli_iban(), "telefon": "05320000001"})
-    ahmet = istek("POST", "/ureticiler", "KANTAR", {"tckn": gecerli_tckn(), "ad": "Ahmet", "soyad": "Kaya",
-                  "koy_ilce": "Merkez / Siirt", "iban": gecerli_iban()})
     mehmet = istek("POST", "/ureticiler", "MUHASEBE", {"tckn": gecerli_tckn(), "ad": "Mehmet", "soyad": "Demir",
                    "koy_ilce": "Pervari / Siirt"})
     for sinif, fiyat in (("1", "450.00"), ("2", "380.00"), ("3", "300.00")):
@@ -66,7 +63,6 @@ def main():
     istek("POST", "/fiyatlar", "YONETICI", {"tarih": BUGUN.isoformat(), "sinif": "1", "fiyat": "465.00",
                                            "gecerlilik_baslangic": z(12)})
     t2 = teslimat(fatma["id"], "3400", "1050", 14, nem="6.5", ym="1.0", cuval=40)
-    teslimat(ahmet["id"], "4100", "1000", 10, afla=True)
     t4 = teslimat(mehmet["id"], "2800", "900", 11, nem="8.0", ym="1.2", kapali="18")
     for t in (t1, t2, t4):
         istek("POST", f"/teslimatlar/{t['id']}/onay", "YONETICI")
@@ -80,7 +76,6 @@ def main():
     print("  Teslimat 1 birim fiyatı", t1["birim_fiyat"], "/ teslimat 2 birim fiyatı", t2["birim_fiyat"],
           "(aynı gün, farklı tartım anı)")
     print("  Mehmet Demir: 20 000 TL avans, onaylı 2. sınıf teslimat (ödeme yapılmadı)")
-    print("  Ahmet Kaya: aflatoksin şüphesi -> REDDEDILDI")
 
 
 if __name__ == "__main__":
