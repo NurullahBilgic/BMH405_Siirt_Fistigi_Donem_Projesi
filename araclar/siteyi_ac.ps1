@@ -1,0 +1,16 @@
+$kok = Split-Path -Parent $PSScriptRoot
+$python = "C:\Users\Akrep\AppData\Local\Programs\Python\Python314\python.exe"
+if (-not (Test-Path $python)) { $python = "python" }
+$adres = "http://127.0.0.1:5000"
+
+function Test-Site {
+    try { Invoke-WebRequest "$adres/saglik" -UseBasicParsing -TimeoutSec 2 | Out-Null; return $true } catch { return $false }
+}
+
+if (-not (Test-Site)) {
+    Start-Process -FilePath $python -ArgumentList "`"$kok\05_Uygulama\calistir.py`" --test" -WorkingDirectory $kok -WindowStyle Minimized
+    for ($i = 0; $i -lt 40 -and -not (Test-Site); $i++) { Start-Sleep -Milliseconds 500 }
+    & $python "$kok\araclar\ornek_veri_yukle.py" | Out-Null
+}
+
+Start-Process $adres
