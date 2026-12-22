@@ -1,6 +1,6 @@
 """09_Sunum/BMH405_Ara_Teslim_Sunumu.pptx üretir (16:9, konuşmacı notlu).
 Sayılar rapor_uret.py'deki okuyuculardan gelir. Çalıştırma: python araclar/sunum_uret.py"""
-import collections
+
 import os
 import sys
 
@@ -11,7 +11,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Cm, Pt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from belirsizlik_verisi import B, TURLER  # noqa: E402
+from belirsizlik_verisi import B  # noqa: E402
 from kabul_kriteri_verisi import KK  # noqa: E402
 from rapor_uret import DIY, Y, adrler, kurallar, mutasyon, test_sayisi  # noqa: E402
 
@@ -116,13 +116,21 @@ def tablo(s, x, y, w, basliklar, satirlar, boy=12, genislik=None):
     return t
 
 
+def akis(s, y, adimlar, boy=17):
+    """Soldan sağa kutular ve oklar."""
+    n = len(adimlar)
+    w = (31.0 - (n - 1) * 1.0) / n
+    for i, a in enumerate(adimlar):
+        x = 1.4 + i * (w + 1.0)
+        kutu(s, x, y, w, 2.6, a, boy, RGBColor(0xFF, 0xFF, 0xFF), True, PP_ALIGN.CENTER, YESIL)
+        if i < n - 1:
+            kutu(s, x + w, y + 0.6, 1.0, 1.4, "→", 24, YESIL, True, PP_ALIGN.CENTER)
+
+
 def main():
     n_test, n_fonk = test_sayisi()
     m_top, m_ol, _ = mutasyon()
     adr = adrler()
-    kur = kurallar()
-    tur = collections.Counter(b["tur"] for b in B)
-    durum = collections.Counter(b["durum"] for b in B)
 
     # 1 kapak
     s = prs.slides.add_slide(BOS)
@@ -130,160 +138,129 @@ def main():
     bg.fill.solid()
     bg.fill.fore_color.rgb = YESIL
     bg.line.fill.background()
-    kutu(s, 2, 3.2, 30, 1.2, "BMH-405 Yazılım Mühendisliği · Dönem Projesi · Ara Teslim", 18,
-         RGBColor(0xDD, 0xEE, 0xDD))
-    kutu(s, 2, 4.8, 30, 4.5, "Siirt Fıstığı Alım ve\nÜretici Ödeme Sistemi", 48, RGBColor(0xFF, 0xFF, 0xFF), True)
-    kutu(s, 2, 10.2, 30, 1.2, "Spesifikasyon · Karar kayıtları · Kara kutu doğrulama paketi", 20, FISTIK)
-    kutu(s, 2, 13.2, 30, 3, "Nurullah Bilgiç · 230304033", 16, RGBColor(0xDD, 0xEE, 0xDD))
-    s.notes_slide.notes_text_frame.text = ("Kendimi tanıtıyorum. 10 dakikada: problem, belirsizlikler, "
-                                           "kapsam, kurallar ve kabul kriterleri, durum makineleri, kararlar, doğrulama paketi.")
+    kutu(s, 2, 4.0, 30, 1.2, "BMH-405 Yazılım Mühendisliği · Dönem Projesi", 20, RGBColor(0xDD, 0xEE, 0xDD))
+    kutu(s, 2, 5.6, 30, 4.5, "Siirt Fıstığı Alım ve\nÜretici Ödeme Sistemi", 48, RGBColor(0xFF, 0xFF, 0xFF), True)
+    kutu(s, 2, 13.0, 30, 1.5, "Nurullah Bilgiç · 230304033", 22, RGBColor(0xDD, 0xEE, 0xDD))
+    s.notes_slide.notes_text_frame.text = "Kendimi tanıtıyorum. Projem: Siirt fıstığı alım ve üretici ödeme sistemi."
 
-    # 2 problem
-    s = slayt("Problem: kooperatif üreticiden fıstık alıyor, ödüyor",
-              "Slayt 24'teki sekiz konu. Problem tanımı bilerek belirsiz; işimiz belirsizliği görünür kılmak. "
-)
-    maddeler(s, 1.5, 3.3, 17, 13, [
-        ("Konular: ", "üretici kaydı · kantar · kalite sınıfı · günlük fiyat · avans ve kesintiler · ödeme · depo · rapor"),
-        ("Slayttaki örnek belirsizlik 1: ", "aynı üretici aynı gün iki kez gelirse? → ayrı teslimat, ayrı fiş (ADR-008)"),
-        ("Slayttaki örnek belirsizlik 2: ", "tartımdan sonra fiyat değişirse? → brüt tartım anındaki fiyat (ADR-007)"),
-        ("İlkemiz: ", "cevapsız belirsizlik AÇIK kalır, asla gizli varsayıma dönüşmez"),
-    ], 18)
-    kutu(s, 19.5, 3.6, 13, 7.5, "Teslim edilen\n\n"
-         f"{len(B)} belirsizlik  ·  {len(kur)} iş kuralı\n{len(KK)} kabul kriteri  ·  {len(adr)} ADR\n"
-         f"{n_fonk} test fonksiyonu ({n_test} durum)\nmutasyon skoru {m_ol}/{m_top}\nçalışan referans uygulama",
-         20, RGBColor(0xFF, 0xFF, 0xFF), True, PP_ALIGN.CENTER, YESIL)
-    kutu(s, 19.5, 11.6, 13, 5, "Netleşmeyen her nokta ÖNERİ ya da AÇIK olarak işaretlendi; "
-         "müşteri saatinde sorulacak.", 14, GRI, dolgu=RGBColor(0xFF, 0xF4, 0xD6))
+    # 2 proje ne
+    s = slayt("Proje ne?",
+              "Bir fıstık alım yeri düşünün. Köylü fıstığını getiriyor; tartılıyor, kalitesine bakılıyor, "
+              "fiyatlanıyor ve parası ödeniyor. Bu işin kurallarını açık ve net yazmak benim işim.")
+    kutu(s, 1.4, 3.6, 31, 1.5, "Bir fıstık alım yerinde her gün şu olur:", 24, GRI, True)
+    akis(s, 6.0, ["Üretici\nfıstığını getirir", "Kantarda\ntartılır", "Kalitesine\nbakılır",
+                  "Günün fiyatıyla\nfiyatlanır", "Parası\nödenir"])
+    kutu(s, 1.4, 10.5, 31, 4, "Amacım: Bu işin kurallarını açık ve net yazmak,\n"
+         "sonra bu kuralların doğru çalıştığını testlerle göstermek.", 24, YESIL, True, PP_ALIGN.CENTER, ACIK)
 
-    # 3 paydaş
-    s = slayt("Paydaşlar: en kolay unutulanlar",
-              "Soğan: işletenler, doğrudan etkilenenler, geniş çevre. Unutulan dört paydaş ve her birinin hangi "
-              "kurala dönüştüğü.")
-    resim(s, "paydas_sogani.png", 1, 2.9, h=14.8)
-    maddeler(s, 19.5, 3.5, 13.5, 13, [
-        ("Nakliyeci/şoför → ", "KS-01: kantar p95 < 500 ms"),
-        ("Gıda denetimi → ", "aflatoksin şüphesi = RED"),
-        ("Mali müşavir / GİB → ", "stopaj, borsa oranları parametre ve AÇIK"),
-        ("Kooperatif ortağı → ", "B-31 AÇIK: ortak farklı kurala tabi mi?"),
-        ("Çatışma: ", "fiyat yükselince üretici, düşünce alıcı \"sonraki anı\" ister → tarafsız an: brüt tartım"),
-    ], 17)
-
-    # 4 belirsizlik
-    s = slayt(f"Belirsizlik kaydı: {len(B)} kayıt, 6 türün hepsi",
-              "Her kayıtta: cümle, tür, olası yorumlar, LLM'in sessiz varsayımı, senaryolu soru, önerimiz. "
-              "Örnek: B-04. Müşteri saati sorularını 3 oturuma böldük.")
-    tablo(s, 1.2, 3.3, 14, ["Tür", "Sayı"], [[t, tur[t]] for t in TURLER] + [["ÖNERİ / AÇIK", f"{durum['ÖNERİ']} / {durum['AÇIK']}"]],
-          14, [9, 5])
-    b4 = next(b for b in B if b["no"] == "B-04")
-    kutu(s, 16.5, 3.3, 16.3, 13.8,
-         f"B-04  ·  {b4['tur']}\n\n{b4['cumle']}\n\nOlası yorumlar:\n" + "\n".join("  – " + y for y in b4["yorumlar"])
-         + f"\n\nLLM'in sessiz varsayımı:\n  {b4['llm'][:150]}…\n\nÖnerimiz: brüt tartım anında geçerli fiyat",
-         15, GRI, dolgu=ACIK)
-
-    # 5 kapsam
-    s = slayt("Kapsam diyagramı: neyi yapıyoruz, neyle yalnızca konuşuyoruz",
-              "Ortada sistem; solda aktörler, sağda kesikli dış sistemler. Banka, GİB, borsa, kantar cihazı ve SMS "
-              "sınırın dışında. Her kesikli kutu bir müşteri saati sorusu.")
-    resim(s, "kapsam_diyagrami.png", 3.5, 2.8, h=15)
-
-    # 6 kurallar + gherkin
-    s = slayt("İş kuralları → kabul kriterleri (Gherkin)",
-              "Tek doğruluk kaynağı 05_Is_Kurallari.md. Her KK sınırdaki somut örneklerle yazıldı ve bir teste bağlı.")
-    k18 = next(k for k in KK if k["id"] == "KK-18")
-    kutu(s, 1.2, 3.2, 17.5, 13.8, f"# {k18['id']} {k18['baslik']}\n\n" + k18["g"], 15, GRI, dolgu=ACIK)
-    maddeler(s, 19.5, 3.3, 13.5, 14, [
-        ("Sınır: ", "kapalı oran %10,0 → sınıf 1, %10,1 → sınıf 2"),
-        ("Sınır: ", "nem %12,0 kabul, %12,1 RED"),
-        ("Sınır: ", "00:00:00 İstanbul = ertesi gün (21:00Z)"),
-        ("Para: ", "kesintiler ayrı ayrı yuvarlanır; brüt = kesinti + mahsup + ödenecek"),
-        ("Avans: ", "FIFO; ödenecek asla negatif değil"),
-    ], 16)
-
-    # 7 durum makinesi
-    s = slayt("Durum makineleri: tabloda olmayan geçiş = 409",
-              "Diyagram koddaki geçiş tablosundan otomatik çiziliyor; belge ile kod ayrışamaz. KK-49/50 geçersiz "
-              "geçişleri kara kutudan deniyor.")
-    resim(s, "durum_teslimat.png", 1.5, 2.8, h=15)
-    s = slayt("Ödeme durum makinesi ve değişmezler",
-              "Ödeme yaşam döngüsü ve hazırlayan ≠ onaylayan. Değişmezler özellik tabanlı testlerle rastgele "
-              "girdilerle deneniyor.")
-    resim(s, "durum_odeme.png", 1, 3.2, w=20)
-    kutu(s, 1.2, 12.8, 19.8, 4.3, "Gönderilmiş ödeme iptal edilemez: para bankadadır; sonuç beklenmeden "
-         "iptal çift ödemeye yol açar (KURAL-P5). Önce banka sonucu girilir; başarısızsa iptal edilir.", 15, GRI,
-         dolgu=ACIK)
-    maddeler(s, 22, 3.3, 11, 14, [
-        ("Değişmezler", ""),
-        "stok ≥ 0",
-        "brüt = kesintiler + mahsup + ödenecek",
-        "ödenecek ≥ 0",
-        "0 ≤ avans kalanı ≤ tutar",
-        "teslimat ≤ 1 etkin ödemede",
-        "fire + esas = net",
-        "denetim izi yalnızca büyür",
-    ], 16)
-
-    # 8 ADR
-    s = slayt(f"Karar kayıtları: {len(adr)} ADR, reddedilen seçenekleriyle",
-              "Naur: teori tamamen yazıya dökülemez; ADR'ler gerekçeli kısmı, testler çalıştırılabilir kısmı saklar.")
-    tablo(s, 1.2, 3.2, 31.5, ["No", "Karar", "Durum"], [[a[0], a[1], a[2]] for a in adr], 11, [3, 21.5, 7])
-
-    # 9 doğrulama
-    s = slayt("Kara kutu doğrulama paketi ve mutasyon testi",
-              "Paket yalnızca HTTP konuşur; FISTIK_URL ile verilecek hatalı sürüme aynen yönelir. Mutasyon testi: "
-              f"{m_top} bilinçli hata, {m_ol}'i yakalanıyor. İlk ölçüm 22/24'tü — iki yeni test yazdık; ikinci turda bir "
-              "eşdeğer mutant ayıkladık.")
-    maddeler(s, 1.2, 3.3, 15.5, 14, [
-        (f"{n_fonk} test fonksiyonu, ", f"{n_test} test durumu"),
-        ("Sınır değerleri ", "(eşiğin kendisi, altı, üstü)"),
-        ("Özellik tabanlı testler: ", "para korunumu, stok ≥ 0, monotonluk (hypothesis)"),
-        ("Kalite senaryoları: ", "performans, kalıcılık, eşzamanlılık otomatik"),
-        ("Yetki matrisi: ", "8 işlem × 5 rol"),
-    ], 17)
-    kutu(s, 17.5, 3.4, 15.3, 4.8, f"Mutasyon skoru\n{m_ol} / {m_top}", 34, RGBColor(0xFF, 0xFF, 0xFF), True,
+    # 3 belirsizlikler
+    s = slayt("1. Net olmayan noktaları buldum",
+              "Müşteri bir şey anlatırken bazı noktalar iki türlü anlaşılabilir. Bunları tek tek listeledim "
+              "ve her birine bir cevap önerdim. İki örnek ekranda.")
+    kutu(s, 1.4, 3.4, 31, 1.4, "Müşterinin anlattıklarında iki türlü anlaşılabilecek yerler var. Örnek:", 22, GRI)
+    kutu(s, 1.4, 5.3, 15, 2.2, "Aynı köylü aynı gün\niki kez gelirse?", 22, RGBColor(0xFF, 0xFF, 0xFF), True,
          PP_ALIGN.CENTER, YESIL)
-    kutu(s, 17.5, 8.8, 15.3, 8, "1. ölçüm: 22/24 (%91,7)\n  M07 kantar azami sınırı kaçtı → KK-08b\n"
-         "  M22 kantarcının onay yetkisi kaçtı → KK-42b\n2. ölçüm: 24/24 (%100)\n"
-         f"Sonraki turlar: +{m_top - 24} mutant → {m_ol}/{m_top}\n  (eşdeğer mutantlar ayıklandı)\n\n"
-         "Ders: testlerin geçmesi, hata yakaladıkları anlamına gelmez.", 13, GRI, dolgu=ACIK)
+    kutu(s, 17.4, 5.3, 15, 2.2, "Her geliş ayrı fiş olur.", 22, YESIL, True, PP_ALIGN.CENTER, ACIK)
+    kutu(s, 1.4, 8.2, 15, 2.2, "Tartımdan sonra\nfiyat değişirse?", 22, RGBColor(0xFF, 0xFF, 0xFF), True,
+         PP_ALIGN.CENTER, YESIL)
+    kutu(s, 17.4, 8.2, 15, 2.2, "Tartıldığı andaki fiyat geçerli olur.", 22, YESIL, True, PP_ALIGN.CENTER, ACIK)
+    kutu(s, 1.4, 11.8, 31, 2.5, f"Toplam {len(B)} soru listeledim ve her birine bir cevap önerdim.\n"
+         "Bu listeye belirsizlik kaydı denir.", 22, GRI, hiza=PP_ALIGN.CENTER)
 
-    # 10 izlenebilirlik + değişiklik
-    s = slayt("İzlenebilirlik ve değişiklik talebi provası",
-              "Zincir otomatik denetleniyor. DT-2'yi gerçekten uyguladık: 2 dosya 3 satır; önce test kırmızı, sonra "
-              "tüm paket yeşil. Provada kendi hatamızı da tam paket yakaladı.")
-    kutu(s, 1.2, 3.4, 31.5, 1.8, "Belirsizlik (B)  →  İş kuralı (KURAL)  →  Kabul kriteri (KK)  →  Test  →  Modül",
-         20, RGBColor(0xFF, 0xFF, 0xFF), True, PP_ALIGN.CENTER, YESIL)
-    tablo(s, 1.2, 6.2, 31.5, ["DT-2 \"Avans mahsubu hak edişin en çok %X'i olsun\"", "Sonuç"], [
-        ["Değişen üretim kodu", "2 dosya, 3 satır (parametreler.py, alan.py)"],
-        ["Değişmeyen", "api.py, servis.py, durum makineleri, arayüz sözleşmesi"],
-        ["Yeni test eski sürüme karşı", "3/3 kırmızı"],
-        ["Tüm paket yeni sürüme karşı", "135 geçti (132 + 3 yeni), 0 başarısız"],
-        ["Hazır etki analizi", "12 olası talep (🟢 parametre … 🔴 yeni ADR)"],
-    ], 14, [14, 17.5])
+    # 4 kapsam
+    s = slayt("2. Sistemin sınırı (kapsam diyagramı)",
+              "Ortadaki kutu benim sistemim. Etrafındakiler sistemle konuşan kişiler ve dış sistemler. "
+              "Örneğin banka sistemin dışında: biz sadece ödeme talimatı veririz.")
+    resim(s, "kapsam_diyagrami.png", 1.2, 3.2, h=14.2)
+    maddeler(s, 20.5, 3.6, 12.3, 13, [
+        ("İçeride: ", "kayıt, tartım, kalite, fiyat, ödeme, depo, rapor"),
+        ("Kullananlar: ", "kantar görevlisi, kalite uzmanı, muhasebe, depo sorumlusu, yönetici"),
+        ("Dışarıda: ", "banka, kantar cihazı, e-Müstahsil, ticaret borsası"),
+    ], 20)
 
-    # 11 ölçütler
-    s = slayt("Değerlendirme ölçütlerine göre hazırlık",
-              "Notlandırma tablosu proje tanımından.")
-    tablo(s, 1.2, 3.3, 31.5, ["Ölçüt", "Ağırlık", "Hazırlığımız"], [
-        ["Gizli kabul testleri", "%30", "Ayrıntılı kurallar, sınır örnekleri, sözleşme; referans uygulamada paket yeşil"],
-        ["Değişiklik talebi", "%15", "10 adımlı süreç, 12 etki analizi, DT-2 provası"],
-        ["Hatalı sürümleri yakalama", "%20", f"Dışa yöneltilebilen kara kutu paket, mutasyon {m_ol}/{m_top}"],
-        ["Spesifikasyon ve karar kayıtları", "%15", f"{len(kur)} kural, {len(KK)} KK, {len(adr)} ADR, otomatik izlenebilirlik"],
-        ["Sözlü savunma", "%20", "Naur'un üç yeteneğine göre hazırlık, kod turu"],
-    ], 14, [9, 3, 19.5])
+    # 5 kabul kriterleri
+    s = slayt("3. Kabul kriterleri: “şu olursa, sistem şunu yapar”",
+              "Her kural için sistemin ne yapacağını cümleyle yazdım. Diyelim ki / Eğer ki / O zaman kalıbını "
+              "kullandım. Ekrandaki örnek: tartımda dolu araç 60 ton, boş araç 20 ton ise fıstık 40 tondur.")
+    kutu(s, 1.4, 3.4, 31, 1.4, "Her kuralı şu kalıpla yazdım:", 22, GRI)
+    kutu(s, 3, 5.2, 28, 6.0,
+         "Diyelim ki   aracın dolu tartımı 60 000 kg\n"
+         "Eğer ki        boş araç 20 000 kg tartılırsa\n"
+         "O zaman      fıstığın net ağırlığı 40 000 kg olur", 26, YESIL, True, dolgu=ACIK)
+    kutu(s, 1.4, 12.3, 31, 2.5, f"Toplam {len(KK)} kabul kriteri yazdım.\n"
+         "Teslim alırken sistemin neye göre doğru sayılacağı baştan belli.", 22, GRI, hiza=PP_ALIGN.CENTER)
 
-    # 12 demo
-    s = slayt("Canlı gösterim ve sorular",
-              "Demo: python 05_Uygulama/calistir.py --test, sonra python araclar/ornek_veri_yukle.py. Tarayıcıda "
-              "aynı gün iki teslimatın farklı fiyatını, reddedilen teslimatı, ödeme dökümünü göster. Ardından "
-              "python -m pytest -q.")
-    maddeler(s, 1.2, 3.3, 14, 13, [
-        "python 05_Uygulama\\calistir.py --test",
-        "python araclar\\ornek_veri_yukle.py",
-        "Tarayıcı: http://127.0.0.1:5000",
-        "cd 04_Dogrulama_Paketi; python -m pytest -q",
-    ], 17)
-    s.shapes.add_picture(Y("08_Rapor_ve_Tablolar", "ekran_goruntuleri", "arayuz_kantar.jpg"), Cm(15.8), Cm(3.2),
-                         width=Cm(17))
+    # 6 durum makinesi
+    s = slayt("4. Bir teslimatın yolculuğu (durum makinesi)",
+              "Bir teslimat sırayla şu aşamalardan geçer. Sıra atlanamaz: tartılmadan kalite girilemez, "
+              "onaylanmadan ödeme yapılamaz.")
+    akis(s, 3.8, ["Fiş açıldı", "Tartıldı", "Kalitesi\nölçüldü", "Fiyatlandı", "Onaylandı", "Ödendi"], 16)
+    resim(s, "durum_teslimat.png", 5, 7.2, h=10.3)
+
+    # 7 ödeme
+    s = slayt("5. Üreticinin parası nasıl hesaplanır?",
+              "Fıstığın tutarı ağırlık çarpı günün fiyatı. Bundan yasal kesintiler ve daha önce verilen avans "
+              "düşülür. Kalan tutar üreticiye ödenir. Ödenecek tutar hiçbir zaman eksiye düşmez.")
+    kutu(s, 2, 4.0, 30, 2.4, "Fıstık tutarı  =  ağırlık  ×  günün fiyatı", 30, YESIL, True, PP_ALIGN.CENTER, ACIK)
+    kutu(s, 2, 7.4, 30, 2.4, "Ödenecek  =  fıstık tutarı  −  kesintiler  −  avans", 30, YESIL, True,
+         PP_ALIGN.CENTER, ACIK)
+    maddeler(s, 2, 11.0, 30, 6, [
+        "Avans tutardan büyükse ödenecek 0 TL olur, kalan borç sonraki ödemeye kalır.",
+        "Kuruş kaybolmaz: kesintiler + avans + ödenecek = fıstık tutarı.",
+    ], 20)
+
+    # 8 kararlar
+    s = slayt("6. Neden böyle yaptım? (karar kayıtları)",
+              "Her önemli kararı nedeniyle birlikte yazdım. Biri bana neden böyle yaptın diye sorarsa cevabı yazılı.")
+    tablo(s, 1.4, 3.6, 31, ["Karar", "Neden"], [
+        ["Tartıldığı andaki fiyat geçerli", "Köylü hangi fiyatla sattığını o an bilsin"],
+        ["Her geliş ayrı fiş", "Her araç ayrı tartılır, karışıklık olmaz"],
+        ["Fişi giren kişi onaylayamaz", "Hata ve suistimal olmasın (dört göz)"],
+        ["Kayıt silinmez, iptal edilir", "Geriye dönük her şey izlenebilsin"],
+        ["Oranlar ayar olarak tutulur", "Kanun değişince kod değişmesin"],
+    ], 18, [15.5, 15.5])
+    kutu(s, 1.4, 14.2, 31, 1.5, f"Toplam {len(adr)} karar kaydı yazdım.", 20, GRI, hiza=PP_ALIGN.CENTER)
+
+    # 9 testler
+    s = slayt("7. Testler: sistem doğru çalışıyor mu?",
+              "Sistemi dışarıdan, bir kullanıcı gibi deneyen testler yazdım. Testlerin gerçekten hata yakaladığını "
+              f"görmek için programa bilerek {m_top} hata koydum; testler {m_ol} tanesini yakaladı.")
+    kutu(s, 2, 4.0, 14, 5, f"{n_fonk}\ntest yazdım", 34, RGBColor(0xFF, 0xFF, 0xFF), True, PP_ALIGN.CENTER, YESIL)
+    kutu(s, 18, 4.0, 14, 5, f"{m_ol} / {m_top}\nbilerek konan hata yakalandı", 30, RGBColor(0xFF, 0xFF, 0xFF), True,
+         PP_ALIGN.CENTER, YESIL)
+    maddeler(s, 2, 10.6, 30, 6, [
+        "Testler sistemi bir kullanıcı gibi dışarıdan dener; içine bakmaz.",
+        "Bana hatalı bir sürüm verilirse aynı testlerle hatayı bulabilirim.",
+    ], 20)
+
+    # 10 site
+    s = slayt("8. Çalışan site",
+              "Kurallar kâğıtta kalmasın diye çalışan bir site de yaptım. Köylüyü kaydedip fıstığı tartıp "
+              "kalitesini girip parasını hesaplayabiliyorum.")
+    s.shapes.add_picture(Y("08_Rapor_ve_Tablolar", "ekran_goruntuleri", "arayuz_kantar.jpg"), Cm(1.4), Cm(3.2),
+                         height=Cm(14.3))
+    maddeler(s, 22.5, 3.6, 10.3, 13, [
+        "Üretici kaydı",
+        "Kantar tartımı",
+        "Kalite ölçümü",
+        "Onay",
+        "Avans ve ödeme",
+        "Depo ve günlük rapor",
+    ], 20)
+
+    # 11 özet
+    s = slayt("Özet",
+              "Kısaca: net olmayan yerleri buldum, kuralları yazdım, kararlarımı gerekçelendirdim, testlerle "
+              "doğruladım. Teşekkür ederim, sorularınızı alabilirim.")
+    maddeler(s, 2, 3.8, 30, 12, [
+        f"Net olmayan {len(B)} noktayı listeledim.",
+        "Sistemin sınırını çizdim.",
+        f"{len(KK)} kabul kriteri yazdım.",
+        "Teslimatın ve ödemenin aşamalarını çizdim.",
+        f"{len(adr)} kararı nedeniyle yazdım.",
+        f"{n_fonk} test yazdım, bilerek konan {m_top} hatanın {m_ol}'ini yakaladı.",
+    ], 24)
+    kutu(s, 2, 15.2, 30, 1.6, "Teşekkürler", 28, YESIL, True, PP_ALIGN.CENTER)
 
     hedef = Y("09_Sunum", "BMH405_Ara_Teslim_Sunumu.pptx")
     os.makedirs(os.path.dirname(hedef), exist_ok=True)

@@ -244,24 +244,19 @@ def main():
     # ---- 0 özet
     doc.add_heading("Yönetici Özeti", 1)
     doc.add_paragraph(
-        "Bu rapor, dönem projesinin ara teslimini özetler. İstenen beş "
-        "parça — kapsam diyagramı, kabul kriterleri, durum makineleri, karar kayıtları ve kara kutu doğrulama "
-        "paketi — eksiksiz hazırlanmış; bunlara belirsizlik kaydı, paydaş analizi, sözleşmeler, arayüz sözleşmesi, "
-        "çalışan bir referans uygulama, mutasyon testi, değişiklik talebi provası ve sözlü savunma hazırlığı "
-        "eklenmiştir. Bütün belgeler tek kaynaktan üretilir ve birbirine otomatik denetlenen bağlantılarla bağlıdır.")
-    tablo(doc, ["Ölçü", "Değer"], [
-        ["Belirsizlik kaydı", f"{len(B)} kayıt · {durum_say['ÖNERİ']} ÖNERİ · {durum_say['AÇIK']} AÇIK · 6 türün hepsi"],
-        ["İş kuralı", f"{len(kur)} numaralı kural + parametre tablosu"],
-        ["Kabul kriteri (Gherkin)", f"{len(KK)} kriter · {len(OZELLIKLER)} özellik dosyası · {moscow['Must']} Must, {moscow['Should']} Should"],
-        ["Kalite senaryosu", "10 senaryo (4 parçalı); 4'ü otomatik testle doğrulanıyor"],
-        ["Durum makinesi", "Teslimat (10 durum), ödeme (6 durum), avans (türetilmiş)"],
-        ["Karar kaydı (ADR)", f"{len(adr)} kayıt, reddedilen seçenekleriyle"],
-        ["Kara kutu doğrulama paketi", f"{n_fonk} test fonksiyonu · {n_test} test durumu (parametreli)"],
-        ["Mutasyon skoru", f"{m_ol}/{m_top} bilinçli hata yakalandı (%{100 * m_ol / m_top:.0f})"],
-        ["İzlenebilirlik denetimi", "Her KK'nın testi var · her kural ≥1 KK ile kapsanıyor · her belirsizlik bağlı"],
-        ["Değişiklik provası", "DT-2: 2 dosya, 3 satır kod; yeni test eski sürümde kırmızı, tüm paket yeşil"],
-    ], [5, 11.5])
-    not_kutusu(doc, "Not: Bu çalışmada slayttaki problem özeti esas alındı. Netleşmeyen her nokta ÖNERİ ya da AÇIK olarak işaretlendi ve müşteri saatinde sorulacak. Mevzuata bağlı oranlar koda gömülmedi, parametre yapıldı.")
+        "Bu projede bir fıstık alım yerinin işi ele alındı: üretici fıstığını getirir, kantarda tartılır, "
+        "kalitesine bakılır, günün fiyatıyla fiyatlanır ve parası ödenir. Bu raporda bu işin kuralları, "
+        "sistemin sınırı, verilen kararlar ve bunları doğrulayan testler anlatılmaktadır.")
+    tablo(doc, ["Ne yapıldı", "Sonuç"], [
+        ["Net olmayan noktalar listelendi", f"{len(B)} soru, her birine bir cevap önerisi"],
+        ["İş kuralları yazıldı", f"{len(kur)} kural"],
+        ["Kabul kriterleri yazıldı", f"{len(KK)} kriter (Diyelim ki / Eğer ki / O zaman)"],
+        ["Aşamalar çizildi", "Teslimat ve ödeme durum makineleri"],
+        ["Kararlar gerekçelendirildi", f"{len(adr)} karar kaydı"],
+        ["Testler yazıldı", f"{n_fonk} test"],
+        ["Testlerin gücü ölçüldü", f"Bilerek konan {m_top} hatanın {m_ol}'i yakalandı"],
+        ["Çalışan site yapıldı", "Kayıt, tartım, kalite, onay, ödeme, depo, rapor"],
+    ], [7, 9.5])
 
     # ---- 1 problem
     doc.add_heading("1. Problem ve Alan", 1)
@@ -373,8 +368,6 @@ def main():
     not_kutusu(doc, "İlk ölçümde 22/24 (%91,7): kantar azami kapasitesindeki sınır hatası (M07) ve kantar "
                     "görevlisinin onay yetkisi (M22) yakalanamadı. KK-08b ve KK-42b (tam yetki matrisi) eklenince "
                     f"skor {m_ol}/{m_top} oldu. Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez.")
-    not_kutusu(doc, "Not: Mutantları da kendimiz yazdık. Bu yüzden skor, testlerin kendi uygulamamızdaki hataları "
-                    "yakaladığını gösterir; farklı yorumlanmış bir sürümde sonuç değişebilir.")
 
     # ---- 11 izlenebilirlik + değişiklik
     doc.add_heading("11. İzlenebilirlik ve Değişiklik Talebi Hazırlığı", 1)
