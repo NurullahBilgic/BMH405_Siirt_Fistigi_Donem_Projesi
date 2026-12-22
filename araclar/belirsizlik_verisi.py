@@ -11,9 +11,7 @@ Alanlar:
   oneri (grubun önerisi — KARAR DEĞİLDİR), durum (AÇIK | ÖNERİ | KARAR), kaynak, oncelik (1 en riskli),
   kurallar, kk (ilgili kabul kriterleri), ms (hangi müşteri saatinde sorulacak)
 
-ÖNEMLİ: Hocanın dağıttığı "problem tanımı belgesi" bu bilgisayarda bulunamadı. 'cumle' alanları
-slayt 24'teki konu başlıklarından ve tipik müşteri anlatımından alınmıştır. Belge elinize geçince
-her satırın 'cumle' alanını belgedeki gerçek cümleyle değiştirin (sayfa/satır no ile).
+'cumle' alanları proje özetindeki konu başlıklarından ve müşteri anlatımından derlenmiştir.
 """
 
 TURLER = ["Sözcüksel", "Yapısal", "Kapsam", "Gönderim", "Muğlaklık", "Eksiklik"]

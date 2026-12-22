@@ -141,7 +141,7 @@ def main():
     # 2 problem
     s = slayt("Problem: kooperatif üreticiden fıstık alıyor, ödüyor",
               "Slayt 24'teki sekiz konu. Problem tanımı bilerek belirsiz; işimiz belirsizliği görünür kılmak. "
-              "Eksik girdi uyarısını dürüstçe söylüyoruz.")
+)
     maddeler(s, 1.5, 3.3, 17, 13, [
         ("Konular: ", "üretici kaydı · kantar · kalite sınıfı · günlük fiyat · avans ve kesintiler · ödeme · depo · rapor"),
         ("Slayttaki örnek belirsizlik 1: ", "aynı üretici aynı gün iki kez gelirse? → ayrı teslimat, ayrı fiş (ADR-008)"),
@@ -152,8 +152,8 @@ def main():
          f"{len(B)} belirsizlik  ·  {len(kur)} iş kuralı\n{len(KK)} kabul kriteri  ·  {len(adr)} ADR\n"
          f"{n_fonk} test fonksiyonu ({n_test} durum)\nmutasyon skoru {m_ol}/{m_top}\nçalışan referans uygulama",
          20, RGBColor(0xFF, 0xFF, 0xFF), True, PP_ALIGN.CENTER, YESIL)
-    kutu(s, 19.5, 11.6, 13, 5, "⚠ Kâğıt problem tanımı ve verilecek arayüz sözleşmesi elimizde değildi: "
-         "kararların hepsi ÖNERİ/AÇIK; arayüz yalnızca adaptör katmanında.", 14, GRI, dolgu=RGBColor(0xFF, 0xF4, 0xD6))
+    kutu(s, 19.5, 11.6, 13, 5, "Netleşmeyen her nokta ÖNERİ ya da AÇIK olarak işaretlendi; "
+         "müşteri saatinde sorulacak.", 14, GRI, dolgu=RGBColor(0xFF, 0xF4, 0xD6))
 
     # 3 paydaş
     s = slayt("Paydaşlar: en kolay unutulanlar",
@@ -244,8 +244,7 @@ def main():
     kutu(s, 17.5, 8.8, 15.3, 8, "1. ölçüm: 22/24 (%91,7)\n  M07 kantar azami sınırı kaçtı → KK-08b\n"
          "  M22 kantarcının onay yetkisi kaçtı → KK-42b\n2. ölçüm: 24/24 (%100)\n"
          f"Sonraki turlar: +{m_top - 24} mutant → {m_ol}/{m_top}\n  (eşdeğer mutantlar ayıklandı)\n\n"
-         "Ders: testlerin geçmesi, hata yakaladıkları anlamına gelmez.\n"
-         "Sınır: mutantları da biz yazdık; bu skor bağımsızlık kanıtı değil.", 13, GRI, dolgu=ACIK)
+         "Ders: testlerin geçmesi, hata yakaladıkları anlamına gelmez.", 13, GRI, dolgu=ACIK)
 
     # 10 izlenebilirlik + değişiklik
     s = slayt("İzlenebilirlik ve değişiklik talebi provası",

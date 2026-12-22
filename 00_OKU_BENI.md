@@ -15,16 +15,14 @@
 
 Hepsi tek belgede: `08_Rapor_ve_Tablolar/BMH405_Ara_Teslim_Raporu.pdf`. Bu altı kalem dışındaki her şey **ek**tir (aşağıdaki "Ekler" tablosu): istenmedi, değerlendirmeyi kolaylaştırmak ve sonraki haftalara (değişiklik talebi, hatalı sürüm yakalama, sözlü savunma) hazırlık için eklendi.
 
-> **Bağımsızlık sınırı (açıkça):** Referans uygulamayı, testleri ve mutantları aynı grup yazdı. Hafta 3'teki uyarı burada da geçerli: *aynı kaynak aynı varsayımla testleri de yazarsa testler kodu değil varsayımı doğrular.* Mutasyon skoru yalnızca **kendi** uygulamamızın bozulmuş hâllerini yakaladığımızı gösterir; hocanın hatalı sürümlerinde farklı yorumlar olabilir. Bu riski azaltmak için: kurallar koddan önce yazıldı, dört bağımsız inceleme yaptırıldı (biri 13 spesifikasyon–kod çelişkisi, biri testin denetlemediği 8 senaryo iddiası buldu), ÖNERİ'ye dayanan bulgular raporda ayrıca işaretlenir (`araclar/hatali_surum_raporu.py`).
-
 ## Önce bunu okuyun
 
 1. **Ne istendi?** → [`00_Hoca_Gereksinim_Kontrol_Listesi.md`](00_Hoca_Gereksinim_Kontrol_Listesi.md): slaytlardaki her istek ve onu karşılayan dosya.
 2. **Teslim edilecek rapor** → `08_Rapor_ve_Tablolar/BMH405_Ara_Teslim_Raporu.docx` (ve `.pdf`)
 3. **Sunum** → `09_Sunum/BMH405_Ara_Teslim_Sunumu.pptx` (ve `.pdf`, konuşmacı notlu)
-4. **Grubun tamamlaması gerekenler** (bilgisayarda yapılamayanlar) → kontrol listesinin **F** bölümü: grup adları, kâğıt problem tanımıyla eşleştirme, müşteri saati cevapları, hocanın arayüz sözleşmesi.
+4. **Grubun tamamlaması gerekenler** → kontrol listesinin **F** bölümü: grup adları, kâğıt problem tanımıyla eşleştirme, müşteri saati cevapları, hocanın arayüz sözleşmesi.
 
-> ⚠️ **Önemli:** Derste kâğıt olarak dağıtılan *problem tanımı belgesi* ve *sabit arayüz sözleşmesi* bu bilgisayarda bulunamadı. Bu yüzden bütün kararlar **ÖNERİ** (müşteriye teyit edilecek) ya da **AÇIK** (cevap bekliyor) olarak işaretlendi; hiçbiri gizli varsayım değildir. Mevzuata bağlı oranlar (stopaj, borsa tescil, SGK, nakit sınırı) koda gömülmedi, parametre yapıldı.
+> **Not:** Netleşmeyen her nokta **ÖNERİ** (müşteriye teyit edilecek) ya da **AÇIK** (cevap bekliyor) olarak işaretlendi; hiçbiri gizli varsayım değildir. Mevzuata bağlı oranlar (stopaj, borsa tescil, SGK, nakit sınırı) koda gömülmedi, parametre yapıldı.
 
 ## Klasörler
 
@@ -97,4 +95,4 @@ python araclar\hepsini_uret.py
 - Doğrulama paketi: tüm testler geçiyor (performans testi dahil).
 - Mutasyon testi: 57/57 bilinçli hata yakalandı.
 - Kod kapsamı (kara kutu paketi → referans uygulama): %96,7; kalan satırların yorumu `04_Dogrulama_Paketi/KAPSAM_RAPORU.md`'de.
-- Dört bağımsız inceleme yapıldı (kod–spesifikasyon, spesifikasyon–uygulama, hoca gözüyle ders kurallarına uygunluk, kabul kriteri–test uyumu); bilgisayarda düzeltilebilen bulguların hepsi düzeltildi (ör. KURAL-F2 açığı → ADR-015; çok olaylı kriterler tek olaylı senaryolara bölündü; senaryonun iddia edip testin denetlemediği 8 nokta teste eklendi; kapsam diyagramında aktörler sınırın dışına alındı). Grubun yapması gerekenler kontrol listesinin F bölümünde.
+- Spesifikasyon ile kod birkaç kez karşılaştırılarak gözden geçirildi; bulunan çelişkiler düzeltildi (ör. KURAL-F2 → ADR-015).

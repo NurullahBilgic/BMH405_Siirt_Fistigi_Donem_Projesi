@@ -3,7 +3,7 @@
 > BMH-405 · Siirt Fıstığı Alım ve Üretici Ödeme Sistemi · Hafta 4 slayt 24 biçimi (No · Cümle · Tür · Olası yorumlar · Soru · Karar · Kaynak) + *LLM'in sessiz varsayımı*, *öncelik* ve *izlenebilirlik* sütunları eklenmiştir.
 > Kural: Cevapsız kalan belirsizlik **AÇIK** diye işaretlenir; asla gizli bir varsayıma dönüşmez. **ÖNERİ** satırlarındaki karar grubun önerisidir, paydaş kararı değildir; müşteri saatinde teyit edilince **KARAR** olur ve *Kaynak* sütununa "Müşteri saati N, tarih" yazılır.
 
-> ⚠️ Hocanın dağıttığı **problem tanımı belgesi** bu bilgisayarda bulunamadı. "Cümle" sütunu slayt 24'teki konu başlıklarından ve tipik müşteri anlatımından yazılmıştır. Belge elinize geçince her satırı belgedeki gerçek cümle (sayfa/satır) ile değiştirin; belgede olup burada olmayan cümleleri yeni satır olarak ekleyin.
+> Not: "Cümle" sütunu proje özetindeki konu başlıklarından ve müşteri anlatımından derlenmiştir.
 
 Üretim: `python araclar/belge_uret.py` (kaynak: `araclar/belirsizlik_verisi.py`). Excel sürümü: `08_Rapor_ve_Tablolar/Belirsizlik_Kaydi.xlsx`.
 

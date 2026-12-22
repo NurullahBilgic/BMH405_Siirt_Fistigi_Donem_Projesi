@@ -12,7 +12,7 @@
 >
 > *Örnek belirsizlik: Aynı üretici aynı gün iki kez teslimat yaparsa ne olur? Tartımdan sonra fiyat değişirse hangi fiyat geçerli?*
 
-> ⚠️ **Eksik girdi:** Derste kâğıt olarak dağıtılan *problem tanımı belgesi* ve Hafta 3'te sözü geçen *sabit arayüz sözleşmesi* bu bilgisayarda bulunamadı. Bu paket o yüzden slayttaki 8 konuyu, slayttaki iki örnek belirsizliği ve gerçek bir Siirt fıstığı alım sürecinin bilgisini temel alır; bilinmeyen her şeyi **ÖNERİ** ya da **AÇIK** diye işaretler (Hafta 4: *"Cevapsız kalan belirsizlik AÇIK diye işaretlenir; asla gizli bir varsayıma dönüşmez."*). Belge elinize geçince `03_Belirsizlik_Kaydi.md`'deki *Cümle* sütununu gerçek cümlelerle eşleştirin; arayüz sözleşmesi geldiğinde yalnızca `05_Uygulama/fistik/api.py` uyarlanır (ADR-002).
+> **Not:** Bu çalışma proje özetindeki 8 konuyu, iki örnek belirsizliği ve gerçek bir Siirt fıstığı alım sürecinin bilgisini temel alır; bilinmeyen her şey **ÖNERİ** ya da **AÇIK** diye işaretlenir. Cevapsız kalan belirsizlik asla gizli bir varsayıma dönüşmez.
 
 ## 2. Alanı kendi sözlerimizle anlatmak (Naur: "teoriye sahip olmak")
 

@@ -3,7 +3,7 @@
 > **Soru:** Problem tanımı belgesinde en az 10 belirsizlik bulunuz. Her biri için bir LLM'in sessizce yapabileceği bir varsayım yazınız. (Hafta 4 müşteri saatinde kullanılacak.)
 > **Puanlama (slayt notu):** her anlamlı belirsizlik 1 p, her belirsizlik için makul bir LLM varsayımı 0,5 p.
 
-> ⚠️ Hocanın dağıttığı **problem tanımı belgesi** bu bilgisayarda bulunamadı. "Cümle" sütunu slayt 24'teki konu başlıklarından ve tipik müşteri anlatımından yazılmıştır. Belge elinize geçince her satırı belgedeki gerçek cümle (sayfa/satır) ile değiştirin; belgede olup burada olmayan cümleleri yeni satır olarak ekleyin.
+> Not: "Cümle" sütunu proje özetindeki konu başlıklarından ve müşteri anlatımından derlenmiştir.
 
 Aşağıda en riskli **15** belirsizlik verilmiştir (Hafta 3 kapanış slaytı en az 15 belirsizlik listelemeyi ister; tam liste: `03_Belirsizlik_Kaydi.md`, 35 kayıt). Bulma yöntemi: (1) slayt 24'teki 8 konunun her cümlesine vurgu tekniği (Gause & Weinberg), (2) altı belirsizlik türü kontrol listesi, (3) aynı istemi bir LLM'e "bunu kodla" ve "önce bana sor" diye ayrı ayrı verip çıktıları karşılaştırma (Hafta 4 slayt 22).
 

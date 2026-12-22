@@ -136,7 +136,7 @@ def test_KK53_eksik_alan_400_doner_sistem_cokmez(api, yol, govde, rol):
     assert api.get("/saglik").kod == 200
 
 
-# ------------------------------------------------------------------ KK-04b (bağımsız incelemede bulunan hata)
+# ------------------------------------------------------------------ KK-04b (gözden geçirmede bulunan hata)
 def test_KK04b_gecersiz_guncelleme_hicbir_alani_degistirmez(api):
     """Ön koşul ihlali → hiçbir şey değişmez (10_Sozlesmeler §3): geçerli durum + geçersiz IBAN birlikte
     gönderilirse istek reddedilir ve üretici AKTIF kalır."""

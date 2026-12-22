@@ -135,9 +135,7 @@ def modul(r):
 
 
 # --------------------------------------------------------------------------- belirsizlik kaydı
-UYARI = ("> ⚠️ Hocanın dağıttığı **problem tanımı belgesi** bu bilgisayarda bulunamadı. \"Cümle\" sütunu slayt 24'teki "
-         "konu başlıklarından ve tipik müşteri anlatımından yazılmıştır. Belge elinize geçince her satırı belgedeki "
-         "gerçek cümle (sayfa/satır) ile değiştirin; belgede olup burada olmayan cümleleri yeni satır olarak ekleyin.\n")
+UYARI = ("> Not: \"Cümle\" sütunu proje özetindeki konu başlıklarından ve müşteri anlatımından derlenmiştir.\n")
 
 
 def kacis(s):

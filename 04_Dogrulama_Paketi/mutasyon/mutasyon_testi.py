@@ -141,7 +141,7 @@ MUTANTLAR = [
      'if durum and t["durum"] != durum:', 'if False:'),
     ("M53", "TCKN 10. hane sağlaması yapılmıyor", "KURAL-U2", "dogrulama.py",
      'if (tek * 7 - cift) % 10 != d[9]:', 'if False:'),
-    # ---- dördüncü tur: ikinci bağımsız incelemenin bulduğu açıklar (düzeltildi, mutantla korunuyor)
+    # ---- dördüncü tur: ikinci gözden geçirmede bulunan açıklar (düzeltildi, mutantla korunuyor)
     ("M54", "Aynı başlangıçlı fiyat sürümü kabul ediliyor (tartılmış teslimatın fiyatı değişir)", "KURAL-F2 / B-04",
      "servis.py", 'if ayni and gecerlilik <= max(', 'if ayni and gecerlilik < max('),
     ("M55", "Aflatoksin alanı gönderilmezse 'şüphe yok' sayılıyor", "KURAL-Q1 / B-12", "servis.py",
@@ -221,7 +221,7 @@ def main():
                  "| 5 | +3 mutant (M51–M53) kod kapsamı boşluklarından | — | Kapsam ölçümü (`KAPSAM_RAPORU.md`) "
                  "IBAN güncellemesi, sorgu süzgeci ve TCKN 10. hanesinin hiç denenmediğini gösterdi → KK-57…60 "
                  "yazıldı; bu mutantlar o testlerden önce hayatta kalırdı |",
-                 "| 6 | +4 mutant (M54–M57) ikinci bağımsız incelemeden | — | İnceleme, tartımdan sonra girilen "
+                 "| 6 | +4 mutant (M54–M57) ikinci gözden geçirmeden | — | İnceleme, tartımdan sonra girilen "
                  "fiyatın teslimatı etkileyebildiğini (KURAL-F2 ihlali), aflatoksin alanının sessizce 'yok' "
                  "sayıldığını ve ağırlıkların yuvarlanmadan denetlendiğini buldu → kod düzeltildi, KK-22c ve "
                  "KK-59 satırları eklendi. Bu turda da iki gözlem: M55'in ilk hâli **eşdeğer** çıktı (alan iki yerde "

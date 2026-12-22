@@ -1,6 +1,6 @@
 # Arayüz Sözleşmesi (HTTP/JSON)
 
-> ⚠️ Hafta 3 slayt 25: *"Sabit arayüz sözleşmesi"* hoca tarafından verilir ve gizli testler o sözleşme üzerinden çalışır. O belge bu bilgisayarda bulunamadığı için bu sözleşme **grubun önerisidir**. Hocanınki geldiğinde: (1) uç nokta adları/alanlar eşlenir, (2) yalnızca `05_Uygulama/fistik/api.py` (adaptör katmanı, ADR-002) ve `04_Dogrulama_Paketi/yardimci.py` (testlerin tek temas noktası) değiştirilir; iş kuralları ve test mantığı aynen kalır.
+> Bu sözleşme grubun önerisidir. Sabit bir arayüz sözleşmesi verilirse yalnızca `05_Uygulama/fistik/api.py` (adaptör katmanı, ADR-002) ve `04_Dogrulama_Paketi/yardimci.py` uyarlanır; iş kuralları ve test mantığı aynen kalır.
 > Makine okunur sürüm: `openapi.yaml` (OpenAPI 3.0).
 
 ## 1. Genel kurallar

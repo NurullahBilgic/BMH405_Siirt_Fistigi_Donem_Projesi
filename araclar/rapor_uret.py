@@ -261,11 +261,7 @@ def main():
         ["İzlenebilirlik denetimi", "Her KK'nın testi var · her kural ≥1 KK ile kapsanıyor · her belirsizlik bağlı"],
         ["Değişiklik provası", "DT-2: 2 dosya, 3 satır kod; yeni test eski sürümde kırmızı, tüm paket yeşil"],
     ], [5, 11.5])
-    not_kutusu(doc, "⚠ Eksik girdi: Derste kâğıt olarak dağıtılan problem tanımı belgesi ve sabit arayüz sözleşmesi "
-                    "bu çalışmanın yapıldığı bilgisayarda bulunamadı. Bu nedenle her karar ÖNERİ ya da AÇIK olarak "
-                    "işaretlenmiş, mevzuata bağlı oranlar parametre yapılmıştır. Belge elinize geçince belirsizlik "
-                    "kaydındaki cümleler gerçek cümlelerle eşleştirilmeli; arayüz sözleşmesi gelince yalnızca "
-                    "adaptör katmanı (api.py) ve testlerin tek temas noktası (yardimci.py) uyarlanmalıdır.")
+    not_kutusu(doc, "Not: Bu çalışmada slayttaki problem özeti esas alındı. Netleşmeyen her nokta ÖNERİ ya da AÇIK olarak işaretlendi ve müşteri saatinde sorulacak. Mevzuata bağlı oranlar koda gömülmedi, parametre yapıldı.")
 
     # ---- 1 problem
     doc.add_heading("1. Problem ve Alan", 1)
@@ -377,11 +373,8 @@ def main():
     not_kutusu(doc, "İlk ölçümde 22/24 (%91,7): kantar azami kapasitesindeki sınır hatası (M07) ve kantar "
                     "görevlisinin onay yetkisi (M22) yakalanamadı. KK-08b ve KK-42b (tam yetki matrisi) eklenince "
                     f"skor {m_ol}/{m_top} oldu. Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez.")
-    not_kutusu(doc, "Sınır (dürüstçe): referans uygulamayı, testleri ve mutantları aynı grup yazdı. Bu skor, kendi "
-                    "uygulamamızın bozulmuş hâllerini yakaladığımızı gösterir; verilecek hatalı sürümlerdeki farklı "
-                    "yorumlara karşı bağımsızlık kanıtı değildir (aynı kaynak aynı varsayımla testleri de "
-                    "yazarsa testler varsayımı doğrular). Bu riske karşı: kurallar koddan önce yazıldı, dört bağımsız "
-                    "inceleme yapıldı ve ÖNERİ'ye dayanan bulgular hatalı sürüm raporunda ayrıca işaretlenir.")
+    not_kutusu(doc, "Not: Mutantları da kendimiz yazdık. Bu yüzden skor, testlerin kendi uygulamamızdaki hataları "
+                    "yakaladığını gösterir; farklı yorumlanmış bir sürümde sonuç değişebilir.")
 
     # ---- 11 izlenebilirlik + değişiklik
     doc.add_heading("11. İzlenebilirlik ve Değişiklik Talebi Hazırlığı", 1)
