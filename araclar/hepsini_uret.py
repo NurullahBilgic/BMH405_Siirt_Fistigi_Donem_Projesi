@@ -27,6 +27,7 @@ if not HIZLI:
 ADIMLAR += [
     ("Ara teslim raporu (docx)", [sys.executable, "araclar/rapor_uret.py"], KOK),
     ("Sunum (pptx)", [sys.executable, "araclar/sunum_uret.py"], KOK),
+    ("Yorumsuz kod kopyası (10_Kaynak_Kod)", [sys.executable, "araclar/kod_kopyasi_uret.py"], KOK),
 ]
 if not HIZLI and os.name == "nt":
     ADIMLAR.append(("PDF dönüşümü", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "araclar/pdf_yap.ps1"], KOK))

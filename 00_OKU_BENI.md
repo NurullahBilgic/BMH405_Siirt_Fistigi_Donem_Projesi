@@ -36,6 +36,7 @@ Hepsi tek belgede: `08_Rapor_ve_Tablolar/BMH405_Ara_Teslim_Raporu.pdf`. Bu altı
 | `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (67 test fonksiyonu / 162 test durumu), mutasyon testi (57/57) | Doğrulama paketi |
 | `08_Rapor_ve_Tablolar/` | Rapor (docx/pdf), izlenebilirlik matrisi ve belirsizlik kaydı (xlsx/md), ekran görüntüleri | Teslim |
 | `09_Sunum/` | Ara teslim / savunma sunumu (pptx/pdf) | Teslim |
+| `10_Kaynak_Kod/` | Uygulama ve testlerin yorumsuz, okunur kopyası (`uygulama/`, `testler/`) | Teslim |
 
 **Ekler (istenmedi; sonraki haftalara hazırlık):**
 
