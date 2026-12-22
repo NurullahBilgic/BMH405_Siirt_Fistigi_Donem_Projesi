@@ -2,6 +2,8 @@
 
 > Hazırlayan: Nurullah Bilgiç · 230304033
 
+> Siteyi denemek için kullanıcı adları ve şifreler: [GIRIS_BILGILERI.md](GIRIS_BILGILERI.md)
+
 ## Değerlendirici için 5 dakikalık yol
 
 | İstenen | Tek dosya | Durum |

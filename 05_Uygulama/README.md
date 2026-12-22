@@ -24,7 +24,7 @@ Tarayıcıda **http://127.0.0.1:5000** → giriş ekranı. Kullanıcı adı ve �
 | muhasebe.zeynep | MUHASEBE |
 | depo.mehmet | DEPO |
 
-Parolalar `kullanicilar.json` dosyasında yalnızca tuzlu özet (PBKDF2) olarak durur. Örnek parolalar `ornek_hesaplar.json` dosyasındadır (git'e girmez). Parola değiştirmek: `python ..\araclar\hesap_yonet.py sifre <kullanici> <yeni_sifre>`, ardından sunucuyu yeniden başlatın.
+Parolalar `kullanicilar.json` dosyasında yalnızca tuzlu özet (PBKDF2) olarak durur. Örnek parolalar `ornek_hesaplar.json` dosyasında ve kök klasördeki `GIRIS_BILGILERI.md` belgesindedir. Parola değiştirmek: `python ..\araclar\hesap_yonet.py sifre <kullanici> <yeni_sifre>`, ardından sunucuyu yeniden başlatın.
 
 ## Mimari (ADR-002)
 
