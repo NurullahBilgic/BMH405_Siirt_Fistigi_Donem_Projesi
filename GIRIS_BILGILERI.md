@@ -16,7 +16,7 @@ Bu hesaplar yalnızca deneme içindir.
 ## Siteyi çalıştırmak
 
 ```
-pip install flask
+pip install -r requirements.txt
 python 05_Uygulama/calistir.py --port 5050
 python araclar/ornek_veri_yukle.py http://127.0.0.1:5050
 ```
