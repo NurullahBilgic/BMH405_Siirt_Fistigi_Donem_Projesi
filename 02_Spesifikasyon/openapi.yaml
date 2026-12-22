@@ -621,6 +621,31 @@ paths:
               required:
               - uretici_id
               - yontem
+    get:
+      summary: Ödemeleri listele (yeniden eskiye)
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: KK-63.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+      parameters:
+      - name: uretici_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: durum
+        in: query
+        required: false
+        schema:
+          type: string
   /odemeler/{oid}:
     get:
       summary: Ödeme getir

@@ -94,7 +94,8 @@ def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False,
     @app.errorhandler(ValueError)
     @app.errorhandler(TypeError)
     def _tip(e):
-        return jsonify({"hata_kodu": "GECERSIZ_ISTEK", "mesaj": f"Alan değeri/tipi geçersiz: {e}"}), 400
+        app.logger.info("Geçersiz alan: %s", e)
+        return jsonify({"hata_kodu": "GECERSIZ_ISTEK", "mesaj": "Bir alanın değeri ya da biçimi geçersiz"}), 400
 
     # ---------------------------------------------------------------- web arayüzü
     @app.get("/")
@@ -107,13 +108,13 @@ def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False,
 
     @app.get("/saglik")
     def saglik():
-        return yanit({"durum": "CALISIYOR", "surum": "1.0.0"})
+        return yanit({"durum": "CALISIYOR", "surum": "1.1.0", "kip": "test" if test_modu else "normal"})
 
     # ---------------------------------------------------------------- oturum
     @app.post("/oturum")
     def giris():
         v = govde()
-        return yanit(oturumlar.giris(v.get("kullanici"), v.get("sifre")), 201)
+        return yanit(oturumlar.giris(v.get("kullanici"), v.get("sifre"), request.remote_addr or ""), 201)
 
     @app.get("/oturum")
     def oturum_bilgisi():
@@ -238,6 +239,12 @@ def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False,
     def o_hazirla():
         kul, rol = kimlik(); v = govde()
         return yanit(sistem.odeme_hazirla(kul, rol, v, v.get("zaman")), 201)
+
+    @app.get("/odemeler")
+    def odeme_listesi():
+        kimlik()
+        a = request.args
+        return yanit(sistem.odemeler_listesi(a.get("uretici_id"), a.get("durum")))
 
     @app.get("/odemeler/<oid>")
     def o_getir(oid):

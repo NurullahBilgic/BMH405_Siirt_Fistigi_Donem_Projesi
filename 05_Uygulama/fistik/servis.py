@@ -526,6 +526,14 @@ class Sistem:
     def odeme(self, oid):
         return self._bul(self.odemeler, oid, "Ödeme")
 
+    def odemeler_listesi(self, uretici_id=None, durum=None):
+        l = list(self.odemeler.values())
+        if uretici_id not in (None, ""):
+            l = [o for o in l if str(o["uretici_id"]) == str(uretici_id)]
+        if durum:
+            l = [o for o in l if o["durum"] == durum]
+        return sorted(l, key=lambda o: o["id"], reverse=True)
+
     def makbuz(self, oid):
         """KURAL-P6: müstahsil makbuzu dökümü (yalnızca TAMAMLANDI ödemeler için)."""
         o = self.odeme(oid)

@@ -18,9 +18,9 @@
 | KURAL-G2 | KK-28b | 1 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-G3 | KK-28b, KK-54 | 2 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-G4 | KK-46, KK-54, KK-57 | 3 | api.py · servis._iz · alan.tl_yuvarla |
-| KURAL-G5 | KK-04b, KK-42, KK-42b, KK-47, KK-53, KK-62 | 12 | api.py · servis._iz · alan.tl_yuvarla |
+| KURAL-G5 | KK-04b, KK-42, KK-42b, KK-47, KK-53, KK-62 | 13 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-G6 | KK-59, KK-60 | 2 | api.py · servis._iz · alan.tl_yuvarla |
-| KURAL-G7 | KK-62 | 7 | api.py · servis._iz · alan.tl_yuvarla |
+| KURAL-G7 | KK-62 | 8 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-I1 | KK-39, KK-49 | 2 | servis.teslimat_iptal |
 | KURAL-I2 | KK-40, KK-40b, KK-41 | 3 | servis.teslimat_iptal |
 | KURAL-K1 | KK-09 | 1 | alan.net_agirlik · servis.brut_tartim/dara_tartim |
@@ -41,7 +41,7 @@
 | KURAL-Q4 | KK-14, KK-15, KK-48, KK-51 | 7 | alan.siniflandir · servis.kalite_gir |
 | KURAL-Q5 | KK-22c, KK-49 | 2 | alan.siniflandir · servis.kalite_gir |
 | KURAL-R1 | KK-43 | 1 | servis.gunluk_rapor · servis.uretici_ekstresi |
-| KURAL-R2 | KK-44, KK-61 | 2 | servis.gunluk_rapor · servis.uretici_ekstresi |
+| KURAL-R2 | KK-44, KK-61, KK-63 | 4 | servis.gunluk_rapor · servis.uretici_ekstresi |
 | KURAL-R3 | KK-26 | 1 | servis.gunluk_rapor · servis.uretici_ekstresi |
 | KURAL-R4 | KK-58 | 1 | servis.gunluk_rapor · servis.uretici_ekstresi |
 | KURAL-S1 | KK-23 | 1 | servis._stok_hareket · servis.stok_cikis |

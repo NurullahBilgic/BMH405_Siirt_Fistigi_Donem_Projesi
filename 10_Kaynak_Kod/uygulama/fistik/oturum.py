@@ -32,7 +32,7 @@ class Oturumlar:
         self._saat = saat
         self._kilit = threading.Lock()
         self._oturumlar: dict[str, tuple[str, str, float]] = {}
-        self._hatalar: dict[str, tuple[int, float]] = {}
+        self._hatalar: dict[tuple[str, str], dict] = {}
         self.hesaplar = self._hesaplari_yukle()
 
     def _hesaplari_yukle(self) -> dict:
@@ -42,26 +42,40 @@ class Oturumlar:
             hesaplar = json.load(f)
         return {k: h for k, h in hesaplar.items() if h.get("rol") in self._roller}
 
-    def giris(self, kullanici, parola) -> dict:
+    def _temizle(self, simdi):
+        for k in [k for k, o in self._oturumlar.items() if simdi >= o[2]]:
+            del self._oturumlar[k]
+        for k in [k for k, h in self._hatalar.items() if h["kilit_bitis"] <= simdi and simdi - h["son"] >= KILIT_SURESI]:
+            del self._hatalar[k]
+
+    def giris(self, kullanici, parola, istemci: str = "") -> dict:
         if not isinstance(kullanici, str) or not isinstance(parola, str) or not kullanici or not parola:
             raise IsKuraliHatasi("GECERSIZ_ISTEK", "'kullanici' ve 'sifre' alanları zorunludur")
+        anahtar_h = (kullanici, istemci)
         simdi = self._saat()
         with self._kilit:
-            sayi, ilk = self._hatalar.get(kullanici, (0, simdi))
-            if sayi >= AZAMI_HATA and simdi - ilk < KILIT_SURESI:
+            if len(self._hatalar) > 1000 or len(self._oturumlar) > 1000:
+                self._temizle(simdi)
+            h = self._hatalar.setdefault(anahtar_h, {"sayi": 0, "bekleyen": 0, "kilit_bitis": 0.0, "son": simdi})
+            if h["kilit_bitis"] > simdi:
                 raise IsKuraliHatasi("GIRIS_KILITLI", "Çok sayıda hatalı deneme; 5 dakika sonra tekrar deneyin")
+            if h["sayi"] + h["bekleyen"] >= AZAMI_HATA:
+                raise IsKuraliHatasi("GIRIS_KILITLI", "Çok sayıda hatalı deneme; 5 dakika sonra tekrar deneyin")
+            h["bekleyen"] += 1
         hesap = self.hesaplar.get(kullanici)
         dogru = hesap is not None and hmac.compare_digest(parola_ozeti(parola, hesap["tuz"]), hesap["ozet"])
         if hesap is None:
             parola_ozeti(parola, "00" * 16)
         with self._kilit:
+            h["bekleyen"] -= 1
+            h["son"] = simdi
             if not dogru:
-                sayi, ilk = self._hatalar.get(kullanici, (0, simdi))
-                if simdi - ilk >= KILIT_SURESI:
-                    sayi, ilk = 0, simdi
-                self._hatalar[kullanici] = (sayi + 1, ilk)
+                h["sayi"] += 1
+                if h["sayi"] >= AZAMI_HATA:
+                    h["kilit_bitis"] = simdi + KILIT_SURESI
+                    h["sayi"] = 0
                 raise IsKuraliHatasi("GIRIS_HATALI", "Kullanıcı adı veya şifre hatalı")
-            self._hatalar.pop(kullanici, None)
+            h["sayi"] = 0
             anahtar = secrets.token_urlsafe(32)
             self._oturumlar[anahtar] = (kullanici, hesap["rol"], simdi + OTURUM_SURESI)
         return {"anahtar": anahtar, "kullanici": kullanici, "rol": hesap["rol"], "sure_saniye": OTURUM_SURESI}

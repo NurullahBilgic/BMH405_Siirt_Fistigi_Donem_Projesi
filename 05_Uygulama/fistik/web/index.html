@@ -5,339 +5,891 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Siirt Fıstığı Alım ve Üretici Ödeme Sistemi</title>
 <style>
-  :root { --yesil:#4a6b2a; --acik:#f4f6ef; --kenar:#d5dccb; --kirmizi:#a33; --metin:#222; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 "Segoe UI", system-ui, sans-serif; color:var(--metin); background:#fafbf8; }
-  header { background:var(--yesil); color:#fff; padding:10px 18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
-  header h1 { font-size:17px; margin:0; flex:1; font-weight:600; }
-  header label { font-size:13px; }
-  header select, header input { padding:4px 6px; border-radius:4px; border:0; }
-  nav { display:flex; flex-wrap:wrap; gap:2px; background:#e7ecdf; padding:0 12px; }
-  nav button { border:0; background:none; padding:10px 14px; cursor:pointer; font:inherit; color:#333; border-bottom:3px solid transparent; }
-  nav button.secili { border-bottom-color:var(--yesil); font-weight:600; }
-  main { padding:16px 18px; max-width:1200px; }
+  :root { --yesil:#3f5f22; --yesil-koyu:#2e4718; --acik:#f2f5ec; --kenar:#cfd8c3; --kirmizi:#a12a2a; --metin:#1f1f1f; --ikincil:#4a4a4a; --sari:#f0b400; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--metin); background:#f7f8f4; }
+  :focus-visible { outline:3px solid var(--sari); outline-offset:2px; }
+  header { background:var(--yesil); color:#fff; padding:10px 18px; display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1; font-weight:600; min-width:220px; }
+  #oturum_bilgi { font-size:14px; }
+  header button { background:transparent; color:#fff; border:1px solid #fffa; border-radius:6px; padding:6px 14px; cursor:pointer; font:inherit; }
+  header button:hover { background:#fff2; }
+  nav { display:flex; flex-wrap:wrap; gap:2px; background:#e4eadb; padding:0 12px; }
+  nav button { border:0; background:none; padding:12px 16px; cursor:pointer; font:inherit; color:#333; border-bottom:3px solid transparent; }
+  nav button[aria-selected="true"] { border-bottom-color:var(--yesil); font-weight:600; color:var(--yesil-koyu); }
+  main { padding:18px; max-width:1240px; margin:0 auto; }
   section { display:none; } section.secili { display:block; }
-  .kart { background:#fff; border:1px solid var(--kenar); border-radius:6px; padding:12px 14px; margin-bottom:14px; }
-  .kart h3 { margin:0 0 10px; font-size:15px; }
-  form { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-end; }
-  form label { display:flex; flex-direction:column; font-size:12px; color:#555; }
-  input, select { font:inherit; padding:5px 7px; border:1px solid #bbb; border-radius:4px; min-width:90px; }
-  button.is { background:var(--yesil); color:#fff; border:0; border-radius:4px; padding:7px 14px; cursor:pointer; font:inherit; }
-  button.is.ikincil { background:#6c757d; } button.is.tehlike { background:var(--kirmizi); }
-  table { border-collapse:collapse; width:100%; font-size:13px; }
-  th, td { border-bottom:1px solid #e3e3e3; padding:5px 7px; text-align:left; vertical-align:top; }
-  th { background:var(--acik); font-weight:600; }
-  td.sayi, th.sayi { text-align:right; font-variant-numeric:tabular-nums; }
-  .durum { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; background:#e8e8e8; }
-  .durum.ONAYLANDI, .durum.ODENDI, .durum.TAMAMLANDI, .durum.FIYATLANDI { background:#d9ecd0; }
-  .durum.REDDEDILDI, .durum.IPTAL, .durum.BASARISIZ { background:#f3d3d3; }
-  .durum.FIYAT_BEKLIYOR { background:#fbe9c4; }
-  #mesaj { position:fixed; right:16px; bottom:16px; max-width:420px; padding:10px 14px; border-radius:6px; display:none; color:#fff; box-shadow:0 2px 8px #0003; }
-  #mesaj.hata { background:var(--kirmizi); } #mesaj.tamam { background:var(--yesil); }
-  .not { color:#666; font-size:12px; }
-  #giris { position:fixed; inset:0; background:#2d4319ee; display:none; align-items:center; justify-content:center; z-index:10; }
+  .kart { background:#fff; border:1px solid var(--kenar); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
+  .kart h2 { margin:0 0 4px; font-size:17px; }
+  .kart .aciklama { margin:0 0 12px; color:var(--ikincil); font-size:14px; }
+  .ikili { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px; }
+  .ikili .kart { margin-bottom:0; }
+  .ikili + .kart, .ikili + .ikili { margin-top:16px; }
+  form { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end; }
+  form label { display:flex; flex-direction:column; font-size:14px; color:#333; gap:3px; }
+  form label.tam { flex-basis:100%; }
+  .yildiz { color:var(--kirmizi); }
+  input, select { font:inherit; padding:7px 9px; border:1px solid #9aa58c; border-radius:6px; min-width:110px; background:#fff; }
+  input[type=checkbox] { min-width:0; width:18px; height:18px; }
+  label.kutucuk { flex-direction:row; align-items:center; gap:8px; }
+  .birim { position:relative; } .birim input { padding-right:44px; }
+  .birim span { position:absolute; right:10px; bottom:8px; color:#666; font-size:13px; pointer-events:none; }
+  button.is { background:var(--yesil); color:#fff; border:0; border-radius:6px; padding:9px 18px; cursor:pointer; font:inherit; font-weight:600; }
+  button.is:hover { background:var(--yesil-koyu); }
+  button.is.ikincil { background:#5d6670; } button.is.tehlike { background:var(--kirmizi); }
+  button.kucuk { padding:5px 10px; font-size:13px; font-weight:500; margin:2px 4px 2px 0; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .tablo-kap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border-bottom:1px solid #e2e5dc; padding:7px 9px; text-align:left; vertical-align:top; }
+  th { background:var(--acik); font-weight:600; white-space:nowrap; }
+  td.sayi, th.sayi { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.toplam td { font-weight:700; border-top:2px solid var(--kenar); }
+  .rozet { display:inline-block; padding:2px 10px; border-radius:12px; font-size:13px; background:#e6e6e6; white-space:nowrap; }
+  .rozet.iyi { background:#d4ead0; color:#1d4d14; } .rozet.kotu { background:#f4d4d4; color:#7a1717; }
+  .rozet.bekle { background:#fbe7bd; color:#6b4a00; } .rozet.surec { background:#dce7f5; color:#173f6b; }
+  .bos { color:#555; font-style:italic; }
+  .ust-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:10px; }
+  .ust-bar input[type=search] { min-width:240px; }
+  .ozet { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin:6px 0 14px; }
+  .ozet div { background:var(--acik); border-radius:8px; padding:10px 12px; }
+  .ozet b { display:block; font-size:18px; }
+  .ozet span { font-size:13px; color:var(--ikincil); }
+  .cubuk { height:12px; background:#e3e7dd; border-radius:6px; overflow:hidden; }
+  .cubuk div { height:100%; background:var(--yesil); }
+  .bilgi { background:#f6f8f1; border-left:4px solid var(--yesil); padding:8px 12px; font-size:14px; color:#333; margin:10px 0 0; }
+  #bildirim { position:fixed; right:16px; bottom:16px; max-width:440px; display:flex; flex-direction:column; gap:8px; z-index:30; }
+  #bildirim div { padding:12px 40px 12px 14px; border-radius:8px; color:#fff; box-shadow:0 3px 10px #0004; position:relative; font-size:15px; }
+  #bildirim .hata { background:var(--kirmizi); } #bildirim .tamam { background:var(--yesil); }
+  #bildirim button { position:absolute; right:6px; top:6px; background:none; border:0; color:#fff; font-size:20px; cursor:pointer; line-height:1; }
+  #giris { position:fixed; inset:0; background:var(--yesil-koyu); display:none; align-items:center; justify-content:center; z-index:40; padding:16px; }
   #giris.acik { display:flex; }
-  #giris form { background:#fff; border-radius:8px; padding:24px 28px; width:330px; flex-direction:column; align-items:stretch; gap:12px; box-shadow:0 4px 20px #0004; }
-  #giris h2 { margin:0 0 4px; font-size:18px; color:var(--yesil); }
-  #giris .hata { color:var(--kirmizi); font-size:13px; min-height:18px; }
-  #oturum_bilgi { font-size:13px; }
-  header button { background:#fff2; color:#fff; border:1px solid #fff8; border-radius:4px; padding:4px 10px; cursor:pointer; font:inherit; }
-  pre { background:var(--acik); padding:10px; border-radius:4px; overflow:auto; max-height:360px; font-size:12px; }
+  #giris form { background:#fff; border-radius:10px; padding:26px 28px; width:100%; max-width:360px; flex-direction:column; align-items:stretch; gap:14px; box-shadow:0 6px 24px #0005; }
+  #giris h2 { margin:0; font-size:20px; color:var(--yesil-koyu); }
+  #giris p { margin:0; font-size:14px; color:var(--ikincil); }
+  #giris .hata { color:var(--kirmizi); font-size:14px; min-height:20px; }
+  dialog { border:0; border-radius:10px; padding:0; width:min(900px, 94vw); box-shadow:0 8px 30px #0006; }
+  dialog::backdrop { background:#0007; }
+  dialog .ust { display:flex; align-items:center; justify-content:space-between; background:var(--yesil); color:#fff; padding:10px 16px; }
+  dialog .ust h2 { margin:0; font-size:17px; }
+  dialog .ust button { background:none; border:0; color:#fff; font-size:24px; cursor:pointer; }
+  dialog .govde { padding:16px; max-height:75vh; overflow:auto; }
+  dialog .alt { display:flex; justify-content:flex-end; gap:10px; padding:0 16px 16px; }
+  #soru_dialog { width:min(460px, 94vw); }
+  #soru_dialog .govde p { margin:0 0 12px; }
+  #soru_dialog input { width:100%; }
+  .makbuz h3 { margin:0 0 6px; }
+  @media (max-width:640px) {
+    main { padding:10px; } form label { flex-basis:100%; } input, select { width:100%; }
+    nav button { padding:10px 10px; }
+  }
+  @media print {
+    body * { visibility:hidden; } #yazdir_alani, #yazdir_alani * { visibility:visible; }
+    #yazdir_alani { position:absolute; left:0; top:0; width:100%; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>Siirt Fıstığı Alım ve Üretici Ödeme Sistemi</h1>
   <span id="oturum_bilgi"></span>
-  <button id="cikis_dugmesi" type="button">Çıkış</button>
+  <button id="cikis_dugmesi" type="button" hidden>Çıkış</button>
 </header>
-<div id="giris">
+
+<div id="giris" class="acik">
   <form id="giris_formu" autocomplete="on">
     <h2>Giriş yap</h2>
-    <span class="not">Rol, giriş yaptığınız hesaptan gelir.</span>
+    <p>Kullanıcı adınız ve şifrenizle girin. Yapabileceğiniz işlemler hesabınızın görevine göre açılır.</p>
     <label>Kullanıcı adı<input id="giris_kul" autocomplete="username" required></label>
     <label>Şifre<input id="giris_sifre" type="password" autocomplete="current-password" required></label>
-    <span class="hata" id="giris_hata"></span>
+    <span class="hata" id="giris_hata" role="alert"></span>
     <button class="is" type="submit">Giriş</button>
   </form>
 </div>
-<nav id="sekmeler"></nav>
+
+<nav id="sekmeler" role="tablist" aria-label="Bölümler"></nav>
 <main>
 
-<section id="ureticiler">
-  <div class="kart"><h3>Üretici kaydı <span class="not">(KANTAR / YONETICI)</span></h3>
-    <form data-gonder="uretici">
-      <label>TCKN<input name="tckn" required maxlength="11"></label>
-      <label>Ad<input name="ad" required></label>
-      <label>Soyad<input name="soyad" required></label>
-      <label>Telefon<input name="telefon"></label>
-      <label>Köy / İlçe<input name="koy_ilce"></label>
-      <label>IBAN<input name="iban" size="30"></label>
-      <button class="is">Kaydet</button>
-    </form></div>
-  <div class="kart"><h3>Üreticiler</h3><table id="t_ureticiler"></table></div>
-  <div class="kart"><h3>Üretici ekstresi</h3>
-    <form data-gonder="ekstre"><label>Üretici no<input name="id" required size="5"></label><button class="is">Getir</button></form>
-    <div id="ekstre"></div></div>
+<!-- ============================================================ ÜRETİCİLER -->
+<section id="ureticiler" role="tabpanel">
+  <div class="ikili">
+    <div class="kart" data-roller="KANTAR YONETICI MUHASEBE">
+      <h2>Yeni üretici</h2>
+      <p class="aciklama">Yıldızlı alanlar zorunludur. IBAN olmadan da kaydedilir, ama havale için gerekir.</p>
+      <form data-islem="uretici_kaydet">
+        <label class="zorunlu">TC kimlik no<input name="tckn" required inputmode="numeric" pattern="\d{11}" maxlength="11" title="11 haneli TC kimlik numarası"></label>
+        <label class="zorunlu">Ad<input name="ad" required></label>
+        <label class="zorunlu">Soyad<input name="soyad" required></label>
+        <label>Telefon<input name="telefon" inputmode="tel" placeholder="05xx xxx xx xx"></label>
+        <label>Köy / ilçe<input name="koy_ilce"></label>
+        <label>IBAN<input name="iban" size="30" placeholder="TR.." autocapitalize="characters"></label>
+        <button class="is">Kaydet</button>
+      </form>
+    </div>
+    <div class="kart" data-roller="KANTAR YONETICI MUHASEBE">
+      <h2>Üretici bilgilerini güncelle</h2>
+      <p class="aciklama">Üreticiyi seçin; mevcut bilgileri gelir, değiştirip kaydedin.</p>
+      <form data-islem="uretici_guncelle">
+        <label class="zorunlu tam">Üretici<select name="id" required data-liste="uretici_hepsi"></select></label>
+        <label>Telefon<input name="telefon" inputmode="tel"></label>
+        <label>Köy / ilçe<input name="koy_ilce"></label>
+        <label>IBAN<input name="iban" size="30" autocapitalize="characters"></label>
+        <label>ÇKS no<input name="cks_no"></label>
+        <label>Durum<select name="durum"><option value="AKTIF">Aktif</option><option value="PASIF">Pasif (yeni teslimat alınmaz)</option></select></label>
+        <label class="kutucuk"><input type="checkbox" name="kooperatif_ortagi"> Kooperatif ortağı</label>
+        <button class="is">Güncelle</button>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>Üreticiler</h2>
+    <div class="ust-bar"><label>Ara<input type="search" id="uretici_ara" placeholder="Ad, soyad, TC no ya da köy"></label></div>
+    <div class="tablo-kap"><table id="t_ureticiler" data-temizle></table></div>
+  </div>
 </section>
 
-<section id="fiyatlar">
-  <div class="kart"><h3>Günlük fiyat girişi <span class="not">(YONETICI)</span></h3>
-    <form data-gonder="fiyat">
-      <label>Tarih<input name="tarih" type="date" required></label>
-      <label>Sınıf<select name="sinif"><option>1</option><option>2</option><option>3</option></select></label>
-      <label>Fiyat (TL/kg)<input name="fiyat" required></label>
-      <label>Geçerlilik başlangıcı (boşsa 00:00)<input name="gecerlilik_baslangic" type="datetime-local"></label>
-      <button class="is">Kaydet</button>
-    </form>
-    <p class="not">Tartımdan sonra girilen fiyat, o tartıma uygulanmaz; tartım anında geçerli fiyat kullanılır (KURAL-F2, B-04).
-      O gün fiyatı olmayan teslimatlar FIYAT_BEKLIYOR durumuna geçer ve fiyat girildiğinde otomatik fiyatlanır (KURAL-F3, B-05).</p></div>
-  <div class="kart"><h3>Fiyatlar</h3><table id="t_fiyatlar"></table></div>
-</section>
-
-<section id="kantar">
-  <div class="kart"><h3>Teslimat aç <span class="not">(KANTAR)</span></h3>
-    <form data-gonder="teslimat">
-      <label>Üretici no<input name="uretici_id" required size="5"></label>
-      <label>Plaka<input name="plaka"></label>
-      <button class="is">Fiş aç</button>
-    </form></div>
-  <div class="kart"><h3>Tartım</h3>
-    <form data-gonder="brut"><label>Teslimat no<input name="id" required size="5"></label>
-      <label>Brüt (kg)<input name="kg" required></label><button class="is">Brüt tartım</button></form><br>
-    <form data-gonder="dara"><label>Teslimat no<input name="id" required size="5"></label>
-      <label>Dara (kg)<input name="kg" required></label><label>Çuval adedi<input name="cuval_adedi" value="0" size="5"></label>
-      <button class="is">Dara tartım</button></form></div>
-  <div class="kart"><h3>Teslimatlar</h3>
-    <form data-gonder="teslimat_filtre"><label>Durum<select name="durum"><option value="">(tümü)</option>
-      <option>ACIK</option><option>BRUT_TARTILDI</option><option>TARTILDI</option><option>FIYAT_BEKLIYOR</option>
-      <option>FIYATLANDI</option><option>ONAYLANDI</option><option>ODEMEDE</option><option>ODENDI</option>
-      <option>REDDEDILDI</option><option>IPTAL</option></select></label><button class="is ikincil">Listele</button></form>
-    <table id="t_teslimatlar"></table></div>
-</section>
-
-<section id="kalite">
-  <div class="kart"><h3>Kalite ölçümü <span class="not">(KALITE)</span></h3>
-    <form data-gonder="kalite">
-      <label>Teslimat no<input name="id" required size="5"></label>
-      <label>Nem %<input name="nem" required size="6"></label>
-      <label>Yabancı madde %<input name="yabanci_madde" required size="6"></label>
-      <label>Kapalı (çıtlamamış) %<input name="kapali_oran" required size="6"></label>
-      <label>Aflatoksin şüphesi<select name="aflatoksin_supheli"><option value="false">Hayır</option><option value="true">Evet</option></select></label>
+<!-- ============================================================ FİYATLAR -->
+<section id="fiyatlar" role="tabpanel">
+  <div class="kart" data-roller="YONETICI">
+    <h2>Günün fiyatını gir</h2>
+    <p class="aciklama">Her sınıf için ayrı fiyat girilir. Tartılan fıstık, tartıldığı andaki fiyatla hesaplanır; sonradan girilen fiyat önceki tartımları değiştirmez.</p>
+    <form data-islem="fiyat">
+      <label class="zorunlu">Tarih<input name="tarih" type="date" required></label>
+      <label class="zorunlu">Sınıf<select name="sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
+      <label class="zorunlu birim">Fiyat<input name="fiyat" required inputmode="decimal" placeholder="450,00"><span>TL/kg</span></label>
+      <label>Geçerli olduğu saat<input name="saat" type="time"></label>
       <button class="is">Kaydet</button>
     </form>
-    <p class="not">Sınıf: kapalı oranı ≤10 → 1, ≤25 → 2, ≤50 → 3, üstü RED. Fire = yabancı madde + (nem − %7 tolerans). Eşikler Parametreler sekmesindedir.</p></div>
-  <div class="kart"><h3>Onay / iptal <span class="not">(onay: YONETICI, kaliteyi giren kişi onaylayamaz)</span></h3>
-    <form data-gonder="onay"><label>Teslimat no<input name="id" required size="5"></label><button class="is">Onayla (stoka al)</button></form><br>
-    <form data-gonder="iptal"><label>Teslimat no<input name="id" required size="5"></label>
-      <label>Gerekçe<input name="gerekce" required size="30"></label><button class="is tehlike">İptal et</button></form></div>
-  <div class="kart"><h3>Teslimat geçmişi (denetim izi)</h3>
-    <form data-gonder="gecmis"><label>Teslimat no<input name="id" required size="5"></label><button class="is ikincil">Göster</button></form>
-    <table id="t_gecmis"></table></div>
+    <p class="bilgi">Saati boş bırakırsanız: günün ilk fiyatı gün başından (00:00), sonraki fiyatlar girildiği andan itibaren geçerli olur. Fiyatı henüz girilmemiş tartımlar, fiyat girilince kendiliğinden hesaplanır.</p>
+  </div>
+  <div class="kart">
+    <h2>Fiyatlar</h2>
+    <div class="ust-bar"><label>Tarih<input type="date" id="fiyat_tarih"></label>
+      <button class="is ikincil" type="button" id="fiyat_hepsi">Tüm tarihler</button></div>
+    <div class="tablo-kap"><table id="t_fiyatlar" data-temizle></table></div>
+  </div>
 </section>
 
-<section id="odeme">
-  <div class="kart"><h3>Avans <span class="not">(MUHASEBE)</span></h3>
-    <form data-gonder="avans"><label>Üretici no<input name="uretici_id" required size="5"></label>
-      <label>Tutar (TL)<input name="tutar" required></label><label>Açıklama<input name="aciklama"></label>
-      <button class="is">Avans ver</button></form></div>
-  <div class="kart"><h3>Ödeme hazırla <span class="not">(MUHASEBE)</span></h3>
-    <form data-gonder="odeme"><label>Üretici no<input name="uretici_id" required size="5"></label>
-      <label>Yöntem<select name="yontem"><option>HAVALE</option><option>NAKIT</option></select></label>
-      <button class="is">Hazırla</button></form>
-    <p class="not">Onaylı ve ödenmemiş tüm teslimatlar alınır; stopaj, borsa tescil ve SGK kesilir, açık avanslar FIFO mahsup edilir.</p></div>
-  <div class="kart"><h3>Ödeme işlemleri</h3>
-    <form data-gonder="odeme_islem"><label>Ödeme no<input name="id" required size="5"></label>
-      <label>İşlem<select name="islem"><option value="onay">Onayla (YONETICI)</option><option value="gonder">Bankaya gönder</option>
-        <option value="sonuc_ok">Sonuç: başarılı</option><option value="sonuc_hata">Sonuç: başarısız</option>
-        <option value="iptal">İptal</option><option value="getir">Görüntüle</option><option value="makbuz">Makbuz</option></select></label>
-      <button class="is">Uygula</button></form>
-    <pre id="odeme_cikti">—</pre></div>
+<!-- ============================================================ KANTAR -->
+<section id="kantar" role="tabpanel">
+  <div class="ikili" data-roller="KANTAR">
+    <div class="kart">
+      <h2>1. Fiş aç</h2>
+      <p class="aciklama">Üretici kantara geldiğinde önce fiş açılır.</p>
+      <form data-islem="fis_ac">
+        <label class="zorunlu tam">Üretici<select name="uretici_id" required data-liste="uretici_aktif"></select></label>
+        <label>Araç plakası<input name="plaka" placeholder="56 AB 123" autocapitalize="characters"></label>
+        <button class="is">Fiş aç</button>
+      </form>
+    </div>
+    <div class="kart">
+      <h2>2. Dolu araç tartımı (brüt)</h2>
+      <p class="aciklama">Araç yüklüyken tartılır.</p>
+      <form data-islem="brut">
+        <label class="zorunlu tam">Fiş<select name="id" required data-teslimat="ACIK"></select></label>
+        <label class="zorunlu birim">Ağırlık<input name="kg" required inputmode="decimal" placeholder="6.200"><span>kg</span></label>
+        <button class="is">Kaydet</button>
+      </form>
+    </div>
+    <div class="kart">
+      <h2>3. Boş araç tartımı (dara)</h2>
+      <p class="aciklama">Fıstık boşaltıldıktan sonra araç tartılır. Net ağırlık kendiliğinden hesaplanır; çuvalların ağırlığı da düşülür.</p>
+      <form data-islem="dara">
+        <label class="zorunlu tam">Fiş<select name="id" required data-teslimat="BRUT_TARTILDI"></select></label>
+        <label class="zorunlu birim">Ağırlık<input name="kg" required inputmode="decimal" placeholder="1.100"><span>kg</span></label>
+        <label>Çuval sayısı<input name="cuval_adedi" type="number" min="0" step="1" value="0"></label>
+        <button class="is">Kaydet</button>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>Teslimatlar</h2>
+    <div class="ust-bar">
+      <label>Ara<input type="search" id="teslimat_ara" placeholder="Fiş no, üretici ya da plaka"></label>
+      <label>Durum<select id="teslimat_durum"><option value="">Hepsi</option></select></label>
+    </div>
+    <div class="tablo-kap"><table id="t_teslimatlar" data-temizle></table></div>
+  </div>
 </section>
 
-<section id="stok">
-  <div class="kart"><h3>Depo stoku</h3><table id="t_stok"></table></div>
-  <div class="kart"><h3>Stok çıkışı <span class="not">(DEPO)</span></h3>
-    <form data-gonder="stok_cikis"><label>Sınıf<select name="sinif"><option>1</option><option>2</option><option>3</option></select></label>
-      <label>Kg<input name="kg" required></label>
-      <label>Gerekçe<select name="gerekce"><option>SATIS</option><option>SEVK</option><option>FIRE</option></select></label>
-      <button class="is">Çıkış yap</button></form></div>
+<!-- ============================================================ KALİTE & ONAY -->
+<section id="kalite" role="tabpanel">
+  <div class="ikili">
+    <div class="kart" data-roller="KALITE">
+      <h2>Kalite ölçümü</h2>
+      <p class="aciklama">Tartımı biten fiş için numune sonuçlarını girin.</p>
+      <form data-islem="kalite">
+        <label class="zorunlu tam">Fiş<select name="id" required data-teslimat="TARTILDI FIYAT_BEKLIYOR FIYATLANDI"></select></label>
+        <label class="zorunlu birim">Nem<input name="nem" required inputmode="decimal" placeholder="7,4"><span>%</span></label>
+        <label class="zorunlu birim">Yabancı madde<input name="yabanci_madde" required inputmode="decimal" placeholder="0,8"><span>%</span></label>
+        <label class="zorunlu birim">Kapalı (çıtlamamış)<input name="kapali_oran" required inputmode="decimal" placeholder="5"><span>%</span></label>
+        <label class="zorunlu">Aflatoksin şüphesi<select name="aflatoksin_supheli"><option value="false">Yok</option><option value="true">Var</option></select></label>
+        <button class="is">Kaydet</button>
+      </form>
+      <p class="bilgi" id="kalite_kurallari"></p>
+    </div>
+    <div class="kart" data-roller="KANTAR YONETICI">
+      <h2>Teslimatı iptal et</h2>
+      <p class="aciklama">Yanlış açılan ya da vazgeçilen fiş iptal edilir. Onaylanmış bir teslimatı yalnızca yönetici iptal edebilir.</p>
+      <form data-islem="teslimat_iptal">
+        <label class="zorunlu tam">Fiş<select name="id" required data-teslimat="ACIK BRUT_TARTILDI TARTILDI FIYAT_BEKLIYOR FIYATLANDI ONAYLANDI"></select></label>
+        <label class="zorunlu tam">Gerekçe<input name="gerekce" required placeholder="Örn. yanlış üreticiye açıldı"></label>
+        <button class="is tehlike">İptal et</button>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>Onay bekleyen teslimatlar</h2>
+    <p class="aciklama">Fiyatlanmış teslimatlar yönetici onayıyla depoya alınır. Kaliteyi giren kişi aynı teslimatı onaylayamaz.</p>
+    <div class="tablo-kap"><table id="t_onay" data-temizle></table></div>
+  </div>
+  <div class="kart">
+    <h2>Kalite bekleyen ve fiyat bekleyen teslimatlar</h2>
+    <div class="tablo-kap"><table id="t_kalite_bekleyen" data-temizle></table></div>
+  </div>
 </section>
 
-<section id="raporlar">
-  <div class="kart"><h3>Günlük rapor</h3>
-    <form data-gonder="rapor"><label>Tarih<input name="tarih" type="date" required></label><button class="is">Getir</button></form>
-    <div id="rapor"></div></div>
+<!-- ============================================================ AVANS & ÖDEME -->
+<section id="odeme" role="tabpanel">
+  <div class="ikili" data-roller="MUHASEBE">
+    <div class="kart">
+      <h2>Avans ver</h2>
+      <p class="aciklama">Verilen avans, üreticinin sonraki ödemelerinden en eskisinden başlayarak düşülür.</p>
+      <form data-islem="avans">
+        <label class="zorunlu tam">Üretici<select name="uretici_id" required data-liste="uretici_aktif"></select></label>
+        <label class="zorunlu birim">Tutar<input name="tutar" required inputmode="decimal" placeholder="20.000"><span>TL</span></label>
+        <label>Açıklama<input name="aciklama"></label>
+        <button class="is">Avans ver</button>
+      </form>
+    </div>
+    <div class="kart">
+      <h2>Ödeme hazırla</h2>
+      <p class="aciklama">Üreticinin onaylı ve henüz ödenmemiş bütün teslimatları alınır; stopaj, borsa tescil ve SGK kesilir, açık avans düşülür.</p>
+      <form data-islem="odeme_hazirla">
+        <label class="zorunlu tam">Üretici<select name="uretici_id" required data-liste="uretici_hepsi"></select></label>
+        <label class="zorunlu">Ödeme şekli<select name="yontem"><option value="HAVALE">Havale</option><option value="NAKIT">Nakit</option></select></label>
+        <button class="is">Hazırla</button>
+      </form>
+    </div>
+  </div>
+  <div class="kart">
+    <h2>Ödemeler</h2>
+    <p class="aciklama">Sıra: hazırlandı → yönetici onayı → bankaya gönderildi → sonuç. Hazırlayan kişi ödemeyi onaylayamaz.</p>
+    <div class="ust-bar"><label>Durum<select id="odeme_durum"><option value="">Hepsi</option></select></label></div>
+    <div class="tablo-kap"><table id="t_odemeler" data-temizle></table></div>
+  </div>
 </section>
 
-<section id="parametreler">
-  <div class="kart"><h3>Parametreler <span class="not">(değiştirme: YONETICI; değerler 05_Is_Kurallari.md ile aynı)</span></h3>
-    <table id="t_param"></table>
-    <form data-gonder="param" style="margin-top:10px"><label>Parametre<select name="ad" id="param_ad"></select></label>
-      <label>Yeni değer<input name="deger" required></label><button class="is">Güncelle</button></form></div>
+<!-- ============================================================ DEPO -->
+<section id="stok" role="tabpanel">
+  <div class="kart">
+    <h2>Depo stoku</h2>
+    <div id="stok_ozet" data-temizle></div>
+  </div>
+  <div class="kart" data-roller="DEPO">
+    <h2>Stok çıkışı</h2>
+    <p class="aciklama">Satış, sevk ya da fire için depodan çıkış yapılır. Depodakinden fazlası çıkarılamaz.</p>
+    <form data-islem="stok_cikis">
+      <label class="zorunlu">Sınıf<select name="sinif" id="cikis_sinif"><option value="1">1. sınıf</option><option value="2">2. sınıf</option><option value="3">3. sınıf</option></select></label>
+      <label class="zorunlu birim">Miktar<input name="kg" required inputmode="decimal"><span>kg</span></label>
+      <label class="zorunlu">Neden<select name="gerekce"><option value="SATIS">Satış</option><option value="SEVK">Sevk</option><option value="FIRE">Fire</option></select></label>
+      <label>Açıklama<input name="aciklama"></label>
+      <button class="is">Çıkış yap</button>
+    </form>
+    <p class="bilgi" id="cikis_mevcut"></p>
+  </div>
+</section>
+
+<!-- ============================================================ RAPORLAR -->
+<section id="raporlar" role="tabpanel">
+  <div class="kart">
+    <h2>Günlük alım raporu</h2>
+    <div class="ust-bar"><label>Tarih<input type="date" id="rapor_tarih"></label></div>
+    <div id="rapor" data-temizle></div>
+  </div>
+</section>
+
+<!-- ============================================================ AYARLAR -->
+<section id="parametreler" role="tabpanel">
+  <div class="kart">
+    <h2>Ayarlar</h2>
+    <p class="aciklama">Kalite sınırları, kesinti oranları ve kapasiteler. Yalnızca yönetici değiştirebilir; değişiklik sonraki işlemlerden itibaren geçerlidir.</p>
+    <div class="tablo-kap"><table id="t_param" data-temizle></table></div>
+  </div>
+  <div class="kart" data-roller="YONETICI">
+    <h2>Ayarı değiştir</h2>
+    <form data-islem="parametre">
+      <label class="zorunlu">Ayar<select name="ad" id="param_ad"></select></label>
+      <label class="zorunlu birim">Yeni değer<input name="deger" id="param_deger" required inputmode="decimal"><span id="param_birim"></span></label>
+      <button class="is">Kaydet</button>
+    </form>
+  </div>
 </section>
 </main>
-<div id="mesaj"></div>
+
+<dialog id="pencere" aria-labelledby="pencere_baslik">
+  <div class="ust"><h2 id="pencere_baslik"></h2><button type="button" aria-label="Kapat" data-kapat>×</button></div>
+  <div class="govde" id="pencere_govde"></div>
+  <div class="alt"><button class="is ikincil" type="button" id="pencere_yazdir" hidden>Yazdır</button>
+    <button class="is" type="button" data-kapat>Kapat</button></div>
+</dialog>
+<dialog id="soru_dialog" aria-labelledby="soru_baslik">
+  <form method="dialog" id="soru_formu">
+    <div class="ust"><h2 id="soru_baslik"></h2></div>
+    <div class="govde"><p id="soru_metin"></p><label id="soru_etiket_kap" hidden><span id="soru_etiket"></span><input id="soru_girdi"></label></div>
+    <div class="alt"><button class="is ikincil" type="button" id="soru_vazgec">Vazgeç</button><button class="is" id="soru_evet">Evet</button></div>
+  </form>
+</dialog>
+<div id="yazdir_alani" hidden></div>
+<div id="bildirim" aria-live="polite"></div>
 
 <script>
-const SEKMELER = [["ureticiler","Üreticiler"],["fiyatlar","Fiyatlar"],["kantar","Kantar"],["kalite","Kalite & Onay"],
-                  ["odeme","Avans & Ödeme"],["stok","Depo"],["raporlar","Raporlar"],["parametreler","Parametreler"]];
+"use strict";
+// ------------------------------------------------------------------ sözlükler
+const ROL_AD = {KANTAR: "Kantar görevlisi", KALITE: "Kalite uzmanı", YONETICI: "Yönetici", MUHASEBE: "Muhasebe", DEPO: "Depo sorumlusu"};
+const ILK_SEKME = {KANTAR: "kantar", KALITE: "kalite", YONETICI: "kalite", MUHASEBE: "odeme", DEPO: "stok"};
+const TESLIMAT_DURUM = {
+  ACIK: ["Fiş açık (tartım bekliyor)", "surec"], BRUT_TARTILDI: ["Dolu tartıldı (boş tartım bekliyor)", "surec"],
+  TARTILDI: ["Tartıldı (kalite bekliyor)", "bekle"], FIYAT_BEKLIYOR: ["Fiyat bekliyor", "bekle"],
+  FIYATLANDI: ["Fiyatlandı (onay bekliyor)", "bekle"], ONAYLANDI: ["Onaylandı (depoda)", "iyi"],
+  ODEMEDE: ["Ödeme sürecinde", "surec"], ODENDI: ["Ödendi", "iyi"], REDDEDILDI: ["Reddedildi", "kotu"], IPTAL: ["İptal edildi", "kotu"]};
+const ODEME_DURUM = {HAZIRLANDI: ["Hazırlandı (onay bekliyor)", "bekle"], ONAYLANDI: ["Onaylandı (gönderilecek)", "surec"],
+  GONDERILDI: ["Bankaya gönderildi", "surec"], BASARISIZ: ["Başarısız", "kotu"], TAMAMLANDI: ["Tamamlandı", "iyi"], IPTAL: ["İptal edildi", "kotu"]};
+const URETICI_DURUM = {AKTIF: ["Aktif", "iyi"], PASIF: ["Pasif", "kotu"]};
+const HEPSI_DURUM = {...TESLIMAT_DURUM, ...ODEME_DURUM, ...URETICI_DURUM};
+const RED_AD = {NEM: "nem çok yüksek", YABANCI_MADDE: "yabancı madde çok fazla", KAPALI_ORAN: "kapalı fıstık oranı çok yüksek", AFLATOKSIN: "aflatoksin şüphesi"};
+const OLAY_AD = {ac: "Fiş açıldı", brut_tartim: "Dolu araç tartıldı", dara_tartim: "Boş araç tartıldı", kalite: "Kalite ölçüldü",
+  fiyat: "Fiyatlandı", onay: "Onaylandı", iptal: "İptal edildi", odemeye_al: "Ödemeye alındı", odeme_tamam: "Ödendi",
+  odeme_iptal: "Ödeme iptal edildi", kayit: "Kaydedildi", durum: "Durumu değişti", iban: "IBAN değişti", telefon: "Telefon değişti",
+  koy_ilce: "Köy/ilçe değişti", cks_no: "ÇKS no değişti", kooperatif_ortagi: "Kooperatif ortaklığı değişti",
+  hazirla: "Hazırlandı", gonder: "Bankaya gönderildi", basarili: "Başarıyla ödendi", basarisiz: "Ödeme başarısız"};
+const GEREKCE_AD = {SATIS: "Satış", SEVK: "Sevk", FIRE: "Fire"};
+const YONTEM_AD = {HAVALE: "Havale", NAKIT: "Nakit", MAHSUP: "Avanstan mahsup"};
+const PARAM = {
+  NEM_TOLERANS: ["Nem toleransı (bunun üstü fireye eklenir)", "%"], NEM_RED_ESIGI: ["Nem ret sınırı", "%"],
+  YABANCI_MADDE_RED_ESIGI: ["Yabancı madde ret sınırı", "%"], SINIF1_KAPALI_UST: ["1. sınıf için en çok kapalı oranı", "%"],
+  SINIF2_KAPALI_UST: ["2. sınıf için en çok kapalı oranı", "%"], SINIF3_KAPALI_UST: ["3. sınıf için en çok kapalı oranı", "%"],
+  CUVAL_DARA_KG: ["Bir çuvalın ağırlığı", "kg"], KANTAR_AZAMI_KG: ["Kantarın tartabileceği en çok ağırlık", "kg"],
+  ASGARI_NET_KG: ["En az net ağırlık", "kg"], STOPAJ_ORANI: ["Stopaj kesintisi", "%"], BORSA_TESCIL_ORANI: ["Borsa tescil kesintisi", "%"],
+  SGK_KESINTI_ORANI: ["SGK kesintisi", "%"], NAKIT_ODEME_UST_LIMIT: ["Nakit ödeme üst sınırı", "TL"], DEPO_KAPASITE_KG: ["Depo kapasitesi", "kg"]};
+// Hangi rol hangi işlemi yapabilir (İş kuralları §10)
+const YETKI = {teslimat_onay: ["YONETICI"], odeme_onay: ["YONETICI"], odeme_gonder: ["MUHASEBE"], odeme_sonuc: ["MUHASEBE"],
+  odeme_iptal: ["YONETICI", "MUHASEBE"]};
+const SEKMELER = [["ureticiler", "Üreticiler"], ["fiyatlar", "Fiyatlar"], ["kantar", "Kantar"], ["kalite", "Kalite ve onay"],
+  ["odeme", "Avans ve ödeme"], ["stok", "Depo"], ["raporlar", "Raporlar"], ["parametreler", "Ayarlar"]];
+
+// ------------------------------------------------------------------ yardımcılar
 const $ = s => document.querySelector(s);
-const nav = $("#sekmeler");
-SEKMELER.forEach(([id, ad], i) => {
-  const b = document.createElement("button"); b.textContent = ad;
-  b.onclick = () => sekme(id); b.dataset.id = id; nav.appendChild(b);
-});
-function sekme(id) {
-  document.querySelectorAll("section").forEach(s => s.classList.toggle("secili", s.id === id));
-  nav.querySelectorAll("button").forEach(b => b.classList.toggle("secili", b.dataset.id === id));
-  yenile(id);
+const $$ = s => [...document.querySelectorAll(s)];
+const kacis = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const sayi = (x, ondalik) => x === null || x === undefined || x === "" ? "—"
+  : Number(x).toLocaleString("tr-TR", {minimumFractionDigits: ondalik, maximumFractionDigits: ondalik});
+const para = x => x === null || x === undefined ? "—" : sayi(x, 2) + " TL";
+const kg = x => x === null || x === undefined ? "—" : sayi(x, Number(x) % 1 ? 1 : 0) + " kg";
+const yuzde = x => x === null || x === undefined ? "—" : "%" + sayi(x, Number(x) % 1 ? 1 : 0);
+function tarihSaat(z, sadeceTarih) {
+  if (!z) return "—";
+  const [t, s] = String(z).split("T"); const [y, a, g] = t.split("-");
+  return `${g}.${a}.${y}` + (s && !sadeceTarih ? " " + s.slice(0, 5) : "");
 }
+const saat = z => z ? String(z).split("T")[1]?.slice(0, 5) || "" : "";
+const rozet = (d, sozluk = HEPSI_DURUM) => { const [ad, sinif] = sozluk[d] || [d, ""]; return `<span class="rozet ${sinif}">${kacis(ad)}</span>`; };
+const sinifAd = s => s === "RED" ? "Ret" : s ? `${s}. sınıf` : "—";
+// Türkçe sayı girişi: "6.200" → 6200, "7,4" → 7.4, "1.250,50" → 1250.50
+function sayiOku(s) {
+  s = String(s).trim().replace(/\s/g, "");
+  if (s.includes(",")) return s.replace(/\./g, "").replace(",", ".");
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
+  return s;
+}
+const bugun = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+function tablo(el, basliklar, satirlar, bosMetin) {
+  el.innerHTML = "<thead><tr>" + basliklar.map(([b, s]) => `<th class="${s ? "sayi" : ""}" scope="col">${b}</th>`).join("") + "</tr></thead><tbody>" +
+    (satirlar.length ? satirlar.map(r => `<tr${r.sinif ? ` class="${r.sinif}"` : ""}>` + r.map((h, i) => `<td class="${basliklar[i][1] ? "sayi" : ""}">${h}</td>`).join("") + "</tr>").join("")
+      : `<tr><td colspan="${basliklar.length}" class="bos">${kacis(bosMetin || "Kayıt yok")}</td></tr>`) + "</tbody>";
+}
+function bildir(metin, hata) {
+  const d = document.createElement("div"); d.className = hata ? "hata" : "tamam"; d.setAttribute("role", hata ? "alert" : "status");
+  d.innerHTML = `${kacis(metin)}<button type="button" aria-label="Kapat">×</button>`;
+  d.querySelector("button").onclick = () => d.remove();
+  $("#bildirim").appendChild(d); setTimeout(() => d.remove(), hata ? 10000 : 6000);
+}
+// Sunucunun mesajındaki durum kodlarını Türkçe adlarıyla değiştirir
+function mesajiSadelestir(j) {
+  if (!j) return "Beklenmeyen bir hata oluştu.";
+  if (j.hata_kodu === "YETKISIZ") return "Bu işlem için yetkiniz yok.";
+  return String(j.mesaj || j.hata_kodu).replace(/'([A-Z_]+)'/g, (m, k) => HEPSI_DURUM[k] ? `"${HEPSI_DURUM[k][0]}"` : ROL_AD[k] || m);
+}
+let tamamGorunum = {};
+function pencereAc(baslik, html, yazdirilabilir) {
+  $("#pencere_baslik").textContent = baslik; $("#pencere_govde").innerHTML = html;
+  $("#pencere_yazdir").hidden = !yazdirilabilir; $("#pencere").showModal();
+}
+$$("[data-kapat]").forEach(b => b.onclick = () => $("#pencere").close());
+$("#pencere_yazdir").onclick = () => { const a = $("#yazdir_alani"); a.innerHTML = $("#pencere_govde").innerHTML; a.hidden = false; window.print(); a.hidden = true; };
+// Onay sorusu / metin sorusu (iptal gerekçesi gibi)
+function sor(baslik, metin, {etiket, evet = "Evet", tehlike = false} = {}) {
+  return new Promise(coz => {
+    $("#soru_baslik").textContent = baslik; $("#soru_metin").textContent = metin;
+    $("#soru_etiket_kap").hidden = !etiket; $("#soru_etiket").textContent = etiket || ""; $("#soru_girdi").value = "";
+    $("#soru_girdi").required = !!etiket;
+    $("#soru_evet").textContent = evet; $("#soru_evet").className = "is" + (tehlike ? " tehlike" : "");
+    const d = $("#soru_dialog");
+    const bitir = deger => { d.close(); $("#soru_formu").onsubmit = null; coz(deger); };
+    $("#soru_vazgec").onclick = () => bitir(null);
+    d.oncancel = e => { e.preventDefault(); bitir(null); };
+    $("#soru_formu").onsubmit = e => { e.preventDefault(); bitir(etiket ? $("#soru_girdi").value.trim() : true); };
+    d.showModal(); (etiket ? $("#soru_girdi") : $("#soru_evet")).focus();
+  });
+}
+
+// ------------------------------------------------------------------ oturum ve istekler
 let anahtar = sessionStorage.getItem("oturum_anahtari");
-function girisGoster() {
-  anahtar = null; sessionStorage.removeItem("oturum_anahtari");
-  $("#oturum_bilgi").textContent = ""; $("#giris").classList.add("acik"); $("#giris_kul").focus();
+let oturum = null;
+const veri = {ureticiler: [], teslimatlar: [], parametreler: {}, stok: null};
+async function istek(yontem, yol, govde) {
+  if (!anahtar) { girisGoster(); throw new Error("Önce giriş yapın."); }
+  let r;
+  try {
+    r = await fetch(yol, {method: yontem, headers: {"Content-Type": "application/json", "Authorization": "Bearer " + anahtar},
+      body: govde ? JSON.stringify(govde) : undefined});
+  } catch { throw new Error("Sunucuya ulaşılamadı. Site penceresinin açık olduğundan emin olun."); }
+  const j = await r.json().catch(() => null);
+  if (r.status === 401) { girisGoster("Oturumunuz sona erdi, lütfen yeniden giriş yapın."); throw new Error("Oturum sona erdi."); }
+  if (!r.ok) throw new Error(mesajiSadelestir(j));
+  return j;
 }
-function oturumuGoster(o) {
-  $("#oturum_bilgi").textContent = `${o.kullanici} · ${o.rol}`; $("#giris").classList.remove("acik");
+const yetkili = (...roller) => oturum && roller.includes(oturum.rol);
+function girisGoster(mesaj) {
+  anahtar = null; oturum = null; sessionStorage.removeItem("oturum_anahtari");
+  $$("[data-temizle]").forEach(e => e.innerHTML = ""); $$("[data-liste], [data-teslimat]").forEach(e => e.innerHTML = "");
+  Object.assign(veri, {ureticiler: [], teslimatlar: [], parametreler: {}, stok: null});
+  if ($("#pencere").open) $("#pencere").close();
+  $("#oturum_bilgi").textContent = ""; $("#cikis_dugmesi").hidden = true;
+  $("#giris_hata").textContent = mesaj || ""; $("#giris").classList.add("acik"); $("#giris_kul").focus();
+}
+function oturumuAc(o) {
+  oturum = o;
+  $("#oturum_bilgi").textContent = `${o.kullanici} — ${ROL_AD[o.rol] || o.rol}`; $("#cikis_dugmesi").hidden = false;
+  $("#giris").classList.remove("acik");
+  $$("[data-roller]").forEach(e => e.hidden = !e.dataset.roller.split(" ").includes(o.rol));
+  sekme(ILK_SEKME[o.rol] || "ureticiler");
 }
 $("#giris_formu").addEventListener("submit", async e => {
   e.preventDefault(); $("#giris_hata").textContent = "";
-  const r = await fetch("/oturum", {method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({kullanici: $("#giris_kul").value.trim(), sifre: $("#giris_sifre").value})});
-  const j = await r.json().catch(() => null);
-  $("#giris_sifre").value = "";
-  if (!r.ok) { $("#giris_hata").textContent = j ? j.mesaj : `HTTP ${r.status}`; return; }
-  anahtar = j.anahtar; sessionStorage.setItem("oturum_anahtari", anahtar);
-  oturumuGoster(j); sekme(document.querySelector("section.secili")?.id || "ureticiler");
+  const dugme = e.target.querySelector("button"); dugme.disabled = true;
+  try {
+    const r = await fetch("/oturum", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({kullanici: $("#giris_kul").value.trim(), sifre: $("#giris_sifre").value})});
+    const j = await r.json().catch(() => null);
+    if (!r.ok) { $("#giris_hata").textContent = j ? j.mesaj : "Giriş yapılamadı."; return; }
+    anahtar = j.anahtar; sessionStorage.setItem("oturum_anahtari", anahtar);
+    $("#giris_sifre").value = ""; oturumuAc(j);
+  } catch { $("#giris_hata").textContent = "Sunucuya ulaşılamadı. Site penceresinin açık olduğundan emin olun."; }
+  finally { dugme.disabled = false; $("#giris_sifre").value = ""; }
 });
 $("#cikis_dugmesi").onclick = async () => {
   if (anahtar) await fetch("/oturum/kapat", {method: "POST", headers: {"Authorization": "Bearer " + anahtar}}).catch(() => null);
   girisGoster();
 };
 
-function goster(metin, hata) {
-  const m = $("#mesaj"); m.textContent = metin; m.className = hata ? "hata" : "tamam"; m.style.display = "block";
-  clearTimeout(goster.z); goster.z = setTimeout(() => m.style.display = "none", hata ? 7000 : 3000);
+// ------------------------------------------------------------------ sekmeler
+const nav = $("#sekmeler");
+SEKMELER.forEach(([id, ad]) => {
+  const b = document.createElement("button"); b.textContent = ad; b.type = "button";
+  b.setAttribute("role", "tab"); b.setAttribute("aria-controls", id); b.dataset.id = id;
+  b.onclick = () => sekme(id); nav.appendChild(b);
+});
+let acikSekme = "ureticiler";
+function sekme(id) {
+  acikSekme = id;
+  $$("main > section").forEach(s => s.classList.toggle("secili", s.id === id));
+  nav.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+  yenile(id);
 }
-async function istek(yontem, yol, govde) {
-  if (!anahtar) { girisGoster(); throw new Error("Önce giriş yapın"); }
-  const r = await fetch(yol, {method: yontem, headers: {"Content-Type":"application/json",
-    "Authorization": "Bearer " + anahtar}, body: govde ? JSON.stringify(govde) : undefined});
-  const j = await r.json().catch(() => null);
-  if (r.status === 401) { girisGoster(); throw new Error(j ? j.mesaj : "Giriş gerekli"); }
-  if (!r.ok) { const e = new Error(j ? `${j.hata_kodu}: ${j.mesaj}` : `HTTP ${r.status}`); throw e; }
-  return j;
+
+// ------------------------------------------------------------------ veri yükleme
+async function ureticileriYukle() { veri.ureticiler = await istek("GET", "/ureticiler"); listeleriDoldur(); }
+async function teslimatlariYukle() { veri.teslimatlar = await istek("GET", "/teslimatlar"); teslimatSecimleriniDoldur(); }
+const ureticiAdi = id => { const u = veri.ureticiler.find(x => x.id === id); return u ? `${u.ad} ${u.soyad}` : `Üretici ${id}`; };
+function listeleriDoldur() {
+  const sirali = [...veri.ureticiler].sort((a, b) => (a.ad + a.soyad).localeCompare(b.ad + b.soyad, "tr"));
+  $$("[data-liste]").forEach(s => {
+    const onceki = s.value;
+    const liste = s.dataset.liste === "uretici_aktif" ? sirali.filter(u => u.durum === "AKTIF") : sirali;
+    s.innerHTML = `<option value="">— Üretici seçin —</option>` + liste.map(u =>
+      `<option value="${u.id}">${kacis(u.ad + " " + u.soyad)} · TC …${kacis(String(u.tckn).slice(-4))}${u.koy_ilce ? " · " + kacis(u.koy_ilce) : ""}${u.durum === "PASIF" ? " (pasif)" : ""}</option>`).join("");
+    if (liste.some(u => String(u.id) === onceki)) s.value = onceki;
+  });
 }
-const kacis = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const durum = d => `<span class="durum ${kacis(d)}">${kacis(d)}</span>`;
-function tablo(el, basliklar, satirlar) {
-  el.innerHTML = "<tr>" + basliklar.map(([b, s]) => `<th class="${s ? "sayi" : ""}">${b}</th>`).join("") + "</tr>" +
-    (satirlar.length ? satirlar.map(r => "<tr>" + r.map((h, i) => `<td class="${basliklar[i][1] ? "sayi" : ""}">${h}</td>`).join("") + "</tr>").join("")
-                     : `<tr><td colspan="${basliklar.length}" class="not">Kayıt yok</td></tr>`);
+function teslimatSecimleriniDoldur(secilecek) {
+  $$("[data-teslimat]").forEach(s => {
+    const onceki = secilecek && s.dataset.teslimat.split(" ").includes(secilecek.durum) ? String(secilecek.id) : s.value;
+    let durumlar = s.dataset.teslimat.split(" ");
+    if (s.closest("form").dataset.islem === "teslimat_iptal" && !yetkili("YONETICI")) durumlar = durumlar.filter(d => d !== "ONAYLANDI");
+    const liste = veri.teslimatlar.filter(t => durumlar.includes(t.durum)).sort((a, b) => b.id - a.id);
+    s.innerHTML = liste.length ? `<option value="">— Fiş seçin —</option>` + liste.map(t =>
+      `<option value="${t.id}">${kacis(t.fis_no)} · ${kacis(ureticiAdi(t.uretici_id))}${t.plaka ? " · " + kacis(t.plaka) : ""}${t.net_kg ? " · net " + kg(t.net_kg) : ""} · ${kacis((TESLIMAT_DURUM[t.durum] || [t.durum])[0])}</option>`).join("")
+      : `<option value="">Bu adımda bekleyen fiş yok</option>`;
+    if (liste.some(t => String(t.id) === onceki)) s.value = onceki;
+  });
 }
-const saat = z => z ? kacis(z.replace("T", " ").slice(0, 16)) : "";
 
 async function yenile(id) {
   try {
-    if (id === "ureticiler") {
-      const l = await istek("GET", "/ureticiler");
-      tablo($("#t_ureticiler"), [["No"],["TCKN"],["Ad Soyad"],["Köy/İlçe"],["IBAN"],["Durum"]],
-        l.map(u => [u.id, kacis(u.tckn), kacis(u.ad + " " + u.soyad), kacis(u.koy_ilce), kacis(u.iban), durum(u.durum)]));
-    } else if (id === "fiyatlar") {
-      const l = await istek("GET", "/fiyatlar");
-      tablo($("#t_fiyatlar"), [["Tarih"],["Sınıf"],["Fiyat",1],["Geçerlilik"],["Giren"]],
-        l.map(f => [kacis(f.tarih), kacis(f.sinif), kacis(f.fiyat), saat(f.gecerlilik), kacis(f.giren)]));
-    } else if (id === "kantar") {
-      await teslimatlar("");
-    } else if (id === "stok") {
-      const s = await istek("GET", "/stok");
-      tablo($("#t_stok"), [["Sınıf"],["Kg",1]],
-        [...Object.entries(s.siniflar).map(([k, v]) => [kacis(k), kacis(v)]),
-         ["<b>Toplam</b>", `<b>${kacis(s.toplam_kg)}</b>`], ["Kapasite", kacis(s.kapasite_kg)], ["Doluluk %", kacis(s.doluluk_yuzde)]]);
-    } else if (id === "parametreler") {
-      const p = await istek("GET", "/parametreler");
-      tablo($("#t_param"), [["Parametre"],["Değer",1]], Object.entries(p).map(([k, v]) => [kacis(k), kacis(v)]));
-      $("#param_ad").innerHTML = Object.keys(p).map(k => `<option>${kacis(k)}</option>`).join("");
-    }
-  } catch (e) { goster(e.message, true); }
-}
-async function teslimatlar(d) {
-  const l = await istek("GET", "/teslimatlar" + (d ? "?durum=" + encodeURIComponent(d) : ""));
-  tablo($("#t_teslimatlar"), [["No"],["Fiş"],["Üretici"],["Durum"],["Brüt",1],["Dara",1],["Net",1],["Sınıf"],["Fire",1],["Esas kg",1],["Fiyat",1],["Tutar",1]],
-    l.map(t => [t.id, kacis(t.fis_no), t.uretici_id, durum(t.durum), kacis(t.brut_kg), kacis(t.dara_kg), kacis(t.net_kg),
-                kacis(t.sinif), kacis(t.fire_kg), kacis(t.odemeye_esas_kg), kacis(t.birim_fiyat), kacis(t.tutar)]));
+    if (!veri.ureticiler.length || ["ureticiler", "kantar", "odeme", "kalite"].includes(id)) await ureticileriYukle();
+    if (id === "ureticiler") ureticiTablosu();
+    else if (id === "fiyatlar") await fiyatTablosu();
+    else if (id === "kantar") { await teslimatlariYukle(); teslimatTablosu(); }
+    else if (id === "kalite") { await parametreleriYukle(); await teslimatlariYukle(); kaliteTablolari(); }
+    else if (id === "odeme") await odemeTablosu();
+    else if (id === "stok") await stokGoster();
+    else if (id === "raporlar") await raporGoster();
+    else if (id === "parametreler") { await parametreleriYukle(); parametreTablosu(); }
+  } catch (e) { bildir(e.message, true); }
 }
 
-const ISLEMLER = {
-  uretici: v => istek("POST", "/ureticiler", v).then(r => `Üretici kaydedildi (no ${r.id})`),
-  ekstre: async v => {
-    const e = await istek("GET", `/ureticiler/${v.id}/ekstre`);
-    $("#ekstre").innerHTML = `<p><b>${kacis(e.uretici.ad)} ${kacis(e.uretici.soyad)}</b> — hak ediş ${kacis(e.toplam_hak_edis)} TL,
-      avans ${kacis(e.toplam_avans)} TL, kalan avans borcu ${kacis(e.kalan_avans_borcu)} TL, ödenen ${kacis(e.toplam_odenen)} TL</p>`;
-    return null;
-  },
-  fiyat: v => { if (!v.gecerlilik_baslangic) delete v.gecerlilik_baslangic; else v.gecerlilik_baslangic += ":00+03:00";
-    return istek("POST", "/fiyatlar", v).then(() => "Fiyat kaydedildi"); },
-  teslimat: v => istek("POST", "/teslimatlar", v).then(r => `Fiş açıldı: ${r.fis_no} (no ${r.id})`),
-  brut: v => istek("POST", `/teslimatlar/${v.id}/brut-tartim`, {kg: v.kg}).then(() => "Brüt tartım kaydedildi"),
-  dara: v => istek("POST", `/teslimatlar/${v.id}/dara-tartim`, {kg: v.kg, cuval_adedi: Number(v.cuval_adedi || 0)})
-              .then(r => `Net ağırlık: ${r.net_kg} kg`),
-  teslimat_filtre: v => teslimatlar(v.durum).then(() => null),
-  kalite: v => istek("POST", `/teslimatlar/${v.id}/kalite`, {nem: v.nem, yabanci_madde: v.yabanci_madde,
-              kapali_oran: v.kapali_oran, aflatoksin_supheli: v.aflatoksin_supheli === "true"})
-              .then(r => `Sınıf ${r.sinif}, durum ${r.durum}` + (r.tutar ? `, tutar ${r.tutar} TL` : "")),
-  onay: v => istek("POST", `/teslimatlar/${v.id}/onay`).then(() => "Teslimat onaylandı, stoka alındı"),
-  iptal: v => istek("POST", `/teslimatlar/${v.id}/iptal`, {gerekce: v.gerekce}).then(() => "Teslimat iptal edildi"),
-  gecmis: async v => {
-    const g = await istek("GET", `/teslimatlar/${v.id}/gecmis`);
-    tablo($("#t_gecmis"), [["Zaman"],["Kullanıcı"],["Rol"],["Olay"],["Önceki"],["Sonraki"],["Açıklama"]],
-      g.map(x => [saat(x.zaman), kacis(x.kullanici), kacis(x.rol), kacis(x.olay), kacis(x.onceki), kacis(x.sonraki), kacis(x.aciklama)]));
-    return null;
-  },
-  avans: v => istek("POST", "/avanslar", v).then(r => `Avans verildi (no ${r.id})`),
-  odeme: async v => { const r = await istek("POST", "/odemeler", v);
-    $("#odeme_cikti").textContent = JSON.stringify(r, null, 2); return `Ödeme hazırlandı: ${r.makbuz_no} (no ${r.id})`; },
-  odeme_islem: async v => {
-    const yol = `/odemeler/${v.id}`; let r;
-    if (v.islem === "getir") r = await istek("GET", yol);
-    else if (v.islem === "makbuz") r = await istek("GET", yol + "/makbuz");
-    else if (v.islem === "sonuc_ok") r = await istek("POST", yol + "/sonuc", {basarili: true});
-    else if (v.islem === "sonuc_hata") r = await istek("POST", yol + "/sonuc", {basarili: false, aciklama: "Banka reddetti"});
-    else if (v.islem === "iptal") r = await istek("POST", yol + "/iptal", {gerekce: prompt("İptal gerekçesi?") || ""});
-    else r = await istek("POST", yol + "/" + v.islem);
-    $("#odeme_cikti").textContent = JSON.stringify(r, null, 2); return "İşlem tamam";
-  },
-  stok_cikis: v => istek("POST", "/stok/cikis", v).then(() => { yenile("stok"); return "Stok çıkışı yapıldı"; }),
-  rapor: async v => {
-    const r = await istek("GET", "/raporlar/gunluk?tarih=" + encodeURIComponent(v.tarih));
-    $("#rapor").innerHTML = `<p>Onaylı teslimat: <b>${r.onayli_teslimat_sayisi}</b> · Net: <b>${kacis(r.toplam_net_kg)}</b> kg ·
-      Ödemeye esas: <b>${kacis(r.toplam_odemeye_esas_kg)}</b> kg · Brüt tutar: <b>${kacis(r.toplam_brut_tutar)}</b> TL ·
-      Reddedilen: ${r.reddedilen_sayisi} · İptal: ${r.iptal_sayisi}</p><table id="t_rapor"></table>`;
-    tablo($("#t_rapor"), [["Sınıf"],["Adet",1],["Ödemeye esas kg",1],["Brüt tutar",1]],
-      Object.entries(r.siniflar).map(([k, s]) => [kacis(k), s.adet, kacis(s.odemeye_esas_kg), kacis(s.brut_tutar)]));
-    return null;
-  },
-  param: v => istek("PUT", "/parametreler", {[v.ad]: v.deger}).then(() => { yenile("parametreler"); return "Parametre güncellendi"; }),
-};
-document.querySelectorAll("form[data-gonder]").forEach(f => f.addEventListener("submit", async e => {
-  e.preventDefault();
-  const v = Object.fromEntries(new FormData(f).entries());
-  for (const k of Object.keys(v)) if (v[k] === "" && k !== "durum") delete v[k];
+// ------------------------------------------------------------------ üreticiler
+function ureticiTablosu() {
+  const ara = $("#uretici_ara").value.trim().toLocaleLowerCase("tr");
+  const l = veri.ureticiler.filter(u => !ara || [u.ad, u.soyad, u.tckn, u.koy_ilce].join(" ").toLocaleLowerCase("tr").includes(ara));
+  tablo($("#t_ureticiler"), [["No"], ["Ad soyad"], ["TC kimlik no"], ["Telefon"], ["Köy / ilçe"], ["IBAN"], ["Durum"], [""]],
+    l.map(u => [u.id, kacis(u.ad + " " + u.soyad), kacis(u.tckn), kacis(u.telefon || "—"), kacis(u.koy_ilce || "—"),
+      u.iban ? kacis(u.iban.replace(/(.{4})/g, "$1 ").trim()) : `<span class="bos">yok</span>`, rozet(u.durum, URETICI_DURUM),
+      `<button class="is ikincil kucuk" type="button" data-ekstre="${u.id}">Hesap dökümü</button>` +
+      `<button class="is ikincil kucuk" type="button" data-uretici-gecmis="${u.id}">Geçmiş</button>`]),
+    ara ? "Aramaya uyan üretici yok" : "Henüz üretici yok. Yukarıdaki formdan ekleyebilirsiniz.");
+}
+$("#uretici_ara").addEventListener("input", ureticiTablosu);
+$("[data-islem=uretici_guncelle] select[name=id]").addEventListener("change", e => {
+  const u = veri.ureticiler.find(x => String(x.id) === e.target.value); const f = e.target.form;
+  if (!u) return;
+  f.telefon.value = u.telefon || ""; f.koy_ilce.value = u.koy_ilce || ""; f.iban.value = u.iban || "";
+  f.cks_no.value = u.cks_no || ""; f.durum.value = u.durum; f.kooperatif_ortagi.checked = !!u.kooperatif_ortagi;
+});
+async function ekstreGoster(id) {
+  const e = await istek("GET", `/ureticiler/${encodeURIComponent(id)}/ekstre`);
+  const u = e.uretici;
+  const ts = e.teslimatlar.map(t => [kacis(t.fis_no), tarihSaat(t.brut_zamani || t.acilis_zamani), rozet(t.durum, TESLIMAT_DURUM),
+    sinifAd(t.sinif), kg(t.odemeye_esas_kg), t.birim_fiyat ? para(t.birim_fiyat) : "—", t.tutar ? para(t.tutar) : "—"]);
+  const av = e.avanslar.map(a => [tarihSaat(a.zaman), para(a.tutar), para(a.kalan), kacis(a.aciklama || "—")]);
+  const od = e.odemeler.map(o => [kacis(o.makbuz_no), tarihSaat(o.hazirlanma_zamani), kacis(YONTEM_AD[o.yontem] || o.yontem),
+    rozet(o.durum, ODEME_DURUM), para(o.odenecek_tutar)]);
+  const kap = document.createElement("div");
+  kap.innerHTML = `<p><b>${kacis(u.ad + " " + u.soyad)}</b> · TC ${kacis(u.tckn)}${u.koy_ilce ? " · " + kacis(u.koy_ilce) : ""}</p>
+    <div class="ozet">
+      <div><b>${para(e.toplam_hak_edis)}</b><span>Toplam hak ediş</span></div>
+      <div><b>${para(e.toplam_odenen)}</b><span>Ödenen</span></div>
+      <div><b>${para(e.toplam_avans)}</b><span>Verilen avans</span></div>
+      <div><b>${para(e.acik_avans_bakiyesi)}</b><span>Henüz düşülmemiş avans</span></div>
+      <div><b>${para(e.ayrilmis_avans_mahsubu)}</b><span>Hazırlanan ödemede düşülecek avans</span></div>
+    </div>
+    <h3>Teslimatlar</h3><div class="tablo-kap"><table id="e_t"></table></div>
+    <h3>Avanslar</h3><div class="tablo-kap"><table id="e_a"></table></div>
+    <h3>Ödemeler</h3><div class="tablo-kap"><table id="e_o"></table></div>`;
+  tablo(kap.querySelector("#e_t"), [["Fiş"], ["Tarih"], ["Durum"], ["Sınıf"], ["Ödenecek ağırlık", 1], ["Birim fiyat", 1], ["Tutar", 1]], ts, "Teslimat yok");
+  tablo(kap.querySelector("#e_a"), [["Tarih"], ["Tutar", 1], ["Düşülmemiş kısım", 1], ["Açıklama"]], av, "Avans yok");
+  tablo(kap.querySelector("#e_o"), [["Makbuz no"], ["Tarih"], ["Şekli"], ["Durum"], ["Ödenecek", 1]], od, "Ödeme yok");
+  pencereAc("Hesap dökümü", kap.innerHTML, true);
+}
+async function gecmisGoster(tur, id, baslik) {
+  const g = await istek("GET", `/${tur}/${encodeURIComponent(id)}/gecmis`);
+  const kap = document.createElement("div"); kap.innerHTML = `<div class="tablo-kap"><table></table></div>`;
+  tablo(kap.querySelector("table"), [["Zaman"], ["Kim"], ["Görevi"], ["Ne oldu"], ["Ayrıntı"]],
+    g.map(x => [tarihSaat(x.zaman), kacis(x.kullanici), kacis(ROL_AD[x.rol] || x.rol), kacis(OLAY_AD[x.olay] || x.olay),
+      (x.onceki && x.sonraki && x.onceki !== x.sonraki && HEPSI_DURUM[x.sonraki] ? rozet(x.onceki) + " → " + rozet(x.sonraki) + " " : "") +
+      kacis(ayrinti(x))]), "Kayıt yok");
+  pencereAc(baslik, kap.innerHTML, true);
+}
+function ayrinti(x) {
+  const a = x.aciklama || "";
+  if (x.olay === "brut_tartim") return kg(a);
+  if (x.olay === "dara_tartim" && a.startsWith("net=")) return "Net " + kg(a.slice(4));
+  if (x.olay === "kalite" && a.startsWith("sinif=")) return sinifAd(a.slice(6));
+  if (x.olay === "kalite" && x.sonraki === "REDDEDILDI") return "Ret: " + a.split(",").map(n => RED_AD[n] || n).join(", ");
+  if (x.olay === "odemeye_al") return a.replace("odeme=", "Ödeme no ");
+  if (["iban", "telefon", "koy_ilce", "cks_no", "kooperatif_ortagi", "durum"].includes(x.olay))
+    return `${x.onceki ?? "—"} → ${x.sonraki ?? "—"}`;
+  return a;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-ekstre], button[data-uretici-gecmis], button[data-teslimat-gecmis], button[data-onayla], button[data-odeme]");
+  if (!b) return;
+  b.disabled = true;
   try {
-    const m = await ISLEMLER[f.dataset.gonder](v);
-    if (m) goster(m, false);
-    const acik = document.querySelector("section.secili").id;
-    if (["ureticiler","fiyatlar","kantar"].includes(acik) && !["teslimat_filtre","ekstre"].includes(f.dataset.gonder)) yenile(acik);
-  } catch (err) { goster(err.message, true); }
+    if (b.dataset.ekstre) await ekstreGoster(b.dataset.ekstre);
+    else if (b.dataset.ureticiGecmis) await gecmisGoster("ureticiler", b.dataset.ureticiGecmis, "Üretici geçmişi");
+    else if (b.dataset.teslimatGecmis) await gecmisGoster("teslimatlar", b.dataset.teslimatGecmis, "Teslimat geçmişi");
+    else if (b.dataset.onayla) await teslimatOnayla(b.dataset.onayla);
+    else if (b.dataset.odeme) await odemeIslemi(b.dataset.odeme, b.dataset.olay);
+  } catch (err) { bildir(err.message, true); }
+  finally { b.disabled = false; }
+});
+
+// ------------------------------------------------------------------ fiyatlar
+async function fiyatTablosu() {
+  const t = $("#fiyat_tarih").value;
+  const l = await istek("GET", "/fiyatlar" + (t ? "?tarih=" + encodeURIComponent(t) : ""));
+  l.sort((a, b) => b.tarih.localeCompare(a.tarih) || a.sinif.localeCompare(b.sinif) || a.sira - b.sira);
+  tablo($("#t_fiyatlar"), [["Tarih"], ["Sınıf"], ["Fiyat", 1], ["Geçerli olduğu saat"], ["Giren"], ["Giriş zamanı"]],
+    l.map(f => [tarihSaat(f.tarih, true), sinifAd(f.sinif), para(f.fiyat) + "/kg", saat(f.gecerlilik) + "'den itibaren", kacis(f.giren), tarihSaat(f.giris_zamani)]),
+    t ? "Bu tarih için fiyat girilmemiş" : "Henüz fiyat girilmemiş");
+}
+$("#fiyat_tarih").addEventListener("change", () => fiyatTablosu().catch(e => bildir(e.message, true)));
+$("#fiyat_hepsi").onclick = () => { $("#fiyat_tarih").value = ""; fiyatTablosu().catch(e => bildir(e.message, true)); };
+
+// ------------------------------------------------------------------ teslimatlar
+Object.entries(TESLIMAT_DURUM).forEach(([k, [ad]]) => $("#teslimat_durum").insertAdjacentHTML("beforeend", `<option value="${k}">${kacis(ad)}</option>`));
+function teslimatSatiri(t) {
+  const red = t.red_nedenleri && t.red_nedenleri.length ? `<br><small>${kacis(t.red_nedenleri.map(n => RED_AD[n] || n).join(", "))}</small>` : "";
+  const iptal = t.iptal_gerekcesi ? `<br><small>${kacis(t.iptal_gerekcesi)}</small>` : "";
+  return [kacis(t.fis_no), tarihSaat(t.acilis_zamani), kacis(ureticiAdi(t.uretici_id)), kacis(t.plaka || "—"), rozet(t.durum, TESLIMAT_DURUM) + red + iptal,
+    kg(t.brut_kg), kg(t.dara_kg), kg(t.net_kg), sinifAd(t.sinif), kg(t.odemeye_esas_kg), t.birim_fiyat ? para(t.birim_fiyat) : "—",
+    t.tutar ? para(t.tutar) : "—", `<button class="is ikincil kucuk" type="button" data-teslimat-gecmis="${t.id}">Geçmiş</button>`];
+}
+const TESLIMAT_BASLIK = [["Fiş"], ["Açılış"], ["Üretici"], ["Plaka"], ["Durum"], ["Dolu", 1], ["Boş", 1], ["Net", 1], ["Sınıf"], ["Ödenecek ağırlık", 1], ["Birim fiyat", 1], ["Tutar", 1], [""]];
+function teslimatTablosu() {
+  const ara = $("#teslimat_ara").value.trim().toLocaleLowerCase("tr"), d = $("#teslimat_durum").value;
+  const l = veri.teslimatlar.filter(t => (!d || t.durum === d) &&
+    (!ara || [t.fis_no, ureticiAdi(t.uretici_id), t.plaka].join(" ").toLocaleLowerCase("tr").includes(ara))).sort((a, b) => b.id - a.id);
+  tablo($("#t_teslimatlar"), TESLIMAT_BASLIK, l.map(teslimatSatiri), ara || d ? "Seçime uyan teslimat yok" : "Henüz teslimat yok");
+}
+$("#teslimat_ara").addEventListener("input", teslimatTablosu);
+$("#teslimat_durum").addEventListener("change", teslimatTablosu);
+
+// ------------------------------------------------------------------ kalite ve onay
+async function parametreleriYukle() { veri.parametreler = await istek("GET", "/parametreler"); kaliteKurallari(); }
+function kaliteKurallari() {
+  const p = veri.parametreler; if (!p.NEM_TOLERANS) return;
+  $("#kalite_kurallari").innerHTML = `Sınıf, kapalı fıstık oranına göre belirlenir: en çok ${yuzde(p.SINIF1_KAPALI_UST)} ise 1. sınıf, en çok ${yuzde(p.SINIF2_KAPALI_UST)} ise 2. sınıf,
+    en çok ${yuzde(p.SINIF3_KAPALI_UST)} ise 3. sınıf. Nem ${yuzde(p.NEM_RED_ESIGI)} üstündeyse, yabancı madde ${yuzde(p.YABANCI_MADDE_RED_ESIGI)} üstündeyse,
+    kapalı oranı ${yuzde(p.SINIF3_KAPALI_UST)} üstündeyse ya da aflatoksin şüphesi varsa fıstık <b>reddedilir</b>.
+    Fire: yabancı madde + nemin ${yuzde(p.NEM_TOLERANS)} üstündeki kısmı; bu oran ağırlıktan düşülür.`;
+}
+function kaliteTablolari() {
+  const onayda = veri.teslimatlar.filter(t => t.durum === "FIYATLANDI").sort((a, b) => a.id - b.id);
+  tablo($("#t_onay"), [["Fiş"], ["Üretici"], ["Sınıf"], ["Ödenecek ağırlık", 1], ["Birim fiyat", 1], ["Tutar", 1], ["Kaliteyi giren"], [""]],
+    onayda.map(t => [kacis(t.fis_no), kacis(ureticiAdi(t.uretici_id)), sinifAd(t.sinif), kg(t.odemeye_esas_kg), para(t.birim_fiyat), para(t.tutar), kacis(t.kalite_giren),
+      (yetkili(...YETKI.teslimat_onay) && t.kalite_giren !== oturum.kullanici ? `<button class="is kucuk" type="button" data-onayla="${t.id}">Onayla ve depoya al</button>` : "") +
+      `<button class="is ikincil kucuk" type="button" data-teslimat-gecmis="${t.id}">Geçmiş</button>`]),
+    "Onay bekleyen teslimat yok");
+  const bekleyen = veri.teslimatlar.filter(t => ["TARTILDI", "FIYAT_BEKLIYOR"].includes(t.durum)).sort((a, b) => a.id - b.id);
+  tablo($("#t_kalite_bekleyen"), [["Fiş"], ["Üretici"], ["Durum"], ["Net", 1], ["Sınıf"], [""]],
+    bekleyen.map(t => [kacis(t.fis_no), kacis(ureticiAdi(t.uretici_id)), rozet(t.durum, TESLIMAT_DURUM), kg(t.net_kg), sinifAd(t.sinif),
+      `<button class="is ikincil kucuk" type="button" data-teslimat-gecmis="${t.id}">Geçmiş</button>`]), "Bekleyen teslimat yok");
+}
+async function teslimatOnayla(id) {
+  const t = veri.teslimatlar.find(x => String(x.id) === String(id));
+  if (!await sor("Teslimatı onayla", `${t.fis_no} · ${ureticiAdi(t.uretici_id)} · ${kg(t.odemeye_esas_kg)} · ${para(t.tutar)}. Onaylanınca fıstık depoya alınır.`, {evet: "Onayla"})) return;
+  await istek("POST", `/teslimatlar/${encodeURIComponent(id)}/onay`);
+  bildir(`${t.fis_no} onaylandı, depoya alındı.`); await yenile("kalite");
+}
+
+// ------------------------------------------------------------------ ödemeler
+Object.entries(ODEME_DURUM).forEach(([k, [ad]]) => $("#odeme_durum").insertAdjacentHTML("beforeend", `<option value="${k}">${kacis(ad)}</option>`));
+$("#odeme_durum").addEventListener("change", () => odemeTablosu().catch(e => bildir(e.message, true)));
+let odemeler = [];
+async function odemeTablosu() {
+  const d = $("#odeme_durum").value;
+  odemeler = await istek("GET", "/odemeler" + (d ? "?durum=" + encodeURIComponent(d) : ""));
+  tablo($("#t_odemeler"), [["Makbuz no"], ["Üretici"], ["Hazırlanma"], ["Şekli"], ["Brüt tutar", 1], ["Kesinti", 1], ["Düşülen avans", 1], ["Ödenecek", 1], ["Durum"], [""]],
+    odemeler.map(o => [kacis(o.makbuz_no), kacis(ureticiAdi(o.uretici_id)), tarihSaat(o.hazirlanma_zamani), kacis(YONTEM_AD[o.yontem] || o.yontem),
+      para(o.brut_tutar), para(o.toplam_kesinti), para(o.avans_mahsup_toplam), `<b>${para(o.odenecek_tutar)}</b>`,
+      rozet(o.durum, ODEME_DURUM) + (o.sonuc_aciklamasi ? `<br><small>${kacis(o.sonuc_aciklamasi)}</small>` : ""), odemeDugmeleri(o)]),
+    d ? "Bu durumda ödeme yok" : "Henüz ödeme hazırlanmamış");
+}
+function odemeDugmeleri(o) {
+  const d = (olay, ad, sinif = "") => `<button class="is kucuk ${sinif}" type="button" data-odeme="${o.id}" data-olay="${olay}">${ad}</button>`;
+  let h = d("ayrinti", "Ayrıntı", "ikincil");
+  if (o.durum === "HAZIRLANDI" && yetkili(...YETKI.odeme_onay) && o.hazirlayan !== oturum.kullanici) h += d("onay", "Onayla");
+  if (["ONAYLANDI", "BASARISIZ"].includes(o.durum) && yetkili(...YETKI.odeme_gonder)) h += d("gonder", "Bankaya gönder");
+  if (o.durum === "GONDERILDI" && yetkili(...YETKI.odeme_sonuc)) h += d("basarili", "Ödendi") + d("basarisiz", "Başarısız", "tehlike");
+  if (["HAZIRLANDI", "ONAYLANDI", "BASARISIZ"].includes(o.durum) && yetkili(...YETKI.odeme_iptal)) h += d("iptal", "İptal", "tehlike");
+  if (o.durum === "TAMAMLANDI") h += d("makbuz", "Makbuz");
+  return h;
+}
+function odemeOzeti(o) {
+  const k = o.kesintiler || {};
+  return `<div class="ozet">
+      <div><b>${kacis(o.makbuz_no)}</b><span>Makbuz no</span></div>
+      <div><b>${kacis(ureticiAdi(o.uretici_id))}</b><span>Üretici</span></div>
+      <div><b>${rozet(o.durum, ODEME_DURUM)}</b><span>Durum</span></div>
+      <div><b>${kacis(YONTEM_AD[o.yontem] || o.yontem)}</b><span>Ödeme şekli</span></div></div>
+    <table><tbody>
+      <tr><td>Teslimatların toplam tutarı (${o.teslimat_idler.length} teslimat)</td><td class="sayi">${para(o.brut_tutar)}</td></tr>
+      <tr><td>Stopaj</td><td class="sayi">− ${para(k.stopaj)}</td></tr>
+      <tr><td>Borsa tescil</td><td class="sayi">− ${para(k.borsa_tescil)}</td></tr>
+      <tr><td>SGK</td><td class="sayi">− ${para(k.sgk)}</td></tr>
+      <tr><td>Düşülen avans</td><td class="sayi">− ${para(o.avans_mahsup_toplam)}</td></tr>
+      <tr class="toplam"><td>Üreticiye ödenecek</td><td class="sayi">${para(o.odenecek_tutar)}</td></tr>
+    </tbody></table>
+    <p class="aciklama">Hazırlayan: ${kacis(o.hazirlayan)}${o.onaylayan ? " · Onaylayan: " + kacis(o.onaylayan) : ""}${o.iban ? " · IBAN: " + kacis(o.iban) : ""}</p>`;
+}
+async function odemeIslemi(id, olay) {
+  const o = odemeler.find(x => String(x.id) === String(id)) || await istek("GET", `/odemeler/${encodeURIComponent(id)}`);
+  const yol = `/odemeler/${encodeURIComponent(id)}`;
+  const ozet = `${o.makbuz_no} · ${ureticiAdi(o.uretici_id)} · ${para(o.odenecek_tutar)}`;
+  if (olay === "ayrinti") return pencereAc("Ödeme ayrıntısı", odemeOzeti(await istek("GET", yol)), true);
+  if (olay === "makbuz") {
+    const m = await istek("GET", yol + "/makbuz"); const k = m.kesintiler || {};
+    const kap = document.createElement("div");
+    kap.innerHTML = `<div class="makbuz"><h3>Müstahsil makbuzu · ${kacis(m.makbuz_no)}</h3>
+      <p>Üretici: <b>${kacis(m.uretici)}</b> · TC ${kacis(m.tckn)} · Ödeme şekli: ${kacis(YONTEM_AD[m.yontem] || m.yontem)}</p>
+      <div class="tablo-kap"><table id="mk"></table></div>
+      <table><tbody><tr><td>Toplam</td><td class="sayi">${para(m.brut_tutar)}</td></tr>
+        <tr><td>Stopaj</td><td class="sayi">− ${para(k.stopaj)}</td></tr><tr><td>Borsa tescil</td><td class="sayi">− ${para(k.borsa_tescil)}</td></tr>
+        <tr><td>SGK</td><td class="sayi">− ${para(k.sgk)}</td></tr><tr><td>Düşülen avans</td><td class="sayi">− ${para(m.avans_mahsup_toplam)}</td></tr>
+        <tr class="toplam"><td>Ödenen</td><td class="sayi">${para(m.odenen_tutar)}</td></tr></tbody></table></div>`;
+    tablo(kap.querySelector("#mk"), [["Fiş"], ["Tarih"], ["Sınıf"], ["Ağırlık", 1], ["Birim fiyat", 1], ["Tutar", 1]],
+      m.satirlar.map(s => [kacis(s.fis_no), tarihSaat(s.tarih, true), sinifAd(s.sinif), kg(s.odemeye_esas_kg), para(s.birim_fiyat), para(s.tutar)]));
+    return pencereAc("Makbuz", kap.innerHTML, true);
+  }
+  let govde;
+  if (olay === "onay") { if (!await sor("Ödemeyi onayla", ozet, {evet: "Onayla"})) return; }
+  else if (olay === "gonder") { if (!await sor("Bankaya gönder", ozet + ". Ödeme bankaya gönderilecek.", {evet: "Gönder"})) return; }
+  else if (olay === "basarili") { if (!await sor("Ödeme yapıldı mı?", ozet + ". Banka ödemeyi yaptıysa onaylayın; teslimatlar ödendi olarak işaretlenir.", {evet: "Ödendi"})) return; govde = {basarili: true}; olay = "sonuc"; }
+  else if (olay === "basarisiz") { const a = await sor("Ödeme başarısız", ozet, {etiket: "Bankanın bildirdiği neden", evet: "Kaydet", tehlike: true}); if (!a) return; govde = {basarili: false, aciklama: a}; olay = "sonuc"; }
+  else if (olay === "iptal") { const a = await sor("Ödemeyi iptal et", ozet + ". Teslimatlar yeniden ödenecekler listesine döner.", {etiket: "İptal gerekçesi", evet: "İptal et", tehlike: true}); if (!a) return; govde = {aciklama: a}; }
+  const r = await istek("POST", `${yol}/${olay}`, govde);
+  bildir(`${r.makbuz_no}: ${(ODEME_DURUM[r.durum] || [r.durum])[0]}`); await odemeTablosu();
+}
+
+// ------------------------------------------------------------------ depo
+async function stokGoster() {
+  const s = veri.stok = await istek("GET", "/stok");
+  const dol = Math.min(100, Number(s.doluluk_yuzde));
+  $("#stok_ozet").innerHTML = `<div class="ozet">
+      ${Object.entries(s.siniflar).map(([k, v]) => `<div><b>${kg(v)}</b><span>${sinifAd(k)}</span></div>`).join("")}
+      <div><b>${kg(s.toplam_kg)}</b><span>Toplam</span></div></div>
+    <p>Depo doluluğu: <b>${yuzde(s.doluluk_yuzde)}</b> (kapasite ${kg(s.kapasite_kg)})</p>
+    <div class="cubuk" role="progressbar" aria-valuenow="${dol}" aria-valuemin="0" aria-valuemax="100"><div style="width:${dol}%"></div></div>`;
+  cikisMevcut();
+}
+function cikisMevcut() {
+  if (!veri.stok) return;
+  const v = veri.stok.siniflar[$("#cikis_sinif").value];
+  $("#cikis_mevcut").textContent = `Depoda ${sinifAd($("#cikis_sinif").value)} fıstık: ${kg(v)}`;
+}
+$("#cikis_sinif").addEventListener("change", cikisMevcut);
+
+// ------------------------------------------------------------------ rapor
+async function raporGoster() {
+  if (!$("#rapor_tarih").value) $("#rapor_tarih").value = bugun();
+  const r = await istek("GET", "/raporlar/gunluk?tarih=" + encodeURIComponent($("#rapor_tarih").value));
+  $("#rapor").innerHTML = `<div class="ozet">
+      <div><b>${r.onayli_teslimat_sayisi}</b><span>Onaylı teslimat</span></div>
+      <div><b>${kg(r.toplam_net_kg)}</b><span>Toplam net ağırlık</span></div>
+      <div><b>${kg(r.toplam_odemeye_esas_kg)}</b><span>Ödenecek ağırlık (fire düşülmüş)</span></div>
+      <div><b>${para(r.toplam_brut_tutar)}</b><span>Toplam tutar</span></div>
+      <div><b>${r.reddedilen_sayisi}</b><span>Reddedilen</span></div>
+      <div><b>${r.iptal_sayisi}</b><span>İptal edilen</span></div></div>
+    <div class="tablo-kap"><table id="t_rapor"></table></div>`;
+  tablo($("#t_rapor"), [["Sınıf"], ["Teslimat sayısı", 1], ["Ödenecek ağırlık", 1], ["Tutar", 1]],
+    Object.entries(r.siniflar).map(([k, s]) => [sinifAd(k), s.adet, kg(s.odemeye_esas_kg), para(s.brut_tutar)]));
+}
+$("#rapor_tarih").addEventListener("change", () => raporGoster().catch(e => bildir(e.message, true)));
+
+// ------------------------------------------------------------------ ayarlar
+function parametreTablosu() {
+  const p = veri.parametreler;
+  const birimli = (k, v) => { const b = (PARAM[k] || ["", ""])[1]; return b === "%" ? yuzde(v) : b === "kg" ? kg(v) : b === "TL" ? para(v) : kacis(v); };
+  tablo($("#t_param"), [["Ayar"], ["Değer", 1]], Object.entries(p).map(([k, v]) => [kacis((PARAM[k] || [k])[0]), birimli(k, v)]));
+  const s = $("#param_ad"), onceki = s.value;
+  s.innerHTML = Object.keys(p).map(k => `<option value="${kacis(k)}">${kacis((PARAM[k] || [k])[0])}</option>`).join("");
+  if (onceki in p) s.value = onceki;
+  parametreSecildi();
+}
+function parametreSecildi() {
+  const k = $("#param_ad").value; if (!k) return;
+  $("#param_deger").value = sayi(veri.parametreler[k], String(veri.parametreler[k]).includes(".") ? String(veri.parametreler[k]).split(".")[1].length : 0).replace(/\./g, "");
+  $("#param_birim").textContent = (PARAM[k] || ["", ""])[1];
+}
+$("#param_ad").addEventListener("change", parametreSecildi);
+
+// ------------------------------------------------------------------ formlar
+const ISLEMLER = {
+  uretici_kaydet: async v => { if (v.iban) v.iban = v.iban.replace(/\s/g, "").toUpperCase();
+    const r = await istek("POST", "/ureticiler", v); await ureticileriYukle(); ureticiTablosu(); return `${r.ad} ${r.soyad} kaydedildi.`; },
+  uretici_guncelle: async (v, f) => {
+    const u = veri.ureticiler.find(x => String(x.id) === v.id);
+    const yeni = {telefon: v.telefon || null, koy_ilce: v.koy_ilce || null, cks_no: v.cks_no || null,
+      iban: (v.iban || "").replace(/\s/g, "").toUpperCase() || null, durum: v.durum, kooperatif_ortagi: f.kooperatif_ortagi.checked};
+    const g = {};
+    for (const [k, d] of Object.entries(yeni)) if ((typeof d === "boolean" ? !!u[k] : (u[k] || null)) !== d) g[k] = d;
+    if (!Object.keys(g).length) return "Değişiklik yok.";
+    if (g.durum === "PASIF" && !await sor("Üreticiyi pasif yap", `${u.ad} ${u.soyad} pasif olursa yeni teslimat açılamaz.`, {evet: "Pasif yap"})) return null;
+    const r = await istek("PATCH", `/ureticiler/${encodeURIComponent(v.id)}`, g); await ureticileriYukle(); ureticiTablosu();
+    return `${r.ad} ${r.soyad} güncellendi.`; },
+  fiyat: async v => {
+    const g = {tarih: v.tarih, sinif: v.sinif, fiyat: sayiOku(v.fiyat)};
+    if (v.saat) g.gecerlilik_baslangic = `${v.tarih}T${v.saat.slice(0, 5)}:00+03:00`;
+    await istek("POST", "/fiyatlar", g); $("#fiyat_tarih").value = v.tarih; await fiyatTablosu();
+    return `${sinifAd(v.sinif)} için ${para(g.fiyat)}/kg kaydedildi.`; },
+  fis_ac: async v => { const r = await istek("POST", "/teslimatlar", v); await teslimatlariYukle(); teslimatSecimleriniDoldur(r); teslimatTablosu();
+    return `Fiş açıldı: ${r.fis_no}. Şimdi dolu araç tartımını girin.`; },
+  brut: async v => { const r = await istek("POST", `/teslimatlar/${encodeURIComponent(v.id)}/brut-tartim`, {kg: sayiOku(v.kg)});
+    await teslimatlariYukle(); teslimatSecimleriniDoldur(r); teslimatTablosu(); return `${r.fis_no}: dolu araç ${kg(r.brut_kg)}.`; },
+  dara: async v => { const r = await istek("POST", `/teslimatlar/${encodeURIComponent(v.id)}/dara-tartim`, {kg: sayiOku(v.kg), cuval_adedi: Number(v.cuval_adedi || 0)});
+    await teslimatlariYukle(); teslimatTablosu(); return `${r.fis_no}: net ağırlık ${kg(r.net_kg)}. Kalite ölçümü bekleniyor.`; },
+  kalite: async v => {
+    const r = await istek("POST", `/teslimatlar/${encodeURIComponent(v.id)}/kalite`, {nem: sayiOku(v.nem), yabanci_madde: sayiOku(v.yabanci_madde),
+      kapali_oran: sayiOku(v.kapali_oran), aflatoksin_supheli: v.aflatoksin_supheli === "true"});
+    await yenile("kalite");
+    if (r.durum === "REDDEDILDI") return `${r.fis_no} reddedildi: ${r.red_nedenleri.map(n => RED_AD[n] || n).join(", ")}.`;
+    return `${r.fis_no}: ${sinifAd(r.sinif)}, ödenecek ağırlık ${kg(r.odemeye_esas_kg)}` + (r.tutar ? `, tutar ${para(r.tutar)}.` : ". Günün fiyatı girilince hesaplanacak."); },
+  teslimat_iptal: async v => {
+    const t = veri.teslimatlar.find(x => String(x.id) === v.id);
+    if (!await sor("Teslimatı iptal et", `${t.fis_no} · ${ureticiAdi(t.uretici_id)} iptal edilecek. Bu işlem geri alınamaz.`, {evet: "İptal et", tehlike: true})) return null;
+    const r = await istek("POST", `/teslimatlar/${encodeURIComponent(v.id)}/iptal`, {gerekce: v.gerekce}); await yenile("kalite");
+    return `${r.fis_no} iptal edildi.`; },
+  avans: async v => {
+    v.tutar = sayiOku(v.tutar);
+    if (!await sor("Avans ver", `${ureticiAdi(Number(v.uretici_id))} adlı üreticiye ${para(v.tutar)} avans verilecek.`, {evet: "Avans ver"})) return null;
+    await istek("POST", "/avanslar", v); return `${ureticiAdi(Number(v.uretici_id))}: ${para(v.tutar)} avans verildi.`; },
+  odeme_hazirla: async v => { const r = await istek("POST", "/odemeler", v); await odemeTablosu();
+    pencereAc("Ödeme hazırlandı", odemeOzeti(r), true); return `${r.makbuz_no} hazırlandı; yönetici onayı bekleniyor.`; },
+  stok_cikis: async v => {
+    v.kg = sayiOku(v.kg);
+    if (!await sor("Stok çıkışı", `${sinifAd(v.sinif)} fıstıktan ${kg(v.kg)} ${GEREKCE_AD[v.gerekce].toLocaleLowerCase("tr")} için depodan çıkacak.`, {evet: "Çıkış yap"})) return null;
+    await istek("POST", "/stok/cikis", v); await stokGoster(); return `${kg(v.kg)} çıkış yapıldı.`; },
+  parametre: async v => {
+    const ad = (PARAM[v.ad] || [v.ad])[0], deger = sayiOku(v.deger);
+    if (!await sor("Ayarı değiştir", `"${ad}" ${veri.parametreler[v.ad]} yerine ${deger} olacak. Sonraki bütün işlemler bu değerle yapılır.`, {evet: "Değiştir"})) return null;
+    await istek("PUT", "/parametreler", {[v.ad]: deger}); await parametreleriYukle(); parametreTablosu(); return `"${ad}" güncellendi.`; },
+};
+const SIFIRLANMAZ = new Set(["uretici_guncelle", "parametre"]);
+$$("form[data-islem]").forEach(f => f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const dugme = f.querySelector("button:not([type=button])");
+  if (dugme.disabled) return;
+  const v = Object.fromEntries(new FormData(f).entries());
+  for (const k of Object.keys(v)) if (v[k] === "") delete v[k];
+  const eskiMetin = dugme.textContent; dugme.disabled = true; dugme.textContent = "Kaydediliyor…";
+  try {
+    const m = await ISLEMLER[f.dataset.islem](v, f);
+    if (m) {
+      bildir(m);
+      if (!SIFIRLANMAZ.has(f.dataset.islem)) {
+        const korunan = [...f.querySelectorAll("select, input[type=date]")].map(x => [x, x.value]);
+        f.reset(); korunan.forEach(([x, d]) => { if (!(x.dataset.teslimat)) x.value = d; });
+      }
+    }
+  } catch (err) { bildir(err.message, true); }
+  finally { dugme.disabled = false; dugme.textContent = eskiMetin; }
 }));
-const bugun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-document.querySelectorAll('input[type=date]').forEach(i => i.value = bugun);
-document.querySelectorAll("section").forEach(s => s.classList.toggle("secili", s.id === "ureticiler"));
-nav.querySelector("button").classList.add("secili");
+
+// ------------------------------------------------------------------ açılış
+$$("label.zorunlu").forEach(l => { const t = [...l.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+  if (!t) return; const k = document.createElement("span"); k.textContent = t.textContent;
+  k.appendChild(Object.assign(document.createElement("span"), {className: "yildiz", textContent: " *", title: "zorunlu"})); t.replaceWith(k); });
+$$("input[type=date]").forEach(i => { if (i.id !== "fiyat_tarih") i.value = bugun(); });
+$$("main > section").forEach(s => s.classList.toggle("secili", s.id === "ureticiler"));
 if (!anahtar) girisGoster();
-else fetch("/oturum", {headers: {"Authorization": "Bearer " + anahtar}}).then(r => r.ok ? r.json() : null)
-  .then(o => { if (o) { oturumuGoster(o); sekme("ureticiler"); } else girisGoster(); });
+else fetch("/oturum", {headers: {"Authorization": "Bearer " + anahtar}})
+  .then(r => r.ok ? r.json() : null)
+  .then(o => o ? oturumuAc(o) : girisGoster())
+  .catch(() => girisGoster("Sunucuya ulaşılamadı. Site penceresinin açık olduğundan emin olun."));
 </script>
 </body>
 </html>

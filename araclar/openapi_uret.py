@@ -175,7 +175,8 @@ YOLLAR = {
     "/odemeler": {"post": islem("Ödeme hazırla", ["MUHASEBE"], nesne(["uretici_id", "yontem"], uretici_id={
         "type": "integer"}, yontem={"type": "string", "enum": ["HAVALE", "NAKIT"]},
         teslimat_idler={"type": "array", "items": {"type": "integer"}}), "Odeme", "201", "P1, P2, A2, D1",
-        ["400", "404", "409"])},
+        ["400", "404", "409"]),
+                  "get": islem("Ödemeleri listele (yeniden eskiye)", H, kural="KK-63", sorgu=["uretici_id", "durum"])},
     "/odemeler/{oid}": {"get": islem("Ödeme getir", H, yanit="Odeme", hatalar=["404"])},
     "/odemeler/{oid}/onay": {"post": islem("Ödemeyi onayla", ["YONETICI"], yanit="Odeme", kural="P3",
                                            hatalar=["404", "409"])},

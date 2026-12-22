@@ -186,21 +186,21 @@
       O zaman kalan avans borcu, açık avans bakiyesi ve ayrılmış mahsup "0.00" olur
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo: KK-62 (1/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Doğru şifreyle giriş
+  Senaryo: KK-62 (1/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Doğru şifreyle giriş
       Diyelim ki "kantar.ali" hesabı KANTAR rolüyle tanımlı
       Eğer ki doğru kullanıcı adı ve şifreyle giriş yapılırsa
       O zaman yanıt kodu 201 olur ve oturumun rolü "KANTAR" olur
       Ve yanıtta şifre yer almaz
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo: KK-62 (2/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Rol başlığı oturumdaki rolü değiştiremez
+  Senaryo: KK-62 (2/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Rol başlığı oturumdaki rolü değiştiremez
       Diyelim ki "kantar.ali" giriş yapmış
       Eğer ki bu oturumla "X-Rol: YONETICI" başlığı eklenerek parametre güncellenirse
       O zaman yanıt kodu 403 ve hata kodu YETKISIZ olur
       Ve parametreler değişmez
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo taslağı: KK-62 (3/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Hatalı giriş
+  Senaryo taslağı: KK-62 (3/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Hatalı giriş
       Eğer ki <kim> ile giriş yapılırsa
       O zaman yanıt kodu 401 ve hata kodu GIRIS_HATALI olur ve oturum anahtarı verilmez
 
@@ -210,25 +210,49 @@
         | olmayan bir kullanıcı adı   |
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo: KK-62 (4/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Art arda hatalı denemeden sonra kilit
+  Senaryo: KK-62 (4/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Art arda hatalı denemeden sonra kilit
       Diyelim ki bir hesaba art arda 5 kez yanlış şifre girilmiş
       Eğer ki 5 dakika dolmadan doğru şifreyle giriş yapılırsa
       O zaman yanıt kodu 429 ve hata kodu GIRIS_KILITLI olur
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo: KK-62 (5/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Çıkıştan sonra anahtar geçersizdir
+  Senaryo: KK-62 (5/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Aynı anda gönderilen denemeler de sınıra sayılır
+      Diyelim ki bir hesap için hiç hatalı deneme yok
+      Eğer ki aynı anda 20 yanlış şifreli giriş gönderilirse
+      O zaman en çok 5 tanesi GIRIS_HATALI, geri kalanı GIRIS_KILITLI alır
+
+  @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
+  Senaryo: KK-62 (6/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Çıkıştan sonra anahtar geçersizdir
       Diyelim ki kullanıcı giriş yapıp çıkış yapmış
       Eğer ki eski anahtarla üretici listesi istenirse
       O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo: KK-62 (6/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Uydurma anahtar reddedilir
+  Senaryo: KK-62 (7/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Uydurma anahtar reddedilir
       Eğer ki sistemin vermediği bir anahtarla istek yapılırsa
       O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
 
   @KK-62 @Must @KURAL-G7 @KURAL-G5 @B-24
-  Senaryo: KK-62 (7/7) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Normal çalıştırmada şifresiz başlık kabul edilmez
+  Senaryo: KK-62 (8/8) Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir — Normal çalıştırmada şifresiz başlık kabul edilmez
       Diyelim ki sistem test modu kapalı çalışıyor
       Eğer ki "X-Kullanici" ve "X-Rol: YONETICI" başlıklarıyla üretici kaydedilmek istenirse
       O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
       Ve hiçbir kayıt oluşmaz
+
+  @KK-63 @Should @KURAL-R2
+  Senaryo: KK-63 (1/2) Ödemeler listelenir ve üreticiye ya da duruma göre süzülür — Ödeme listesi yeniden eskiye sıralanır
+      Diyelim ki iki üreticiye birer ödeme hazırlanmış ve ilki tamamlanmış
+      Eğer ki ödemeler listelenirse
+      O zaman iki ödeme de listede olur ve en yeni ödeme ilk sırada olur
+
+  @KK-63 @Should @KURAL-R2
+  Senaryo taslağı: KK-63 (2/2) Ödemeler listelenir ve üreticiye ya da duruma göre süzülür — Süzgeçli liste
+      Diyelim ki iki üreticiye birer ödeme hazırlanmış ve ilki tamamlanmış
+      Eğer ki ödemeler <suzgec> ile listelenirse
+      O zaman listede yalnızca <beklenen> olur
+
+      Örnekler:
+        | suzgec                    | beklenen               |
+        | ilk üreticinin numarası   | ilk üreticinin ödemesi |
+        | durum TAMAMLANDI          | ilk üreticinin ödemesi |
+        | durum HAZIRLANDI          | ikinci üreticinin ödemesi |

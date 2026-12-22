@@ -197,3 +197,33 @@ def test_KK61_ekstre_avans_bakiyeleri_tutarli(api):
     e = api.get(f"/ureticiler/{u['id']}/ekstre").json
     assert (e["kalan_avans_borcu"], e["acik_avans_bakiyesi"], e["ayrilmis_avans_mahsubu"]) == \
         ("0.00", "0.00", "0.00")
+
+
+def _iki_odeme(api):
+    u1, u2 = api.uretici(), api.uretici()
+    api.fiyat()
+    api.onayli_teslimat(u1["id"])
+    api.onayli_teslimat(u2["id"])
+    o1 = api.post("/odemeler", {"uretici_id": u1["id"], "yontem": "HAVALE"}, rol="MUHASEBE").json
+    for olay, rol in (("onay", "YONETICI"), ("gonder", "MUHASEBE")):
+        assert api.post(f"/odemeler/{o1['id']}/{olay}", rol=rol).kod == 200
+    assert api.post(f"/odemeler/{o1['id']}/sonuc", {"basarili": True}, rol="MUHASEBE").kod == 200
+    o2 = api.post("/odemeler", {"uretici_id": u2["id"], "yontem": "HAVALE"}, rol="MUHASEBE").json
+    return u1, u2, o1, o2
+
+
+def test_KK63_odeme_listesi_yeniden_eskiye(api):
+    _, _, o1, o2 = _iki_odeme(api)
+    r = api.get("/odemeler", rol="KANTAR")
+    assert r.kod == 200
+    assert [o["id"] for o in r.json] == [o2["id"], o1["id"]]
+
+
+@pytest.mark.parametrize("suzgec", ["uretici", "tamamlandi", "hazirlandi"])
+def test_KK63_odeme_listesi_suzulur(api, suzgec):
+    u1, _, o1, o2 = _iki_odeme(api)
+    params = {"uretici": {"uretici_id": u1["id"]}, "tamamlandi": {"durum": "TAMAMLANDI"},
+              "hazirlandi": {"durum": "HAZIRLANDI"}}[suzgec]
+    beklenen = o2["id"] if suzgec == "hazirlandi" else o1["id"]
+    r = api.get("/odemeler", **params)
+    assert r.kod == 200 and [o["id"] for o in r.json] == [beklenen]

@@ -1,11 +1,11 @@
-$kok = Split-Path -Parent $PSScriptRoot
+﻿$kok = Split-Path -Parent $PSScriptRoot
 $python = "C:\Users\Akrep\AppData\Local\Programs\Python\Python314\python.exe"
 if (-not (Test-Path $python)) { $python = "python" }
-$adres = "http://127.0.0.1:5000"
+$adres = "http://127.0.0.1:5050"
 $veri = "$kok\05_Uygulama\veri.json"
 
 function Test-Site {
-    try { Invoke-WebRequest "$adres/saglik" -UseBasicParsing -TimeoutSec 2 | Out-Null; return $true } catch { return $false }
+    try { $c = Invoke-RestMethod "$adres/saglik" -TimeoutSec 2; return ($c.kip -eq "normal") } catch { return $false }
 }
 
 if (-not (Test-Path "$kok\05_Uygulama\ornek_hesaplar.json")) {
@@ -14,9 +14,9 @@ if (-not (Test-Path "$kok\05_Uygulama\ornek_hesaplar.json")) {
 
 if (-not (Test-Site)) {
     $ilkKez = -not (Test-Path $veri)
-    Start-Process -FilePath $python -ArgumentList "`"$kok\05_Uygulama\calistir.py`"" -WorkingDirectory $kok -WindowStyle Minimized
+    Start-Process -FilePath $python -ArgumentList "`"$kok\05_Uygulama\calistir.py`" --port 5050" -WorkingDirectory $kok -WindowStyle Minimized
     for ($i = 0; $i -lt 40 -and -not (Test-Site); $i++) { Start-Sleep -Milliseconds 500 }
-    if ($ilkKez) { & $python "$kok\araclar\ornek_veri_yukle.py" | Out-Null }
+    if ($ilkKez) { & $python "$kok\araclar\ornek_veri_yukle.py" $adres | Out-Null }
 }
 
 Start-Process $adres

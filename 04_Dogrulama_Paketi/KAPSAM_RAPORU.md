@@ -1,7 +1,7 @@
 # Kod Kapsamı Raporu (kara kutu paketi → referans uygulama)
 
-Tarih: 2026-12-22 11:05  
-Paket sonucu: 167 passed, 2 skipped, 1 deselected in 50.98s (performans testi hariç; KK-54 yeniden başlatma testi dış sunucuda atlanır)
+Tarih: 2026-12-22 11:24  
+Paket sonucu: 172 passed, 2 skipped, 1 deselected in 58.61s (performans testi hariç; KK-54 yeniden başlatma testi dış sunucuda atlanır)
 
 Kara kutu paket uygulamanın kodunu görmez; bu ölçüm yalnızca *paketin hiç denemediği* kod yollarını bulmak içindir. Kapsam tek başına kalite ölçüsü değildir — yakalama gücünü mutasyon testi ölçer (`mutasyon/MUTASYON_RAPORU.md`).
 
@@ -9,14 +9,14 @@ Kara kutu paket uygulamanın kodunu görmez; bu ölçüm yalnızca *paketin hiç
 |---|---:|---:|---:|---|
 | `fistik/__init__.py` | 1 | 0 | %100.0 | — |
 | `fistik/alan.py` | 108 | 0 | %100.0 | — |
-| `fistik/api.py` | 221 | 6 | %97.3 | 59, 92, 97, 102, 106, 288 |
+| `fistik/api.py` | 227 | 7 | %96.9 | 59, 92, 97-98, 103, 107, 295 |
 | `fistik/dogrulama.py` | 18 | 1 | %94.4 | 24 |
 | `fistik/durumlar.py` | 14 | 0 | %100.0 | — |
 | `fistik/hatalar.py` | 9 | 0 | %100.0 | — |
-| `fistik/oturum.py` | 68 | 5 | %92.6 | 46, 53, 67, 81-82 |
+| `fistik/oturum.py` | 81 | 9 | %88.9 | 46, 53-56, 60, 65, 96-97 |
 | `fistik/parametreler.py` | 4 | 0 | %100.0 | — |
-| `fistik/servis.py` | 469 | 22 | %95.3 | 52, 586-591, 594-599, 603-607, 611-615 |
-| **Toplam** | **912** | **34** | **%96.3** | |
+| `fistik/servis.py` | 476 | 22 | %95.4 | 52, 594-599, 602-607, 611-615, 619-623 |
+| **Toplam** | **938** | **39** | **%95.8** | |
 
 ## Çalışmayan satırların yorumu
 

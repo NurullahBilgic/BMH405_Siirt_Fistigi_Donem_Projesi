@@ -74,6 +74,15 @@ def test_KK62_bes_hatali_denemeden_sonra_hesap_kilitlenir(api):
     assert r.status_code == 429 and r.json()["hata_kodu"] == "GIRIS_KILITLI"
 
 
+def test_KK62_ayni_anda_gelen_denemeler_de_sinira_sayilir(api):
+    from concurrent.futures import ThreadPoolExecutor
+    kul, sifre = _hesap(api)
+    with ThreadPoolExecutor(20) as h:
+        kodlar = list(h.map(lambda _: _giris(api, kul, "Yanlis-Sifre-9").status_code, range(20)))
+    assert kodlar.count(401) <= 5 and set(kodlar) <= {401, 429}
+    assert _giris(api, kul, sifre).status_code == 429
+
+
 def test_KK62_cikistan_sonra_anahtar_gecersizdir(api):
     kul, sifre = _hesap(api)
     anahtar = _giris(api, kul, sifre).json()["anahtar"]

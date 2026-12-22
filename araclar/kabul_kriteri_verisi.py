@@ -857,6 +857,11 @@ Senaryo: Art arda hatalı denemeden sonra kilit
     Eğer ki 5 dakika dolmadan doğru şifreyle giriş yapılırsa
     O zaman yanıt kodu 429 ve hata kodu GIRIS_KILITLI olur
 
+Senaryo: Aynı anda gönderilen denemeler de sınıra sayılır
+    Diyelim ki bir hesap için hiç hatalı deneme yok
+    Eğer ki aynı anda 20 yanlış şifreli giriş gönderilirse
+    O zaman en çok 5 tanesi GIRIS_HATALI, geri kalanı GIRIS_KILITLI alır
+
 Senaryo: Çıkıştan sonra anahtar geçersizdir
     Diyelim ki kullanıcı giriş yapıp çıkış yapmış
     Eğer ki eski anahtarla üretici listesi istenirse
@@ -871,6 +876,23 @@ Senaryo: Normal çalıştırmada şifresiz başlık kabul edilmez
     Eğer ki "X-Kullanici" ve "X-Rol: YONETICI" başlıklarıyla üretici kaydedilmek istenirse
     O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
     Ve hiçbir kayıt oluşmaz"""),
+    dict(id="KK-63", oz="07_rapor_denetim_yetki", baslik="Ödemeler listelenir ve üreticiye ya da duruma göre süzülür", moscow="Should",
+         kurallar=["KURAL-R2"], b=[], test="test_KK63_",
+         g="""Senaryo: Ödeme listesi yeniden eskiye sıralanır
+    Diyelim ki iki üreticiye birer ödeme hazırlanmış ve ilki tamamlanmış
+    Eğer ki ödemeler listelenirse
+    O zaman iki ödeme de listede olur ve en yeni ödeme ilk sırada olur
+
+Senaryo taslağı: Süzgeçli liste
+    Diyelim ki iki üreticiye birer ödeme hazırlanmış ve ilki tamamlanmış
+    Eğer ki ödemeler <suzgec> ile listelenirse
+    O zaman listede yalnızca <beklenen> olur
+
+    Örnekler:
+      | suzgec                    | beklenen               |
+      | ilk üreticinin numarası   | ilk üreticinin ödemesi |
+      | durum TAMAMLANDI          | ilk üreticinin ödemesi |
+      | durum HAZIRLANDI          | ikinci üreticinin ödemesi |"""),
     dict(id="KK-60", oz="07_rapor_denetim_yetki", baslik="Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner", moscow="Should",
          kurallar=["KURAL-G6"], b=[], test="test_KK60_",
          g="""Senaryo taslağı: Arayüz düzeyindeki hatalar
