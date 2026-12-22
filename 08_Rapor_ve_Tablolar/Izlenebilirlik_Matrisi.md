@@ -18,8 +18,9 @@
 | KURAL-G2 | KK-28b | 1 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-G3 | KK-28b, KK-54 | 2 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-G4 | KK-46, KK-54, KK-57 | 3 | api.py · servis._iz · alan.tl_yuvarla |
-| KURAL-G5 | KK-04b, KK-42, KK-42b, KK-47, KK-53 | 5 | api.py · servis._iz · alan.tl_yuvarla |
+| KURAL-G5 | KK-04b, KK-42, KK-42b, KK-47, KK-53, KK-62 | 12 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-G6 | KK-59, KK-60 | 2 | api.py · servis._iz · alan.tl_yuvarla |
+| KURAL-G7 | KK-62 | 7 | api.py · servis._iz · alan.tl_yuvarla |
 | KURAL-I1 | KK-39, KK-49 | 2 | servis.teslimat_iptal |
 | KURAL-I2 | KK-40, KK-40b, KK-41 | 3 | servis.teslimat_iptal |
 | KURAL-K1 | KK-09 | 1 | alan.net_agirlik · servis.brut_tartim/dara_tartim |
@@ -82,7 +83,7 @@
 | B-21 | Eksiklik | ÖNERİ | KURAL-A2, KURAL-D2 | KK-29, KK-30, KK-35, KK-48, KK-51, KK-61 |
 | B-22 | Kapsam | AÇIK | KURAL-P2 | KK-04, KK-31, KK-32 |
 | B-23 | Eksiklik | ÖNERİ | KURAL-P1, KURAL-P5 | KK-34, KK-37, KK-38 |
-| B-24 | Eksiklik | ÖNERİ | KURAL-G5, KURAL-O1, KURAL-P3 | KK-25, KK-33, KK-42, KK-42b |
+| B-24 | Eksiklik | ÖNERİ | KURAL-G5, KURAL-O1, KURAL-P3 | KK-25, KK-33, KK-42, KK-42b, KK-62 |
 | B-25 | Muğlaklık | ÖNERİ | KURAL-G4 | KK-46, KK-54, KK-57 |
 | B-26 | Sözcüksel | ÖNERİ | KURAL-S1 | KK-23, KK-51, KK-55 |
 | B-27 | Eksiklik | ÖNERİ | KURAL-S2 | KK-26 |

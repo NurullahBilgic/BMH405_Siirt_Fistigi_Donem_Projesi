@@ -2,7 +2,7 @@
 
 > Hafta 5: *"Kabul kriterleri, teslim alırken neye bakacağınızı baştan yazmaktır."* Her kriter dışarıdan gözlenebilir, tek bir olayı sınar, somut değerler ve sınır değerleri içerir (Given-When-Then = Diyelim ki / Eğer ki / O zaman). Gherkin dosyaları: `kabul_kriterleri/*.feature`. Her kriterin kara kutu testi `04_Dogrulama_Paketi` içindedir; eşleme bu belgenin son sütunundadır ve `araclar/belge_uret.py` tarafından otomatik denetlenir.
 
-Toplam **67** kriter · Must: 49 · Should: 18 · Could: 0 · Bu kriterleri sınayan test fonksiyonu: 67 (parametrelerle birlikte 162 test durumu). KK-56 numarası değişiklik talebi provası (DT-2) için ayrılmıştır; prova ana dalda değil `06_Degisiklik_Talebi_Hazirligi/DT-2_prova.diff` içindedir.
+Toplam **68** kriter · Must: 50 · Should: 18 · Could: 0 · Bu kriterleri sınayan test fonksiyonu: 74 (parametrelerle birlikte 170 test durumu). KK-56 numarası değişiklik talebi provası (DT-2) için ayrılmıştır; prova ana dalda değil `06_Degisiklik_Talebi_Hazirligi/DT-2_prova.diff` içindedir.
 
 **⚑ = `@öneri_eşik`** (17 kriter): senaryodaki sayı (eşik, oran, sınır) grubun önerisidir, müşteri saatinde henüz teyit edilmedi (Hafta 4: *sayıyı mühendis uyduramaz*). Davranış (ör. "eşiğin kendisi kabul") kriterin özüdür; sayı değişirse yalnızca parametre ve senaryodaki değer güncellenir. Her senaryo tek bir olayı sınar; bir kriterin birden çok senaryosu olabilir ve `belge_uret.py` bunu denetler.
 
@@ -75,6 +75,7 @@ Toplam **67** kriter · Must: 49 · Should: 18 · Could: 0 · Bu kriterleri sın
 | **KK-59** | Hatalı girdi doğru hata koduyla reddedilir ve hiçbir şey değişmez | Must | KURAL-G6, KURAL-U1, KURAL-U2, KURAL-K2, KURAL-Q1, KURAL-A1, KURAL-S3, KURAL-P1 | B-12 | `test_08_girdi_ve_sorgu.py::test_KK59_hatali_girdi_reddedilir_ve_hicbir_sey_degismez` |
 | **KK-60** | Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner | Should | KURAL-G6 | — | `test_08_girdi_ve_sorgu.py::test_KK60_arayuz_duzeyi_hatalar_json_doner` |
 | **KK-61** | Ekstrede avans bakiyeleri ödeme yaşam döngüsüyle tutarlı | Should | KURAL-R2, KURAL-A2, KURAL-P4 | B-21, B-29 | `test_08_girdi_ve_sorgu.py::test_KK61_ekstre_avans_bakiyeleri_tutarli` |
+| **KK-62** | Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir | Must | KURAL-G7, KURAL-G5 | B-24 | `test_09_oturum.py::test_KK62_dogru_sifreyle_giris_rol_hesaptan_gelir`<br>`test_09_oturum.py::test_KK62_rol_basligi_oturumdaki_rolu_degistiremez`<br>`test_09_oturum.py::test_KK62_yanlis_bilgiyle_giris_reddedilir`<br>`test_09_oturum.py::test_KK62_bes_hatali_denemeden_sonra_hesap_kilitlenir`<br>`test_09_oturum.py::test_KK62_cikistan_sonra_anahtar_gecersizdir`<br>`test_09_oturum.py::test_KK62_uydurma_anahtar_reddedilir`<br>`test_09_oturum.py::test_KK62_normal_kipte_sifresiz_basliklar_reddedilir` |
 
 ## Kriterler (Gherkin)
 
@@ -1022,6 +1023,51 @@ Senaryo: Ödeme tamamlanınca mahsup kesinleşir
     Diyelim ki 1 000 TL avansın tamamı hazırlanan ödemeye ayrılmış
     Eğer ki ödeme tamamlanırsa
     O zaman kalan avans borcu, açık avans bakiyesi ve ayrılmış mahsup "0.00" olur
+```
+
+**KK-62 — Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir** *( Must · KURAL-G7, KURAL-G5 )*
+
+```gherkin
+Senaryo: Doğru şifreyle giriş
+    Diyelim ki "kantar.ali" hesabı KANTAR rolüyle tanımlı
+    Eğer ki doğru kullanıcı adı ve şifreyle giriş yapılırsa
+    O zaman yanıt kodu 201 olur ve oturumun rolü "KANTAR" olur
+    Ve yanıtta şifre yer almaz
+
+Senaryo: Rol başlığı oturumdaki rolü değiştiremez
+    Diyelim ki "kantar.ali" giriş yapmış
+    Eğer ki bu oturumla "X-Rol: YONETICI" başlığı eklenerek parametre güncellenirse
+    O zaman yanıt kodu 403 ve hata kodu YETKISIZ olur
+    Ve parametreler değişmez
+
+Senaryo taslağı: Hatalı giriş
+    Eğer ki <kim> ile giriş yapılırsa
+    O zaman yanıt kodu 401 ve hata kodu GIRIS_HATALI olur ve oturum anahtarı verilmez
+
+    Örnekler:
+      | kim                         |
+      | doğru kullanıcı, yanlış şifre |
+      | olmayan bir kullanıcı adı   |
+
+Senaryo: Art arda hatalı denemeden sonra kilit
+    Diyelim ki bir hesaba art arda 5 kez yanlış şifre girilmiş
+    Eğer ki 5 dakika dolmadan doğru şifreyle giriş yapılırsa
+    O zaman yanıt kodu 429 ve hata kodu GIRIS_KILITLI olur
+
+Senaryo: Çıkıştan sonra anahtar geçersizdir
+    Diyelim ki kullanıcı giriş yapıp çıkış yapmış
+    Eğer ki eski anahtarla üretici listesi istenirse
+    O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
+
+Senaryo: Uydurma anahtar reddedilir
+    Eğer ki sistemin vermediği bir anahtarla istek yapılırsa
+    O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
+
+Senaryo: Normal çalıştırmada şifresiz başlık kabul edilmez
+    Diyelim ki sistem test modu kapalı çalışıyor
+    Eğer ki "X-Kullanici" ve "X-Rol: YONETICI" başlıklarıyla üretici kaydedilmek istenirse
+    O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
+    Ve hiçbir kayıt oluşmaz
 ```
 
 ### Durum makineleri, değişmezler ve kalite senaryosu

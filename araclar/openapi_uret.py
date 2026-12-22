@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(KOK, "05_Uygulama"))
 
 ROLLER = ["KANTAR", "KALITE", "YONETICI", "MUHASEBE", "DEPO"]
 HATA_KODLARI = ["GECERSIZ_ISTEK", "GECERSIZ_TCKN", "GECERSIZ_IBAN", "GECERSIZ_TARTIM", "GECERSIZ_KALITE",
-                "GECERSIZ_FIYAT", "GECERSIZ_TUTAR", "GEREKCE_ZORUNLU", "GECERSIZ_PARAMETRE", "KIMLIK_YOK",
+                "GECERSIZ_FIYAT", "GECERSIZ_TUTAR", "GEREKCE_ZORUNLU", "GECERSIZ_PARAMETRE", "KIMLIK_YOK", "GIRIS_HATALI", "GIRIS_KILITLI",
                 "YETKISIZ", "DORT_GOZ_IHLALI", "BULUNAMADI", "MUKERRER_URETICI", "URETICI_PASIF",
                 "DURUM_GECERSIZ", "FIYAT_SIRASI_GECERSIZ", "DEPO_KAPASITESI_ASILDI", "YETERSIZ_STOK",
                 "IBAN_YOK", "NAKIT_LIMIT_ASILDI", "ODENECEK_TESLIMAT_YOK", "TESLIMAT_BASKA_URETICININ"]
@@ -192,7 +192,17 @@ YOLLAR = {
             "SATIS", "SEVK", "FIRE"]}, aciklama={"type": "string"}), "Stok", kural="S3", hatalar=["400", "409"])},
     "/raporlar/gunluk": {"get": islem("Günlük rapor", H, kural="R1", hatalar=["400"], zorunlu_sorgu=["tarih"])},
     "/_test/sifirla": {"post": islem("Veriyi sıfırla (YALNIZCA --test modunda vardır)", None)},
+    "/_test/hesap": {"post": islem("Test hesabı kur (YALNIZCA --test modunda vardır)", None, nesne(
+        ["kullanici", "rol", "sifre"], kullanici={"type": "string"}, rol={"type": "string", "enum": ROLLER},
+        sifre={"type": "string"}), kod="201", hatalar=["400"])},
+    "/oturum": {"post": islem("Kullanıcı adı ve şifreyle giriş; oturum anahtarı döner", None, nesne(
+        ["kullanici", "sifre"], kullanici={"type": "string"}, sifre={"type": "string", "format": "password"}),
+        kod="201", kural="G7, KK-62, ADR-016", hatalar=["400", "401"]),
+                "get": islem("Oturumdaki kullanıcı ve rol", H, kural="G7")},
+    "/oturum/kapat": {"post": islem("Çıkış: oturum anahtarını geçersiz kılar", None, kural="G7")},
 }
+YOLLAR["/oturum"]["post"]["responses"]["429"] = {"description": "GIRIS_KILITLI",
+                                                 "content": {"application/json": {"schema": ref("Hata")}}}
 for yol, ops in YOLLAR.items():
     for prm in ("uid", "tid", "oid"):
         if "{" + prm + "}" in yol:
@@ -213,14 +223,19 @@ BELGE = {
                             "katmanı (api.py) uyarlanır. Ayrıntı: 11_Arayuz_Sozlesmesi.md. Bu dosya "
                             "araclar/openapi_uret.py ile üretilir; elle düzenlemeyin."},
     "servers": [{"url": "http://127.0.0.1:5000"}],
-    "security": [{"kullanici": [], "rol": []}],
+    "security": [{"oturum": []}, {"kullanici": [], "rol": []}],
     "paths": YOLLAR,
     "components": {"schemas": SEMALAR, "responses": YANITLAR, "securitySchemes": {
-        "kullanici": {"type": "apiKey", "in": "header", "name": "X-Kullanici"},
+        "oturum": {"type": "http", "scheme": "bearer",
+                   "description": "POST /oturum ile alınan anahtar. Rol hesaptan gelir (ADR-016)."},
+        "kullanici": {"type": "apiKey", "in": "header", "name": "X-Kullanici",
+                      "description": "Yalnızca --test ya da --baslik-kimligi kipinde (otomatik testler)"},
         "rol": {"type": "apiKey", "in": "header", "name": "X-Rol",
                 "description": "Rollerden biri: " + ", ".join(ROLLER)}}},
 }
 BELGE["paths"]["/saglik"]["get"]["security"] = []
+for _y, _m in (("/oturum", "post"), ("/oturum/kapat", "post"), ("/_test/hesap", "post"), ("/_test/sifirla", "post")):
+    BELGE["paths"][_y][_m]["security"] = []
 
 def yanitlari_dogrula(app):
     """Uçtan uca bir akış çalıştırır ve her yanıtı sözleşmedeki şemasıyla doğrular (sözleşme testi).

@@ -8,7 +8,7 @@
 | Konu | Kural |
 |---|---|
 | Biçim | İstek ve yanıt gövdesi UTF-8 JSON |
-| Kimlik | Her istekte `X-Kullanici: <kullanıcı adı>` ve `X-Rol: KANTAR \| KALITE \| YONETICI \| MUHASEBE \| DEPO` başlıkları (eksikse 401 `KIMLIK_YOK`). *Gerçek kimlik doğrulama (parola/SSO) kapsam dışıdır; başlık, test edilebilirlik için bir kimlik sözleşmesidir.* |
+| Kimlik | `POST /oturum` (`{"kullanici", "sifre"}`) ile alınan anahtar her istekte `Authorization: Bearer <anahtar>` başlığıyla gönderilir; rol hesaptan gelir (KURAL-G7, ADR-016). `POST /oturum/kapat` çıkış yapar. **Yalnızca otomatik test kiplerinde** (`--test`, `--baslik-kimligi`) kimlik `X-Kullanici: <kullanıcı adı>` ve `X-Rol: KANTAR \| KALITE \| YONETICI \| MUHASEBE \| DEPO` başlıklarıyla da verilebilir. Kimlik yok/geçersizse 401 `KIMLIK_YOK`. |
 | Sayılar | Para ve ağırlık **metin** olarak döner: `"436500.00"`, `"970.0"` (kayan nokta hatası olmasın diye, ADR-003). İstekte sayı ya da metin kabul edilir; ondalık ayırıcı `.` (`,` de kabul). |
 | Zaman | ISO-8601. Saat dilimi verilmezse `+03:00` kabul edilir; yanıtlar `+03:00` ile döner. İsteğe bağlı `zaman` alanı işlem anını verir (yoksa sunucu saati) — testlerin belirlenimci olması içindir. |
 | Kimlikler | Tam sayı `id`; insan için `fis_no` (T-YYYY-NNNNNN) ve `makbuz_no` (M-YYYY-NNNNNN) |
@@ -61,7 +61,9 @@
 | 400 | `GECERSIZ_FIYAT` · `GECERSIZ_TUTAR` | ≤ 0 ya da sayı değil; fiyat isteğinde ayrıca geçersiz sınıf, tarih biçimi ya da başka güne düşen geçerlilik başlangıcı (`GECERSIZ_FIYAT`) |
 | 400 | `GEREKCE_ZORUNLU` | İptal gerekçesi boş |
 | 400 | `GECERSIZ_PARAMETRE` | Bilinmeyen parametre, eşik sırası bozuk, oran toplamı > 100 |
-| 401 | `KIMLIK_YOK` | Kimlik başlıkları yok/geçersiz rol |
+| 401 | `KIMLIK_YOK` | Oturum anahtarı yok, geçersiz ya da süresi dolmuş (test kipinde: kimlik başlıkları yok/geçersiz rol) |
+| 401 | `GIRIS_HATALI` | Kullanıcı adı ya da şifre hatalı (KURAL-G7) |
+| 429 | `GIRIS_KILITLI` | Art arda 5 hatalı giriş; hesap 5 dakika kilitli (KURAL-G7) |
 | 403 | `YETKISIZ` | Rol bu işlemi yapamaz |
 | 403 | `DORT_GOZ_IHLALI` | Giren = onaylayan |
 | 404 | `BULUNAMADI` | Kayıt/yol yok (sayı olmayan numara dahil) |

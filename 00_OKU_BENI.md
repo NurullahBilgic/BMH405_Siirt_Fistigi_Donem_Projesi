@@ -31,9 +31,9 @@ Hepsi tek belgede: `08_Rapor_ve_Tablolar/BMH405_Ara_Teslim_Raporu.pdf`. Bu altı
 | Klasör | İçerik | Ara teslimdeki yeri |
 |---|---|---|
 | `01_Analiz/` | Problem anlayışı, paydaş analizi, **belirsizlik kaydı** (35), Hafta 3 ödevi S4, müşteri saati soruları, MoSCoW/Kano | Belirsizlik kaydı |
-| `02_Spesifikasyon/` | Sözlük, **kapsam diyagramı**, aktörler ve kullanım senaryoları, kullanıcı hikâyeleri, **iş kuralları** (tek doğruluk kaynağı), **kabul kriterleri** (67, Gherkin), sınırdaki örnekler, kalite senaryoları, **durum makineleri**, sözleşmeler, arayüz sözleşmesi + OpenAPI, diyagramlar | Kapsam, kabul kriterleri, durum makineleri |
-| `03_Karar_Kayitlari/` | **15 ADR**, reddedilen seçenekleriyle | Karar kayıtları |
-| `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (67 test fonksiyonu / 162 test durumu), mutasyon testi (57/57) | Doğrulama paketi |
+| `02_Spesifikasyon/` | Sözlük, **kapsam diyagramı**, aktörler ve kullanım senaryoları, kullanıcı hikâyeleri, **iş kuralları** (tek doğruluk kaynağı), **kabul kriterleri** (68, Gherkin), sınırdaki örnekler, kalite senaryoları, **durum makineleri**, sözleşmeler, arayüz sözleşmesi + OpenAPI, diyagramlar | Kapsam, kabul kriterleri, durum makineleri |
+| `03_Karar_Kayitlari/` | **16 ADR**, reddedilen seçenekleriyle | Karar kayıtları |
+| `04_Dogrulama_Paketi/` | **Kara kutu doğrulama paketi** (74 test fonksiyonu / 170 test durumu), mutasyon testi (57/57) | Doğrulama paketi |
 | `08_Rapor_ve_Tablolar/` | Rapor (docx/pdf), izlenebilirlik matrisi ve belirsizlik kaydı (xlsx/md), ekran görüntüleri | Teslim |
 | `09_Sunum/` | Ara teslim / savunma sunumu (pptx/pdf) | Teslim |
 | `10_Kaynak_Kod/` | Uygulama ve testlerin yorumsuz, okunur kopyası (`uygulama/`, `testler/`) | Teslim |
@@ -91,9 +91,9 @@ python araclar\hepsini_uret.py
 
 ## Doğrulama durumu (son çalıştırma)
 
-- Belge üretimi: **Denetim: TEMİZ** — her senaryo tek bir olayı sınıyor (Hafta 5, slayt 23), durum makinesi tablosu + Mermaid + kod aynı geçişleri içeriyor, her KK'nın testi var, her test bir KK'ya bağlı, 45 kuralın hepsi en az bir KK ile kapsanıyor, 35 belirsizliğin hepsi bir kurala/KK'ya bağlı, 106 Gherkin senaryosu resmî ayrıştırıcıdan geçiyor.
-- Arayüz sözleşmesi: OpenAPI 3.0 şemasına uygun; 32 işlem uygulamadaki uç noktalarla birebir; uçtan uca akıştaki **gerçek yanıtlar** fazla alana izin vermeyen şemalarla doğrulanıyor (sözleşme testi).
+- Belge üretimi: **Denetim: TEMİZ** — her senaryo tek bir olayı sınıyor (Hafta 5, slayt 23), durum makinesi tablosu + Mermaid + kod aynı geçişleri içeriyor, her KK'nın testi var, her test bir KK'ya bağlı, 46 kuralın hepsi en az bir KK ile kapsanıyor, 35 belirsizliğin hepsi bir kurala/KK'ya bağlı, 113 Gherkin senaryosu resmî ayrıştırıcıdan geçiyor.
+- Arayüz sözleşmesi: OpenAPI 3.0 şemasına uygun; 36 işlem uygulamadaki uç noktalarla birebir; uçtan uca akıştaki **gerçek yanıtlar** fazla alana izin vermeyen şemalarla doğrulanıyor (sözleşme testi).
 - Doğrulama paketi: tüm testler geçiyor (performans testi dahil).
 - Mutasyon testi: 57/57 bilinçli hata yakalandı.
-- Kod kapsamı (kara kutu paketi → referans uygulama): %96,7; kalan satırların yorumu `04_Dogrulama_Paketi/KAPSAM_RAPORU.md`'de.
+- Kod kapsamı (kara kutu paketi → referans uygulama): %96,3; kalan satırların yorumu `04_Dogrulama_Paketi/KAPSAM_RAPORU.md`'de.
 - Spesifikasyon ile kod birkaç kez karşılaştırılarak gözden geçirildi; bulunan çelişkiler düzeltildi (ör. KURAL-F2 → ADR-015).

@@ -35,20 +35,32 @@
   #mesaj { position:fixed; right:16px; bottom:16px; max-width:420px; padding:10px 14px; border-radius:6px; display:none; color:#fff; box-shadow:0 2px 8px #0003; }
   #mesaj.hata { background:var(--kirmizi); } #mesaj.tamam { background:var(--yesil); }
   .not { color:#666; font-size:12px; }
+  #giris { position:fixed; inset:0; background:#2d4319ee; display:none; align-items:center; justify-content:center; z-index:10; }
+  #giris.acik { display:flex; }
+  #giris form { background:#fff; border-radius:8px; padding:24px 28px; width:330px; flex-direction:column; align-items:stretch; gap:12px; box-shadow:0 4px 20px #0004; }
+  #giris h2 { margin:0 0 4px; font-size:18px; color:var(--yesil); }
+  #giris .hata { color:var(--kirmizi); font-size:13px; min-height:18px; }
+  #oturum_bilgi { font-size:13px; }
+  header button { background:#fff2; color:#fff; border:1px solid #fff8; border-radius:4px; padding:4px 10px; cursor:pointer; font:inherit; }
   pre { background:var(--acik); padding:10px; border-radius:4px; overflow:auto; max-height:360px; font-size:12px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Siirt Fıstığı Alım ve Üretici Ödeme Sistemi</h1>
-  <label>Kullanıcı <input id="kul" value="mudur.hasan" size="14"></label>
-  <label>Rol
-    <select id="rol">
-      <option>YONETICI</option><option>KANTAR</option><option>KALITE</option>
-      <option>MUHASEBE</option><option>DEPO</option>
-    </select>
-  </label>
+  <span id="oturum_bilgi"></span>
+  <button id="cikis_dugmesi" type="button">Çıkış</button>
 </header>
+<div id="giris">
+  <form id="giris_formu" autocomplete="on">
+    <h2>Giriş yap</h2>
+    <span class="not">Rol, giriş yaptığınız hesaptan gelir.</span>
+    <label>Kullanıcı adı<input id="giris_kul" autocomplete="username" required></label>
+    <label>Şifre<input id="giris_sifre" type="password" autocomplete="current-password" required></label>
+    <span class="hata" id="giris_hata"></span>
+    <button class="is" type="submit">Giriş</button>
+  </form>
+</div>
 <nav id="sekmeler"></nav>
 <main>
 
@@ -181,17 +193,39 @@ function sekme(id) {
   nav.querySelectorAll("button").forEach(b => b.classList.toggle("secili", b.dataset.id === id));
   yenile(id);
 }
-const VARSAYILAN_KUL = {YONETICI:"mudur.hasan", KANTAR:"kantar.ali", KALITE:"kalite.ayse", MUHASEBE:"muhasebe.zeynep", DEPO:"depo.mehmet"};
-$("#rol").onchange = e => { $("#kul").value = VARSAYILAN_KUL[e.target.value]; };
+let anahtar = sessionStorage.getItem("oturum_anahtari");
+function girisGoster() {
+  anahtar = null; sessionStorage.removeItem("oturum_anahtari");
+  $("#oturum_bilgi").textContent = ""; $("#giris").classList.add("acik"); $("#giris_kul").focus();
+}
+function oturumuGoster(o) {
+  $("#oturum_bilgi").textContent = `${o.kullanici} · ${o.rol}`; $("#giris").classList.remove("acik");
+}
+$("#giris_formu").addEventListener("submit", async e => {
+  e.preventDefault(); $("#giris_hata").textContent = "";
+  const r = await fetch("/oturum", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({kullanici: $("#giris_kul").value.trim(), sifre: $("#giris_sifre").value})});
+  const j = await r.json().catch(() => null);
+  $("#giris_sifre").value = "";
+  if (!r.ok) { $("#giris_hata").textContent = j ? j.mesaj : `HTTP ${r.status}`; return; }
+  anahtar = j.anahtar; sessionStorage.setItem("oturum_anahtari", anahtar);
+  oturumuGoster(j); sekme(document.querySelector("section.secili")?.id || "ureticiler");
+});
+$("#cikis_dugmesi").onclick = async () => {
+  if (anahtar) await fetch("/oturum/kapat", {method: "POST", headers: {"Authorization": "Bearer " + anahtar}}).catch(() => null);
+  girisGoster();
+};
 
 function goster(metin, hata) {
   const m = $("#mesaj"); m.textContent = metin; m.className = hata ? "hata" : "tamam"; m.style.display = "block";
   clearTimeout(goster.z); goster.z = setTimeout(() => m.style.display = "none", hata ? 7000 : 3000);
 }
 async function istek(yontem, yol, govde) {
+  if (!anahtar) { girisGoster(); throw new Error("Önce giriş yapın"); }
   const r = await fetch(yol, {method: yontem, headers: {"Content-Type":"application/json",
-    "X-Kullanici": $("#kul").value, "X-Rol": $("#rol").value}, body: govde ? JSON.stringify(govde) : undefined});
+    "Authorization": "Bearer " + anahtar}, body: govde ? JSON.stringify(govde) : undefined});
   const j = await r.json().catch(() => null);
+  if (r.status === 401) { girisGoster(); throw new Error(j ? j.mesaj : "Giriş gerekli"); }
   if (!r.ok) { const e = new Error(j ? `${j.hata_kodu}: ${j.mesaj}` : `HTTP ${r.status}`); throw e; }
   return j;
 }
@@ -299,7 +333,11 @@ document.querySelectorAll("form[data-gonder]").forEach(f => f.addEventListener("
 }));
 const bugun = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 document.querySelectorAll('input[type=date]').forEach(i => i.value = bugun);
-sekme("ureticiler");
+document.querySelectorAll("section").forEach(s => s.classList.toggle("secili", s.id === "ureticiler"));
+nav.querySelector("button").classList.add("secili");
+if (!anahtar) girisGoster();
+else fetch("/oturum", {headers: {"Authorization": "Bearer " + anahtar}}).then(r => r.ok ? r.json() : null)
+  .then(o => { if (o) { oturumuGoster(o); sekme("ureticiler"); } else girisGoster(); });
 </script>
 </body>
 </html>

@@ -43,6 +43,7 @@
 - **KURAL-G4 (Denetim izi)** Her durum değişikliği; kim (kullanıcı), hangi rol, ne zaman, önceki/sonraki durum ve gerekçe ile değiştirilemez biçimde kaydedilir. Kayıtlar silinmez; düzeltme ters kayıt ya da iptal ile yapılır. — ÖNERİ (B-25)
 - **KURAL-G5 (Yetki)** Her işlem yalnızca belirli rollerce yapılabilir (bkz. §10). Yetkisiz istek reddedilir ve hiçbir veri değişmez. — ÖNERİ (B-24)
 - **KURAL-G6 (Hata yanıtı)** Her hata `{"hata_kodu", "mesaj"}` biçiminde JSON gövdeyle döner; kayıt ya da yol yoksa 404 `BULUNAMADI`, desteklenmeyen HTTP yöntemi 405 `GECERSIZ_ISTEK`, JSON nesnesi olmayan gövde / eksik zorunlu alan / yanlış tip 400 `GECERSIZ_ISTEK` (alana özgü kod varsa o kod, ör. `GECERSIZ_TARTIM`). Hatalı istek hiçbir veriyi değiştirmez. — ÖNERİ (hocanın arayüz sözleşmesi gelince onun kodlarına uyulur)
+- **KURAL-G7 (Kimlik doğrulama)** Kullanıcı sisteme kullanıcı adı ve şifreyle giriş yapar; rolü, istemcinin beyanından değil hesabından gelir. Şifreler düz metin saklanmaz. Hatalı girişte 401 `GIRIS_HATALI` döner ve hangi bilginin yanlış olduğu söylenmez; art arda 5 hatalı deneme hesabı 5 dakika kilitler (429 `GIRIS_KILITLI`). Oturum 8 saat sonra ya da çıkışla biter; geçersiz ya da süresi dolmuş anahtar 401 `KIMLIK_YOK` alır. Şifresiz başlıkla kimlik yalnızca otomatik test kiplerinde kabul edilir (ADR-016). — ÖNERİ
 
 ## 3. Üretici kaydı
 

@@ -100,7 +100,7 @@ def main():
         shutil.rmtree(HEDEF)
     kopyala("05_Uygulama", "uygulama", ["calistir.py", "fistik/__init__.py", "fistik/alan.py", "fistik/api.py",
                                         "fistik/dogrulama.py", "fistik/durumlar.py", "fistik/hatalar.py",
-                                        "fistik/parametreler.py", "fistik/servis.py", "fistik/web/index.html"])
+                                        "fistik/oturum.py", "fistik/parametreler.py", "fistik/servis.py", "fistik/web/index.html", "kullanicilar.json"])
     testler = sorted(f for f in os.listdir(os.path.join(KOK, "04_Dogrulama_Paketi"))
                      if f.endswith(".py") or f == "pytest.ini")
     kopyala("04_Dogrulama_Paketi", "testler", testler)

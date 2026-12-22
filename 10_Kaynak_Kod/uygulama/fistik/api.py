@@ -7,7 +7,10 @@ from decimal import Decimal
 from flask import Flask, jsonify, request, send_from_directory
 
 from .hatalar import IsKuraliHatasi
+from .oturum import Oturumlar, hesap_olustur
 from .servis import ROLLER, Sistem
+
+VARSAYILAN_HESAPLAR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "kullanicilar.json")
 
 
 def _json(o):
@@ -22,15 +25,31 @@ def _json(o):
     return o
 
 
-def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False) -> Flask:
+def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False,
+                     hesap_dosyasi: str = VARSAYILAN_HESAPLAR, baslik_kimligi: bool = False) -> Flask:
+    baslik_kimligi = baslik_kimligi or test_modu
     app = Flask(__name__, static_folder=None)
     app.json.ensure_ascii = False
     app.json.sort_keys = False
     sistem = Sistem(veri_dosyasi=None if test_modu else veri_dosyasi)
     app.config["SISTEM"] = sistem
+    oturumlar = Oturumlar(hesap_dosyasi, ROLLER)
+    app.config["OTURUMLAR"] = oturumlar
     web_klasoru = os.path.join(os.path.dirname(__file__), "web")
 
+    def oturum_anahtari():
+        yetki = request.headers.get("Authorization", "")
+        return yetki[7:].strip() if yetki.startswith("Bearer ") else None
+
     def kimlik():
+        anahtar = oturum_anahtari()
+        if anahtar is not None:
+            o = oturumlar.coz(anahtar)
+            if o is None:
+                raise IsKuraliHatasi("KIMLIK_YOK", "Oturum geçersiz ya da süresi doldu; yeniden giriş yapın")
+            return o
+        if not baslik_kimligi:
+            raise IsKuraliHatasi("KIMLIK_YOK", "Bu işlem için kullanıcı adı ve şifreyle giriş yapılmalıdır")
         kullanici = request.headers.get("X-Kullanici", "").strip()
         rol = request.headers.get("X-Rol", "").strip().upper()
         if not kullanici or rol not in ROLLER:
@@ -80,6 +99,23 @@ def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False) -
     @app.get("/saglik")
     def saglik():
         return yanit({"durum": "CALISIYOR", "surum": "1.0.0"})
+
+    @app.post("/oturum")
+    def giris():
+        veri = govde()
+        return yanit(oturumlar.giris(veri.get("kullanici"), veri.get("sifre")), 201)
+
+    @app.get("/oturum")
+    def oturum_bilgisi():
+        kullanici, rol = kimlik()
+        return yanit({"kullanici": kullanici, "rol": rol})
+
+    @app.post("/oturum/kapat")
+    def cikis():
+        anahtar = oturum_anahtari()
+        if anahtar:
+            oturumlar.cikis(anahtar)
+        return yanit({"durum": "CIKIS_YAPILDI"})
 
     @app.get("/parametreler")
     def parametreleri_getir_istegi():
@@ -227,5 +263,13 @@ def uygulama_olustur(veri_dosyasi: str | None = None, test_modu: bool = False) -
         def sifirla():
             sistem.sifirla()
             return yanit({"durum": "SIFIRLANDI"})
+
+        @app.post("/_test/hesap")
+        def test_hesabi():
+            veri = govde()
+            if veri.get("rol") not in ROLLER or not veri.get("kullanici") or not veri.get("sifre"):
+                raise IsKuraliHatasi("GECERSIZ_ISTEK", "'kullanici', 'sifre' ve geçerli bir 'rol' gereklidir")
+            oturumlar.hesaplar[veri["kullanici"]] = hesap_olustur(veri["rol"], veri["sifre"])
+            return yanit({"kullanici": veri["kullanici"], "rol": veri["rol"]}, 201)
 
     return app

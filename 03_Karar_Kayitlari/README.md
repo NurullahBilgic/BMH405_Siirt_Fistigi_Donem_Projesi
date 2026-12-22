@@ -16,6 +16,7 @@
 | [ADR-011](ADR-011.md) | Kayıtlar düzenlenmez: iptal + yeni kayıt ve değiştirilemez denetim izi | Kabul edildi (teknik kısım) · iş kuralı kısmı Önerildi | B-08, B-25, B-32 · KURAL-G4, I1, I2 · KK-39..41, 46 |
 | [ADR-014](ADR-014.md) | Fiyat girilmemişse kantar durmaz: FIYAT_BEKLIYOR | Önerildi | B-05, B-15 · KURAL-F3 · KK-20, 24 |
 | [ADR-015](ADR-015.md) | Gün içi fiyat güncellemesi: başlangıç giriş anı, kesin sıra, geriye dönük sürüm yok | Önerildi (müşteriye teyit edilecek) | B-04, B-15 · KURAL-F1, F2 · KK-22b, 22c |
+| [ADR-016](ADR-016.md) | Kimlik doğrulama: kullanıcı adı ve şifreyle giriş, rol hesaptan gelir | Önerildi | KURAL-G5, G7 · KK-42, 62 |
 
 ### Teknik kararlar (yazılımın nasıl kurulduğu; paydaş görmez)
 

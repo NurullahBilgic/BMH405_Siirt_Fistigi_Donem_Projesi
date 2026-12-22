@@ -11,6 +11,7 @@ Yüklenen senaryo (bugünün tarihiyle):
   - Mehmet Demir (IBAN'sız): 20 000 TL avans + onaylı 2. sınıf teslimat; ödeme demoda canlı yapılır
   - Fatma Yıldız'ın ödemesi tamamlanmış, makbuzu alınabilir
 """
+import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -31,9 +32,26 @@ def z(saat, dakika=0):
     return datetime(BUGUN.year, BUGUN.month, BUGUN.day, saat, dakika, tzinfo=TR).isoformat()
 
 
+HESAP_DOSYASI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "05_Uygulama",
+                             "ornek_hesaplar.json")
+ANAHTARLAR = {}
+
+
+def anahtar(rol):
+    """Rolün örnek hesabıyla giriş yapar (ADR-016); parolalar hesap_yonet.py ornek ile kurulur."""
+    if rol not in ANAHTARLAR:
+        with open(HESAP_DOSYASI, encoding="utf-8") as f:
+            sifre = json.load(f)[KUL[rol]]["sifre"]
+        r = requests.post(URL + "/oturum", json={"kullanici": KUL[rol], "sifre": sifre}, timeout=10)
+        if r.status_code != 201:
+            raise SystemExit(f"Giriş başarısız ({KUL[rol]}): {r.status_code} {r.text}")
+        ANAHTARLAR[rol] = r.json()["anahtar"]
+    return ANAHTARLAR[rol]
+
+
 def istek(yontem, yol, rol, govde=None):
     r = requests.request(yontem, URL + yol, json=govde,
-                         headers={"X-Kullanici": KUL[rol], "X-Rol": rol.rstrip("2")}, timeout=10)
+                         headers={"Authorization": "Bearer " + anahtar(rol)}, timeout=10)
     if r.status_code >= 400:
         raise SystemExit(f"{yontem} {yol} -> {r.status_code} {r.text}")
     return r.json()

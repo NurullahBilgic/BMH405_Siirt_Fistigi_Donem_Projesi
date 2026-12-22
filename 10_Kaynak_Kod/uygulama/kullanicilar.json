@@ -1,0 +1,32 @@
+{
+  "mudur.hasan": {
+    "rol": "YONETICI",
+    "tuz": "e6b5e471fed48a98373647678b834fba",
+    "ozet": "ca8d72c1343f125cbb1083de20a86b289279e07fad375fa9ccad69583ac5dc8d"
+  },
+  "mudur.yardimcisi.elif": {
+    "rol": "YONETICI",
+    "tuz": "8bdc6311e5f4287ee8da933d7bfb00b3",
+    "ozet": "45d2c5450057ff52f9524f38b346280de7bd5394c063b2a1900f12739f40ea46"
+  },
+  "kantar.ali": {
+    "rol": "KANTAR",
+    "tuz": "5fd4e1caf5d16ea2d521b522f2936200",
+    "ozet": "e3db4518f695dfca92ddb18e2b1f483f548d39d7cb270675a3bc6637dca945c0"
+  },
+  "kalite.ayse": {
+    "rol": "KALITE",
+    "tuz": "895debe35ee0dcb97c6a602f9868747b",
+    "ozet": "660314ee69781c81422081bba852940de255a50335379b85aae0feb319d812bf"
+  },
+  "muhasebe.zeynep": {
+    "rol": "MUHASEBE",
+    "tuz": "db389efb46075842f6240570e33a5293",
+    "ozet": "6096dd81773ba0596d8ee78a17a66b0a88f3f1ba79f388ba3a154523af40f154"
+  },
+  "depo.mehmet": {
+    "rol": "DEPO",
+    "tuz": "dc2aa7a02e6a9249454f3c66de1db4bb",
+    "ozet": "7b0771769fed85305216b1dff49822f795d912878112c556c07cb88a44e84aa5"
+  }
+}

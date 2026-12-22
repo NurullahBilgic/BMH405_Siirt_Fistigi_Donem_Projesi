@@ -14,7 +14,8 @@ from yardimci import D, Istemci
 
 
 def _baslat(uyg, veri, port):
-    p = subprocess.Popen([sys.executable, os.path.join(uyg, "calistir.py"), "--port", str(port), "--veri", veri],
+    p = subprocess.Popen([sys.executable, os.path.join(uyg, "calistir.py"), "--port", str(port), "--veri", veri,
+                          "--baslik-kimligi"],
                          cwd=uyg, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(100):
         try:

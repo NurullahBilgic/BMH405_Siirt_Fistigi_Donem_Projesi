@@ -7,6 +7,7 @@ info:
 servers:
 - url: http://127.0.0.1:5000
 security:
+- oturum: []
 - kullanici: []
   rol: []
 paths:
@@ -878,6 +879,107 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Serbest'
+      security: []
+  /_test/hesap:
+    post:
+      summary: Test hesabı kur (YALNIZCA --test modunda vardır)
+      description: ''
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '400':
+          $ref: '#/components/responses/H400'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kullanici:
+                  type: string
+                rol:
+                  type: string
+                  enum:
+                  - KANTAR
+                  - KALITE
+                  - YONETICI
+                  - MUHASEBE
+                  - DEPO
+                sifre:
+                  type: string
+              required:
+              - kullanici
+              - rol
+              - sifre
+      security: []
+  /oturum:
+    post:
+      summary: Kullanıcı adı ve şifreyle giriş; oturum anahtarı döner
+      description: 'İş kuralı: G7, KK-62, ADR-016.'
+      responses:
+        '201':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '400':
+          $ref: '#/components/responses/H400'
+        '401':
+          $ref: '#/components/responses/H401'
+        '429':
+          description: GIRIS_KILITLI
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hata'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kullanici:
+                  type: string
+                sifre:
+                  type: string
+                  format: password
+              required:
+              - kullanici
+              - sifre
+      security: []
+    get:
+      summary: Oturumdaki kullanıcı ve rol
+      description: 'Yetkili roller: KANTAR, KALITE, YONETICI, MUHASEBE, DEPO. İş kuralı: G7.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+        '401':
+          $ref: '#/components/responses/H401'
+        '403':
+          $ref: '#/components/responses/H403'
+  /oturum/kapat:
+    post:
+      summary: 'Çıkış: oturum anahtarını geçersiz kılar'
+      description: 'İş kuralı: G7.'
+      responses:
+        '200':
+          description: Başarılı
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Serbest'
+      security: []
 components:
   schemas:
     Ondalik:
@@ -906,6 +1008,8 @@ components:
           - GEREKCE_ZORUNLU
           - GECERSIZ_PARAMETRE
           - KIMLIK_YOK
+          - GIRIS_HATALI
+          - GIRIS_KILITLI
           - YETKISIZ
           - DORT_GOZ_IHLALI
           - BULUNAMADI
@@ -1292,10 +1396,15 @@ components:
           schema:
             $ref: '#/components/schemas/Hata'
   securitySchemes:
+    oturum:
+      type: http
+      scheme: bearer
+      description: POST /oturum ile alınan anahtar. Rol hesaptan gelir (ADR-016).
     kullanici:
       type: apiKey
       in: header
       name: X-Kullanici
+      description: Yalnızca --test ya da --baslik-kimligi kipinde (otomatik testler)
     rol:
       type: apiKey
       in: header

@@ -33,7 +33,7 @@ Siirt fıstığı hasadı Ağustos–Eylül'de, birkaç hafta içinde yoğunlaş
 | **Karmaşıklık** | Belirsiz tanım, birbirine bağlı kurallar (fiyat ↔ tartım anı ↔ sınıf ↔ avans) | 35 kayıtlık belirsizlik kaydı, 43 numaralı iş kuralı, tek doğruluk kaynağı (`05_Is_Kurallari.md`) |
 | **Uyum** | Sabit arayüz sözleşmesi, vergi/borsa mevzuatı | Katmanlı mimari (ADR-002), mevzuat oranları parametre (ADR-004) |
 | **Değişkenlik** | Hafta 11'de habersiz değişiklik talebi | Parametreler, saf alan fonksiyonları, izlenebilirlik matrisi, olası değişiklik talepleri için önceden yapılmış etki analizleri (`06_Degisiklik_Talebi_Hazirligi`) |
-| **Görünmezlik** | Gizli kabul testleri, hatalı sürümler | Kara kutu doğrulama paketi (67 test fonksiyonu, 162 test durumu), sınır değerleri, özellik tabanlı testler, mutasyon testiyle ölçülmüş yakalama gücü (mutasyon testi 57/57) |
+| **Görünmezlik** | Gizli kabul testleri, hatalı sürümler | Kara kutu doğrulama paketi (74 test fonksiyonu, 170 test durumu), sınır değerleri, özellik tabanlı testler, mutasyon testiyle ölçülmüş yakalama gücü (mutasyon testi 57/57) |
 | **Sorumluluk (Naur)** | Canlı değişiklikli sözlü savunma | Karar kayıtları (ADR), savunma hazırlık belgesi |
 
 ## 4. Sistem ne DEĞİLDİR (sınır)

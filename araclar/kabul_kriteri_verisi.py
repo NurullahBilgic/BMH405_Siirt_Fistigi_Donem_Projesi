@@ -829,6 +829,48 @@ Senaryo: Ödeme tamamlanınca mahsup kesinleşir
     Diyelim ki 1 000 TL avansın tamamı hazırlanan ödemeye ayrılmış
     Eğer ki ödeme tamamlanırsa
     O zaman kalan avans borcu, açık avans bakiyesi ve ayrılmış mahsup "0.00" olur"""),
+    dict(id="KK-62", oz="07_rapor_denetim_yetki", baslik="Kullanıcı adı ve şifreyle giriş; rol hesaptan gelir", moscow="Must",
+         kurallar=["KURAL-G7", "KURAL-G5"], b=["B-24"], test="test_KK62_",
+         g="""Senaryo: Doğru şifreyle giriş
+    Diyelim ki "kantar.ali" hesabı KANTAR rolüyle tanımlı
+    Eğer ki doğru kullanıcı adı ve şifreyle giriş yapılırsa
+    O zaman yanıt kodu 201 olur ve oturumun rolü "KANTAR" olur
+    Ve yanıtta şifre yer almaz
+
+Senaryo: Rol başlığı oturumdaki rolü değiştiremez
+    Diyelim ki "kantar.ali" giriş yapmış
+    Eğer ki bu oturumla "X-Rol: YONETICI" başlığı eklenerek parametre güncellenirse
+    O zaman yanıt kodu 403 ve hata kodu YETKISIZ olur
+    Ve parametreler değişmez
+
+Senaryo taslağı: Hatalı giriş
+    Eğer ki <kim> ile giriş yapılırsa
+    O zaman yanıt kodu 401 ve hata kodu GIRIS_HATALI olur ve oturum anahtarı verilmez
+
+    Örnekler:
+      | kim                         |
+      | doğru kullanıcı, yanlış şifre |
+      | olmayan bir kullanıcı adı   |
+
+Senaryo: Art arda hatalı denemeden sonra kilit
+    Diyelim ki bir hesaba art arda 5 kez yanlış şifre girilmiş
+    Eğer ki 5 dakika dolmadan doğru şifreyle giriş yapılırsa
+    O zaman yanıt kodu 429 ve hata kodu GIRIS_KILITLI olur
+
+Senaryo: Çıkıştan sonra anahtar geçersizdir
+    Diyelim ki kullanıcı giriş yapıp çıkış yapmış
+    Eğer ki eski anahtarla üretici listesi istenirse
+    O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
+
+Senaryo: Uydurma anahtar reddedilir
+    Eğer ki sistemin vermediği bir anahtarla istek yapılırsa
+    O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
+
+Senaryo: Normal çalıştırmada şifresiz başlık kabul edilmez
+    Diyelim ki sistem test modu kapalı çalışıyor
+    Eğer ki "X-Kullanici" ve "X-Rol: YONETICI" başlıklarıyla üretici kaydedilmek istenirse
+    O zaman yanıt kodu 401 ve hata kodu KIMLIK_YOK olur
+    Ve hiçbir kayıt oluşmaz"""),
     dict(id="KK-60", oz="07_rapor_denetim_yetki", baslik="Bilinmeyen yol, yanlış yöntem ve bozuk gövde JSON hata döner", moscow="Should",
          kurallar=["KURAL-G6"], b=[], test="test_KK60_",
          g="""Senaryo taslağı: Arayüz düzeyindeki hatalar
