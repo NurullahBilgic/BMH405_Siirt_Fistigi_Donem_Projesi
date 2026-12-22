@@ -7,9 +7,9 @@ Kullanım (önce sunucuyu başlatın):
 
 Yüklenen senaryo (bugünün tarihiyle):
   - 2 üretici (biri IBAN'sız), 3 sınıf için sabah fiyatı, öğlen 1. sınıf fiyat artışı
-  - Fatma Yıldız: aynı gün iki teslimat (sabah ve öğleden sonra; farklı fiyat)
-  - Mehmet Demir (IBAN'sız): 20 000 TL avans + onaylı 2. sınıf teslimat; ödeme demoda canlı yapılır
-  - Fatma Yıldız'ın ödemesi tamamlanmış, makbuzu alınabilir
+  - 2. Abdülhamid Han: aynı gün iki teslimat (sabah ve öğleden sonra; farklı fiyat)
+  - Yıldırım Beyazıd (IBAN'sız): 20 000 TL avans + onaylı 2. sınıf teslimat; ödeme demoda canlı yapılır
+  - 2. Abdülhamid Han'ın ödemesi tamamlanmış, makbuzu alınabilir
 """
 import json
 import os
@@ -57,6 +57,12 @@ def istek(yontem, yol, rol, govde=None):
     return r.json()
 
 
+def ikinci_fiyat_saati():
+    simdi = datetime.now(TR)
+    saat = max(12, simdi.hour + 1)
+    return min(saat, 21)
+
+
 def teslimat(uid, brut, dara, saat, nem="6", ym="0.5", kapali="5", afla=False, cuval=0):
     t = istek("POST", "/teslimatlar", "KANTAR", {"uretici_id": uid, "plaka": "56 AB 123", "zaman": z(saat)})
     istek("POST", f"/teslimatlar/{t['id']}/brut-tartim", "KANTAR", {"kg": brut, "zaman": z(saat, 5)})
@@ -68,10 +74,12 @@ def teslimat(uid, brut, dara, saat, nem="6", ym="0.5", kapali="5", afla=False, c
 
 def main():
     requests.get(URL + "/saglik", timeout=3).raise_for_status()
-    fatma = istek("POST", "/ureticiler", "KANTAR", {"tckn": gecerli_tckn(), "ad": "Fatma", "soyad": "Yıldız",
+    fatma = istek("POST", "/ureticiler", "KANTAR", {"tckn": gecerli_tckn(), "ad": "2. Abdülhamid", "soyad": "Han",
                   "koy_ilce": "Kurtalan / Siirt", "iban": gecerli_iban(), "telefon": "05320000001"})
-    mehmet = istek("POST", "/ureticiler", "MUHASEBE", {"tckn": gecerli_tckn(), "ad": "Mehmet", "soyad": "Demir",
+    mehmet = istek("POST", "/ureticiler", "MUHASEBE", {"tckn": gecerli_tckn(), "ad": "Yıldırım", "soyad": "Beyazıd",
                    "koy_ilce": "Pervari / Siirt"})
+    istek("POST", "/ureticiler", "KANTAR", {"tckn": gecerli_tckn(), "ad": "El", "soyad": "Cezeri",
+          "koy_ilce": "Baykan / Siirt", "iban": gecerli_iban(), "telefon": "05320000003"})
     for sinif, fiyat in (("1", "450.00"), ("2", "380.00"), ("3", "300.00")):
         istek("POST", "/fiyatlar", "YONETICI", {"tarih": BUGUN.isoformat(), "sinif": sinif, "fiyat": fiyat,
                                                "gecerlilik_baslangic": z(7)})
@@ -79,8 +87,8 @@ def main():
 
     t1 = teslimat(fatma["id"], "6200", "1100", 8, nem="7.4", ym="0.8", cuval=0)
     istek("POST", "/fiyatlar", "YONETICI", {"tarih": BUGUN.isoformat(), "sinif": "1", "fiyat": "465.00",
-                                           "gecerlilik_baslangic": z(12)})
-    t2 = teslimat(fatma["id"], "3400", "1050", 14, nem="6.5", ym="1.0", cuval=40)
+                                           "gecerlilik_baslangic": z(ikinci_fiyat_saati())})
+    t2 = teslimat(fatma["id"], "3400", "1050", ikinci_fiyat_saati() + 1, nem="6.5", ym="1.0", cuval=40)
     t4 = teslimat(mehmet["id"], "2800", "900", 11, nem="8.0", ym="1.2", kapali="18")
     for t in (t1, t2, t4):
         istek("POST", f"/teslimatlar/{t['id']}/onay", "YONETICI")
@@ -90,10 +98,10 @@ def main():
     istek("POST", f"/odemeler/{o['id']}/sonuc", "MUHASEBE", {"basarili": True})
     istek("POST", "/stok/cikis", "DEPO", {"sinif": "1", "kg": "500", "gerekce": "SEVK", "aciklama": "Gaziantep"})
     print("Örnek veri yüklendi:", URL)
-    print(f"  Fatma Yıldız ödemesi #{o['id']}: brüt {o['brut_tutar']} TL, ödenecek {o['odenecek_tutar']} TL")
+    print(f"  2. Abdülhamid Han ödemesi #{o['id']}: brüt {o['brut_tutar']} TL, ödenecek {o['odenecek_tutar']} TL")
     print("  Teslimat 1 birim fiyatı", t1["birim_fiyat"], "/ teslimat 2 birim fiyatı", t2["birim_fiyat"],
           "(aynı gün, farklı tartım anı)")
-    print("  Mehmet Demir: 20 000 TL avans, onaylı 2. sınıf teslimat (ödeme yapılmadı)")
+    print("  Yıldırım Beyazıd: 20 000 TL avans, onaylı 2. sınıf teslimat (ödeme yapılmadı)")
 
 
 if __name__ == "__main__":
