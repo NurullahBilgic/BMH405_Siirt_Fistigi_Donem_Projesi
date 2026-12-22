@@ -130,13 +130,12 @@ def main():
     bg.fill.solid()
     bg.fill.fore_color.rgb = YESIL
     bg.line.fill.background()
-    kutu(s, 2, 3.2, 30, 1.2, "BMH-405 Yazılım Mühendisliği · Dönem Projesi · Ara Teslim (Hafta 9)", 18,
+    kutu(s, 2, 3.2, 30, 1.2, "BMH-405 Yazılım Mühendisliği · Dönem Projesi · Ara Teslim", 18,
          RGBColor(0xDD, 0xEE, 0xDD))
     kutu(s, 2, 4.8, 30, 4.5, "Siirt Fıstığı Alım ve\nÜretici Ödeme Sistemi", 48, RGBColor(0xFF, 0xFF, 0xFF), True)
     kutu(s, 2, 10.2, 30, 1.2, "Spesifikasyon · Karar kayıtları · Kara kutu doğrulama paketi", 20, FISTIK)
-    kutu(s, 2, 13.2, 30, 3, "Belirtici: ____________   Doğrulayıcı: ____________   İzlenebilirlik: ____________\n"
-         "Ders sorumlusu: Dr. Musa Ataş · Siirt Üniversitesi · 2026–2027 Güz", 16, RGBColor(0xDD, 0xEE, 0xDD))
-    s.notes_slide.notes_text_frame.text = ("Kendimizi ve rollerimizi tanıtıyoruz. 10 dakikada: problem, belirsizlikler, "
+    kutu(s, 2, 13.2, 30, 3, "Nurullah Bilgiç · 230304033", 16, RGBColor(0xDD, 0xEE, 0xDD))
+    s.notes_slide.notes_text_frame.text = ("Kendimi tanıtıyorum. 10 dakikada: problem, belirsizlikler, "
                                            "kapsam, kurallar ve kabul kriterleri, durum makineleri, kararlar, doğrulama paketi.")
 
     # 2 problem

@@ -1,7 +1,7 @@
 # Problem Anlayışı
 
-> BMH-405 Yazılım Mühendisliği (Dr. Musa Ataş, 2026–27 Güz) · Dönem Projesi · Hafta 3 Ders 2 slayt 24–27
-> Grup: `__________` · Belirtici: `__________` · Doğrulayıcı: `__________` · (üçlü grupsa) Karar kayıtları ve izlenebilirlik sorumlusu: `__________`
+> BMH-405 Yazılım Mühendisliği · Dönem Projesi
+> Hazırlayan: Nurullah Bilgiç · 230304033
 
 ## 1. Slayttaki tanım (aynen)
 

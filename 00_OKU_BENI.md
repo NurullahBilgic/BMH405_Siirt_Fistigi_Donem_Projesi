@@ -1,9 +1,8 @@
 # BMH-405 Dönem Projesi — Siirt Fıstığı Alım ve Üretici Ödeme Sistemi
 
-> Siirt Üniversitesi · BMH-405 Yazılım Mühendisliği · Dr. Musa Ataş · 2026–2027 Güz
-> Proje duyurusu: Hafta 3, Ders 2, slayt 24–28 (`Downloads\BMH405_Hafta03_Surec.pptx`)
+> Hazırlayan: Nurullah Bilgiç · 230304033
 
-## Değerlendirici için 5 dakikalık yol (Hafta 3, slayt 26: ara teslimde istenenler)
+## Değerlendirici için 5 dakikalık yol
 
 | İstenen | Tek dosya | Durum |
 |---|---|---|
@@ -88,7 +87,6 @@ python araclar\hepsini_uret.py
 | Belirsizlik kaydı | `araclar/belirsizlik_verisi.py` | `python araclar\hepsini_uret.py` |
 | Kabul kriterleri | `araclar/kabul_kriteri_verisi.py` (+ ilgili test) | aynı |
 | İş kuralları | `02_Spesifikasyon/05_Is_Kurallari.md` | aynı (her kuralın KK'sı var mı denetlenir) |
-| Grup adları | `araclar/rapor_uret.py`, `araclar/sunum_uret.py`, ADR başlıkları | aynı |
 
 `01_Analiz/03_…`, `04_…`, `05_…`, `02_Spesifikasyon/06_Kabul_Kriterleri.md`, `kabul_kriterleri/*.feature`, `openapi.yaml`, diyagramlar, rapor ve sunum **üretilen** dosyalardır; elle düzenlenmez.
 

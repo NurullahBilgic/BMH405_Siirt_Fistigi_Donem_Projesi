@@ -1,7 +1,7 @@
 # Kod Kapsamı Raporu (kara kutu paketi → referans uygulama)
 
-Tarih: 2026-12-22 01:54  
-Paket sonucu: 160 passed, 1 skipped, 1 deselected in 55.88s (performans testi hariç; KK-54 yeniden başlatma testi dış sunucuda atlanır)
+Tarih: 2026-12-22 09:46  
+Paket sonucu: 160 passed, 1 skipped, 1 deselected in 65.82s (0:01:05) (performans testi hariç; KK-54 yeniden başlatma testi dış sunucuda atlanır)
 
 Kara kutu paket uygulamanın kodunu görmez; bu ölçüm yalnızca *paketin hiç denemediği* kod yollarını bulmak içindir. Kapsam tek başına kalite ölçüsü değildir — yakalama gücünü mutasyon testi ölçer (`mutasyon/MUTASYON_RAPORU.md`).
 

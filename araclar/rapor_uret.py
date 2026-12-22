@@ -222,19 +222,15 @@ def main():
     r.font.color.rgb = RGBColor(0x2E, 0x5E, 0x3A)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run("Dönem Projesi · Ara Teslim Raporu (Hafta 9)\nSpesifikasyon, Karar Kayıtları ve Kara Kutu Doğrulama Paketi")
+    r = p.add_run("Dönem Projesi · Ara Teslim Raporu\nSpesifikasyon, Karar Kayıtları ve Kara Kutu Doğrulama Paketi")
     r.font.size = Pt(13)
     doc.add_paragraph()
     resim(doc, "kapsam_diyagrami.png", 13)
     doc.add_paragraph()
-    tablo(doc, ["Rol", "Ad Soyad", "Öğrenci No"],
-          [["Belirtici (spesifikasyon sahibi)", "__________________", "__________"],
-           ["Doğrulayıcı (test paketi sahibi)", "__________________", "__________"],
-           ["Karar kayıtları ve izlenebilirlik sorumlusu (üçlü grupta)", "__________________", "__________"]],
-          [8, 5.5, 3], yazi=10)
+    tablo(doc, ["Ad Soyad", "Öğrenci No"], [["Nurullah Bilgiç", "230304033"]], [8, 4], yazi=11)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.add_run(f"Ders sorumlusu: Dr. Musa Ataş · Teslim tarihi: ____ / ____ / 20__  ·  Rapor üretimi: {date.today():%d.%m.%Y}").font.size = Pt(10)
+    p.add_run(f"Nurullah Bilgiç · 230304033 · {date.today():%d.%m.%Y}").font.size = Pt(10)
     doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
 
     p = doc.add_paragraph()
@@ -426,8 +422,7 @@ def main():
         ["araclar", "Belge, diyagram, sözleşme, rapor ve sunum üreticileri"],
     ], [5, 11.5])
     doc.add_heading("Ek B. Kaynaklar", 1)
-    for k in ["Ataş, M. (2026). BMH-405 Yazılım Mühendisliği ders slaytları, Hafta 1–5. Siirt Üniversitesi.",
-              "Brooks, F. P. (1987). No Silver Bullet: Essence and Accidents of Software Engineering. IEEE Computer 20(4).",
+    for k in ["Brooks, F. P. (1987). No Silver Bullet: Essence and Accidents of Software Engineering. IEEE Computer 20(4).",
               "Naur, P. (1985). Programming as Theory Building. Microprocessing and Microprogramming 15(5).",
               "Gause, D. C. & Weinberg, G. M. (1989). Exploring Requirements: Quality Before Design. Dorset House.",
               "Alexander, I. (2005). A Taxonomy of Stakeholders. Int. J. Technology and Human Interaction 1(1).",

@@ -1,6 +1,6 @@
 # Hocanın İstekleri → Teslim Dosyası (Kontrol Listesi)
 
-> Kaynak: `Downloads\BMH405_Hafta01–05*.pptx` slaytları ve konuşmacı notları (Dr. Musa Ataş, 2026–27 Güz). Her satır slayttaki bir isteği ve onu karşılayan dosyayı gösterir. ✅ = hazır · 🟡 = grubun yapması gereken (bilgisayarda yapılamayan) · ➕ = istenmeyen ama eklenen.
+> Kaynak: `Downloads\BMH405_Hafta01–05*.pptx` slaytları ve konuşmacı notları. Her satır slayttaki bir isteği ve onu karşılayan dosyayı gösterir. ✅ = hazır · 🟡 = grubun yapması gereken (bilgisayarda yapılamayan) · ➕ = istenmeyen ama eklenen.
 
 ## A. Ara teslim (Hafta 9) — Hafta 3 slayt 26
 
