@@ -244,7 +244,7 @@ def main():
     # ---- 0 özet
     doc.add_heading("Yönetici Özeti", 1)
     doc.add_paragraph(
-        "Bu rapor, Hafta 3'te duyurulan dönem projesinin ara teslimini (Hafta 9) özetler. Hocanın istediği beş "
+        "Bu rapor, dönem projesinin ara teslimini özetler. İstenen beş "
         "parça — kapsam diyagramı, kabul kriterleri, durum makineleri, karar kayıtları ve kara kutu doğrulama "
         "paketi — eksiksiz hazırlanmış; bunlara belirsizlik kaydı, paydaş analizi, sözleşmeler, arayüz sözleşmesi, "
         "çalışan bir referans uygulama, mutasyon testi, değişiklik talebi provası ve sözlü savunma hazırlığı "
@@ -272,14 +272,14 @@ def main():
     doc.add_paragraph(
         "Bir alım firması ya da kooperatif, üreticilerden Siirt fıstığı teslim alır ve ödeme yapar. Sistemin "
         "konuları: üretici kaydı, kantar tartımı, kalite sınıflandırması, günlük fiyat, avans ve kesintiler, ödeme, "
-        "depo stoku ve raporlama (Hafta 3, slayt 24). Hasat Ağustos–Eylül'de yoğunlaşır; ürün kantarda brüt ve "
+        "depo stoku ve raporlama. Hasat Ağustos–Eylül'de yoğunlaşır; ürün kantarda brüt ve "
         "dara olarak tartılır, numuneden nem, yabancı madde ve kapalı (çıtlamamış) tane oranı ölçülür, sınıfa ve "
         "günlük fiyata göre bedel hesaplanır; yasal kesintiler (stopaj, borsa tescili) ve yıl içinde verilen "
         "avanslar düşülerek kalan tutar ödenir.")
     tablo(doc, ["Brooks'un zorluğu", "Projedeki karşılığı", "Cevabımız"], [
         ["Karmaşıklık", "Belirsiz tanım, birbirine bağlı kurallar", f"{len(B)} kayıtlık belirsizlik kaydı, tek doğruluk kaynağı"],
         ["Uyum", "Sabit arayüz sözleşmesi, mevzuat", "Katmanlı mimari (ADR-002), oranlar parametre (ADR-004)"],
-        ["Değişkenlik", "Hafta 11 değişiklik talebi", "İzlenebilirlik, etki analizleri, gerçek prova (DT-2)"],
+        ["Değişkenlik", "Değişiklik talebi", "İzlenebilirlik, etki analizleri, gerçek prova (DT-2)"],
         ["Görünmezlik", "Gizli testler, hatalı sürümler", f"Kara kutu paket, sınır değerleri, özellik tabanlı test, mutasyon %{100 * m_ol / m_top:.0f}"],
         ["Sorumluluk (Naur)", "Canlı değişiklikli sözlü savunma", f"{len(adr)} ADR, savunma hazırlık belgesi"],
     ], [3.5, 5.5, 7.5])
@@ -293,7 +293,7 @@ def main():
 
     # ---- 3 belirsizlik
     doc.add_heading("3. Belirsizlik Kaydı", 1)
-    doc.add_paragraph("Her belirsiz cümle Hafta 4'teki altı türden biriyle sınıflandırıldı; olası yorumlar, bir "
+    doc.add_paragraph("Her belirsiz cümle altı belirsizlik türünden biriyle sınıflandırıldı; olası yorumlar, bir "
                       "LLM'in sessizce yapacağı varsayım, müşteriye sorulacak senaryolu soru ve grubun önerisi "
                       "yazıldı. Cevapsız kalan hiçbir belirsizlik gizli varsayıma dönüştürülmedi.")
     tablo(doc, ["Tür"] + TURLER + ["Toplam"],
@@ -369,7 +369,7 @@ def main():
     # ---- 10 doğrulama
     doc.add_heading("10. Kara Kutu Doğrulama Paketi", 1)
     doc.add_paragraph(f"Paket {n_fonk} test fonksiyonundan ({n_test} parametreli test durumu) oluşur ve uygulamaya "
-                      "yalnızca HTTP üzerinden erişir; FISTIK_URL ortam değişkeniyle hocanın hatalı sürümlerine "
+                      "yalnızca HTTP üzerinden erişir; FISTIK_URL ortam değişkeniyle verilecek hatalı sürümlere "
                       "aynen yöneltilebilir. Paketin hata yakalama gücü mutasyon testiyle ölçüldü: referans "
                       "uygulamanın kopyalarına tek tek bilinçli hatalar eklendi.")
     tablo(doc, ["No", "Bilinçli hata", "Kural", "Sonuç"], [[s[0], s[1], s[2], s[3]] for s in m_satir],
@@ -378,8 +378,8 @@ def main():
                     "görevlisinin onay yetkisi (M22) yakalanamadı. KK-08b ve KK-42b (tam yetki matrisi) eklenince "
                     f"skor {m_ol}/{m_top} oldu. Ders: testlerin hepsinin geçmesi, hata yakalayacakları anlamına gelmez.")
     not_kutusu(doc, "Sınır (dürüstçe): referans uygulamayı, testleri ve mutantları aynı grup yazdı. Bu skor, kendi "
-                    "uygulamamızın bozulmuş hâllerini yakaladığımızı gösterir; hocanın hatalı sürümlerindeki farklı "
-                    "yorumlara karşı bağımsızlık kanıtı değildir (Hafta 3: aynı kaynak aynı varsayımla testleri de "
+                    "uygulamamızın bozulmuş hâllerini yakaladığımızı gösterir; verilecek hatalı sürümlerdeki farklı "
+                    "yorumlara karşı bağımsızlık kanıtı değildir (aynı kaynak aynı varsayımla testleri de "
                     "yazarsa testler varsayımı doğrular). Bu riske karşı: kurallar koddan önce yazıldı, dört bağımsız "
                     "inceleme yapıldı ve ÖNERİ'ye dayanan bulgular hatalı sürüm raporunda ayrıca işaretlenir.")
 
@@ -398,7 +398,7 @@ def main():
 
     # ---- 12 öz değerlendirme
     doc.add_heading("12. Değerlendirme Ölçütlerine Göre Hazırlık", 1)
-    tablo(doc, ["Ölçüt (Hafta 3)", "Ağırlık", "Bu teslimdeki karşılığı"], [
+    tablo(doc, ["Ölçüt", "Ağırlık", "Bu teslimdeki karşılığı"], [
         ["Gizli kabul testleri", "%30", "İş kuralları, sınır değerleri ve arayüz sözleşmesi ayrıntılı; kendi paketimiz referans uygulamada yeşil"],
         ["Değişiklik talebinin karşılanması", "%15", "10 adımlı süreç, 12 olası talebin etki analizi, DT-2 provası"],
         ["Hatalı sürümleri yakalama", "%20", f"FISTIK_URL ile dış sisteme yöneltilebilen paket; mutasyon skoru {m_ol}/{m_top}"],
@@ -409,8 +409,8 @@ def main():
     # ---- ek
     doc.add_heading("Ek A. Teslim Klasörünün Haritası", 1)
     tablo(doc, ["Klasör", "İçerik"], [
-        ["00_OKU_BENI.md", "Başlangıç noktası, hoca gereksinimleri kontrol listesi"],
-        ["01_Analiz", "Problem anlayışı, paydaşlar, belirsizlik kaydı, Hafta 3 ödevi S4, müşteri saati soruları, MoSCoW/Kano"],
+        ["00_OKU_BENI.md", "Başlangıç noktası, değerlendirme yolu"],
+        ["01_Analiz", "Problem anlayışı, paydaşlar, belirsizlik kaydı, S4 ödevi, müşteri saati soruları, MoSCoW/Kano"],
         ["02_Spesifikasyon", "Sözlük, kapsam, kullanım senaryoları, hikâyeler, iş kuralları, kabul kriterleri (.feature), sınırdaki örnekler, kalite senaryoları, durum makineleri, sözleşmeler, arayüz sözleşmesi (+openapi.yaml), diyagramlar"],
         ["03_Karar_Kayitlari", f"{len(adr)} ADR ve şablon"],
         ["04_Dogrulama_Paketi", "Kara kutu testleri, mutasyon testi ve raporu"],
