@@ -152,7 +152,7 @@ def main():
          f"{len(B)} belirsizlik  ·  {len(kur)} iş kuralı\n{len(KK)} kabul kriteri  ·  {len(adr)} ADR\n"
          f"{n_fonk} test fonksiyonu ({n_test} durum)\nmutasyon skoru {m_ol}/{m_top}\nçalışan referans uygulama",
          20, RGBColor(0xFF, 0xFF, 0xFF), True, PP_ALIGN.CENTER, YESIL)
-    kutu(s, 19.5, 11.6, 13, 5, "⚠ Kâğıt problem tanımı ve hocanın arayüz sözleşmesi elimizde değildi: "
+    kutu(s, 19.5, 11.6, 13, 5, "⚠ Kâğıt problem tanımı ve verilecek arayüz sözleşmesi elimizde değildi: "
          "kararların hepsi ÖNERİ/AÇIK; arayüz yalnızca adaptör katmanında.", 14, GRI, dolgu=RGBColor(0xFF, 0xF4, 0xD6))
 
     # 3 paydaş
@@ -229,7 +229,7 @@ def main():
 
     # 9 doğrulama
     s = slayt("Kara kutu doğrulama paketi ve mutasyon testi",
-              "Paket yalnızca HTTP konuşur; FISTIK_URL ile hocanın hatalı sürümüne aynen yönelir. Mutasyon testi: "
+              "Paket yalnızca HTTP konuşur; FISTIK_URL ile verilecek hatalı sürüme aynen yönelir. Mutasyon testi: "
               f"{m_top} bilinçli hata, {m_ol}'i yakalanıyor. İlk ölçüm 22/24'tü — iki yeni test yazdık; ikinci turda bir "
               "eşdeğer mutant ayıkladık.")
     maddeler(s, 1.2, 3.3, 15.5, 14, [
@@ -263,7 +263,7 @@ def main():
 
     # 11 ölçütler
     s = slayt("Değerlendirme ölçütlerine göre hazırlık",
-              "Notlandırma tablosu Hafta 3 slayt 28'den.")
+              "Notlandırma tablosu proje tanımından.")
     tablo(s, 1.2, 3.3, 31.5, ["Ölçüt", "Ağırlık", "Hazırlığımız"], [
         ["Gizli kabul testleri", "%30", "Ayrıntılı kurallar, sınır örnekleri, sözleşme; referans uygulamada paket yeşil"],
         ["Değişiklik talebi", "%15", "10 adımlı süreç, 12 etki analizi, DT-2 provası"],
